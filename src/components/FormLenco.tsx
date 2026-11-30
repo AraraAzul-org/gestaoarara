@@ -117,9 +117,8 @@ export function FormLenco({
       <CampoTexto
         nome="nomeatividade"
         titulo="Nome da atividade"
-        valor={valores?.nomeatividade}
+        valor={valores?.nomeatividade?.replace(/\s*[\r\n]+\s*/g, " ") ?? null}
         obrigatorio={false}
-        extenso
       />
       <CampoTexto
         nome="observacao"

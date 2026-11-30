@@ -4,6 +4,13 @@ import { carregarSessao } from "@/lib/eu";
 import { primeiraRota } from "@/lib/menu";
 import { Shell } from "@/components/Shell";
 import { GraficoDistribuicao, type ItemDistribuicao } from "@/components/GraficoDistribuicao";
+import { GraficoPizzaCampanha, type DadosPizzaCampanha } from "@/components/GraficoPizzaCampanha";
+import {
+  metricasCampanha,
+  type BlocoCampanha,
+  type Campanha,
+  type DistribuicaoCampanha,
+} from "@/lib/campanhas";
 import { tempoDesde, tempoMedioDesde } from "@/lib/tempo";
 import { anosPromessa, fimMesAtualBR, MESES, mesAtualBR } from "@/lib/promessa";
 import { dataBR } from "@/lib/data";
@@ -13,6 +20,54 @@ export const instant = false;
 
 const SEM_SITUACAO = "Sem situação";
 const SEM_RAMO = "Sem ramo";
+
+type ClienteSupabase = Awaited<ReturnType<typeof createClient>>;
+
+async function carregarCampanhaIniciada(supabase: ClienteSupabase) {
+  // Quando há mais de uma campanha iniciada, usa a de data inicial mais recente.
+  const { data: campanhaData } = await supabase
+    .from("campanha")
+    .select("*")
+    .eq("status", "iniciada")
+    .order("datainicial", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!campanhaData) return null;
+
+  const campanha = campanhaData as Campanha;
+  const idcampanha = Number(campanha.idcampanha);
+  const [blocos, distribuicoes] = await Promise.all([
+    supabase.from("campanha_bloco").select("*").eq("idcampanha", idcampanha),
+    supabase.from("campanha_distribuicao").select("*").eq("idcampanha", idcampanha),
+  ]);
+
+  return {
+    campanha,
+    blocos: (blocos.data ?? []) as BlocoCampanha[],
+    distribuicoes: (distribuicoes.data ?? []) as DistribuicaoCampanha[],
+  };
+}
+
+function dadosPizzaCampanha({
+  campanha,
+  blocos,
+  distribuicoes,
+}: NonNullable<Awaited<ReturnType<typeof carregarCampanhaIniciada>>>): DadosPizzaCampanha {
+  const metricas = metricasCampanha(campanha, blocos, distribuicoes);
+  const total = Math.max(0, metricas.total, metricas.entregues, metricas.vendidos);
+  const entregues = Math.min(total, Math.max(0, metricas.entregues));
+  // Acertados são os bilhetes vendidos; entregues pendentes são os recebidos
+  // pelo responsável e ainda não vendidos. "Aguardando" são os não entregues.
+  const acertados = Math.min(entregues, Math.max(0, metricas.vendidos));
+
+  return {
+    titulo: campanha.titulo,
+    total,
+    acertados,
+    entreguesPendentes: entregues - acertados,
+    aguardando: total - entregues,
+  };
+}
 
 // Ramos juvenis são fixos, independentemente do cadastro da tabela public.ramo.
 const RAMOS_JOVENS: Array<{ id: number; rotulo: string }> = [
@@ -134,7 +189,7 @@ export default async function Home() {
   const verJovens = eu.escotista || verResultados;
   const ramoEscolhido = eu.escotista ? eu.idramo : null;
 
-  const [pessoasBrutas, situacoes, avaliacao, ramos, jovensBruto] = await Promise.all([
+  const [pessoasBrutas, situacoes, avaliacao, ramos, jovensBruto, campanhaIniciada] = await Promise.all([
     verResultados
       ? supabase
           .from("usuario")
@@ -161,7 +216,10 @@ export default async function Home() {
           return ramoEscolhido !== null ? consulta.eq("idramo", ramoEscolhido) : consulta;
         })()
       : Promise.resolve({ data: [] as RegistroRamo[] }),
+    eu.dirigente ? carregarCampanhaIniciada(supabase) : Promise.resolve(null),
   ]);
+
+  const pizzaCampanha = campanhaIniciada ? dadosPizzaCampanha(campanhaIniciada) : null;
 
   const nomeSituacao = new Map((situacoes.data ?? []).map((s) => [s.idsituacao, s.situacao]));
 
@@ -327,6 +385,8 @@ export default async function Home() {
         <p className="text-sm text-gray-600">
           {eu.cargo?.descricao} · {avaliacao.data ? `Avaliação ${avaliacao.data.descricao}` : "Nenhuma avaliação aberta"}
         </p>
+
+        {pizzaCampanha && <GraficoPizzaCampanha dados={pizzaCampanha} />}
 
         {!eu.membrogrupo && (
           <p className="mt-6 rounded border border-gray-200 bg-white p-4 text-sm text-gray-700">

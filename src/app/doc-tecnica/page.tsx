@@ -158,6 +158,20 @@ export default async function DocumentacaoTecnica() {
               fica restrita à RPC <code>registrar_log_backup</code>.
             </li>
             <li>
+              <strong>Dashboard e campanhas:</strong> para dirigentes, a home lê <code>campanha</code> com{" "}
+              <code>status = &apos;iniciada&apos;</code>, ordenada por <code>datainicial desc</code>, e busca blocos e
+              distribuições dessa campanha. O componente <code>GraficoPizzaCampanha</code> usa{" "}
+              <code>metricasCampanha</code>: acertados são <code>quantvendida</code>, entregues pendentes são{" "}
+              <code>entregues − acertados</code> e aguardando são <code>total − entregues</code>, ou seja, bilhetes ainda
+              não entregues. As três fatias são exclusivas; sem campanha iniciada, o bloco não é renderizado.
+            </li>
+            <li>
+              <strong>Lenços:</strong> <code>FormLenco</code> renderiza <code>nomeatividade</code> como{" "}
+              <code>input</code> de uma linha. Tanto o formulário quanto <code>lerCampos</code> em{" "}
+              <code>lencos/actions.ts</code> convertem quebras de linha de cadastros antigos em espaço, sem alterar o
+              esquema do banco.
+            </li>
+            <li>
               <strong>Dirigente:</strong> <code>cargo.avalia = true</code> <em>e</em> <code>usuario.linha =
               &quot;Dirigente&quot;</code>. É o perfil que vê “Doc. Técnica” e os gráficos completos. Já{" "}
               <code>diretor</code> significa apenas <code>cargo.avalia</code> e vale para regras de avaliação.

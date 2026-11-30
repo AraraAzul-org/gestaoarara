@@ -146,6 +146,12 @@ export default async function Ajuda() {
           </p>
           <Itens>
             <li>
+              <strong>Pizza da campanha:</strong> para dirigentes, é o primeiro bloco do Dashboard quando existe uma
+              campanha com status <strong>iniciada</strong>. Mostra a campanha mais recente com três partes exclusivas:
+              acertados (bilhetes vendidos), entregues pendentes (recebidos e ainda não vendidos) e aguardando (os que
+              ainda não foram entregues). Se não houver campanha iniciada, esse bloco não aparece.
+            </li>
+            <li>
               <strong>Associados por situação:</strong> gráfico de barras com a quantidade de associados e o tempo médio
               na situação. Só entram associados ativos e que fazem parte do grupo. A ordem das situações é fixa:
               Formação não iniciada, Curso Preliminar, Nível Preliminar, Curso Intermediário, Nível Intermediário, Curso
@@ -156,7 +162,7 @@ export default async function Ajuda() {
               <strong>Associados por Ramos e Jovens por ramo:</strong> para dirigentes, dois gráficos adicionais mostram o
               total de adultos ativos do grupo em cada ramo (inclusive “Sem ramo”) e de jovens ativos somente em
               Filhotes, Lobinho, Escoteiro, Sênior e Pioneiro — ramos fixos, independentemente do cadastro da tabela de
-              ramos. Com isso o Dashboard passa a ter três gráficos. O gráfico de jovens tem filtro por ramo: o dirigente
+              ramos. Esses são os três gráficos de associados e jovens do Dashboard. O gráfico de jovens tem filtro por ramo: o dirigente
               pode escolher um ramo ou ver todos; o escotista vê automaticamente somente o ramo do próprio usuário, sem
               possibilidade de trocar.
             </li>
@@ -245,8 +251,8 @@ export default async function Ajuda() {
             </li>
             <li>
               <strong>Cadastro:</strong> fica em <strong>Cadastros › Lenços</strong>. Informe grupo escoteiro, número do
-              lenço (até 4 casas), UF, data, nome do escoteiro, nome no Arara Azul, nome da atividade e observação. As
-              datas usam o campo de data do navegador.
+              lenço (até 4 casas), UF, data, nome do escoteiro, nome no Arara Azul, nome da atividade em uma linha e
+              observação. As datas usam o campo de data do navegador.
             </li>
             <li>
               As fotos aceitas são JPG, PNG e WEBP, de até 5 MB cada. Ficam armazenadas de forma privada e são exibidas

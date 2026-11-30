@@ -49,6 +49,9 @@ function lerCampos(f: FormData) {
   }
   if (dados.uf && dados.uf.length !== 2) voltarCadastro("erro", "Informe uma UF válida.");
   if (dados.data && !dataISOValida(dados.data)) voltarCadastro("erro", "Informe uma data válida.");
+  if (dados.nomeatividade) {
+    dados.nomeatividade = dados.nomeatividade.replace(/\s*[\r\n]+\s*/g, " ").trim() || null;
+  }
   dados.observacao = String(f.get("observacao") ?? "").trim() || null;
   return dados;
 }

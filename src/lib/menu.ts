@@ -1,7 +1,8 @@
 // Lista canônica dos itens de menu. A chave é o que fica gravada em
 // public.usuario_menu e é usada tanto no menu quanto nos guards das rotas.
-// Avaliação e Log ficam no topo da barra lateral e da tela de liberações.
-export const MENU_GRUPOS = ["Avaliação", "Log", "Geral", "Cadastros"] as const;
+// Ordem dos grupos na tela de liberações. Na barra lateral o Dashboard vem
+// primeiro e os grupos recolhíveis seguem em Avaliação, Cadastros e Log.
+export const MENU_GRUPOS = ["Avaliação", "Cadastros", "Log", "Geral"] as const;
 
 export type ItemMenu = {
   chave: string;

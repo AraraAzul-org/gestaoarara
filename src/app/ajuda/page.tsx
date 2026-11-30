@@ -117,11 +117,12 @@ export default async function Ajuda() {
               <strong>Sair</strong> encerra a sessão.
             </li>
             <li>
-              Use o menu lateral para navegar. No topo ficam os grupos <strong>Avaliação</strong> (Meu PPF, Meus
-              Assessorados, Minhas Avaliações, Parecer e Resultados) e <strong>Log</strong> (Log de Acesso e Log de Backup).
-              Depois vem o <strong>Dashboard</strong> e os itens comuns, como <strong>Campanhas</strong> (consulta). O grupo{" "}
-              <strong>Cadastros</strong> começa fechado: clique no ▶ para abrir o submenu, onde ficam Jovens, Associados,
-              Ramos, Funções, Situações, Fornecedores, Campanha, Avaliações, Questionários e Lenços. A{" "}
+              Use o menu lateral para navegar. O <strong>Dashboard</strong> é sempre o primeiro item. Depois vêm os
+              grupos recolhíveis em ordem alfabética: <strong>Avaliação</strong> (Meu PPF, Meus Assessorados, Minhas
+              Avaliações, Parecer e Resultados), <strong>Cadastros</strong> (Jovens, Associados, Ramos, Funções,
+              Situações, Fornecedores, Campanha, Avaliações, Questionários e Lenços) e <strong>Log</strong> (Log de Acesso
+              e Log de Backup). Clique no ▶ para abrir um grupo. Depois dos grupos ficam os itens comuns, como{" "}
+              <strong>Campanhas</strong> (consulta). A{" "}
               <strong>Entrega de blocos</strong> não aparece no menu nem nos cartões ou no detalhe da campanha. A consulta
               somente leitura de fornecedores fica fora de Cadastros, no item <strong>Fornecedores</strong> (somente leitura).
               O item com fundo branco e texto azul indica a tela atual.
@@ -548,8 +549,8 @@ export default async function Ajuda() {
               substitui a liberação da chave do menu. O mesmo vale para a função que avalia em relação às avaliações.
             </li>
             <li>
-              A ordem do menu é fixa: os grupos <strong>Avaliação</strong> e <strong>Log</strong> vêm no topo, depois o
-              <strong>Dashboard</strong> e os demais itens em ordem alfabética dentro de cada grupo.
+              A ordem do menu é fixa: <strong>Dashboard</strong> primeiro, depois os grupos <strong>Avaliação</strong>,{" "}
+              <strong>Cadastros</strong> e <strong>Log</strong>, e por fim os itens avulsos em ordem alfabética.
             </li>
           </Itens>
         </Secao>

@@ -152,7 +152,8 @@ export default async function DocumentacaoTecnica() {
               tabelas (<code>campanha</code>, <code>campanha_bloco</code>, <code>campanha_distribuicao</code>);
               <code>campanhas</code> e <code>entregablocos</code> leem por políticas <code>SELECT</code> separadas, e a
               entrega grava por RPCs <code>security definer</code> que checam <code>private.pode_acesso</code>. Assim quem
-              só entrega não altera o cadastro. Os grupos do topo são <code>Avaliação</code> e <code>Log</code>; a chave{" "}
+              só entrega não altera o cadastro. O Dashboard é o primeiro item da barra lateral; os grupos recolhíveis
+              vêm em seguida, na ordem <code>Avaliação</code>, <code>Cadastros</code> e <code>Log</code>. A chave{" "}
               <code>logbackup</code> protege a tela e a leitura de <code>public.log_backup</code>, enquanto a gravação
               fica restrita à RPC <code>registrar_log_backup</code>.
             </li>

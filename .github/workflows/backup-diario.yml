@@ -387,6 +387,25 @@ jobs:
             --argjson usuarioMenu "$(contar 'select count(*) from public.usuario_menu')" \
             --argjson acessolog "$(contar 'select count(*) from public.acessolog')" \
             --argjson logBackup "$(contar 'select count(*) from public.log_backup')" \
+            --argjson siteAnalyticsEvento "$(contar 'select count(*) from public.site_analytics_evento')" \
+            --argjson siteAuditLog "$(contar 'select count(*) from public.site_audit_log')" \
+            --argjson siteConfiguracao "$(contar 'select count(*) from public.site_configuracao')" \
+            --argjson siteContatoMensagem "$(contar 'select count(*) from public.site_contato_mensagem')" \
+            --argjson siteDestaque "$(contar 'select count(*) from public.site_destaque')" \
+            --argjson siteDocumento "$(contar 'select count(*) from public.site_documento')" \
+            --argjson siteDocumentoCategoria "$(contar 'select count(*) from public.site_documento_categoria')" \
+            --argjson siteEvento "$(contar 'select count(*) from public.site_evento')" \
+            --argjson siteGaleria "$(contar 'select count(*) from public.site_galeria')" \
+            --argjson siteGaleriaFoto "$(contar 'select count(*) from public.site_galeria_foto')" \
+            --argjson siteMenu "$(contar 'select count(*) from public.site_menu')" \
+            --argjson siteMenuItem "$(contar 'select count(*) from public.site_menu_item')" \
+            --argjson siteMidia "$(contar 'select count(*) from public.site_midia')" \
+            --argjson siteNoticia "$(contar 'select count(*) from public.site_noticia')" \
+            --argjson sitePagina "$(contar 'select count(*) from public.site_pagina')" \
+            --argjson sitePaginaSecao "$(contar 'select count(*) from public.site_pagina_secao')" \
+            --argjson sitePapel "$(contar 'select count(*) from public.site_papel')" \
+            --argjson siteRedeSocial "$(contar 'select count(*) from public.site_rede_social')" \
+            --argjson siteUsuarioPapel "$(contar 'select count(*) from public.site_usuario_papel')" \
             --argjson authUsers "$(contar 'select count(*) from auth.users')" \
             --argjson storageObjects "$(contar 'select count(*) from storage.objects')" \
             --argjson migracoes "$(contar 'select count(*) from supabase_migrations.schema_migrations')" \
@@ -403,6 +422,25 @@ jobs:
                 "public.usuario_menu": $usuarioMenu,
                 "public.acessolog": $acessolog,
                 "public.log_backup": $logBackup,
+                "public.site_analytics_evento": $siteAnalyticsEvento,
+                "public.site_audit_log": $siteAuditLog,
+                "public.site_configuracao": $siteConfiguracao,
+                "public.site_contato_mensagem": $siteContatoMensagem,
+                "public.site_destaque": $siteDestaque,
+                "public.site_documento": $siteDocumento,
+                "public.site_documento_categoria": $siteDocumentoCategoria,
+                "public.site_evento": $siteEvento,
+                "public.site_galeria": $siteGaleria,
+                "public.site_galeria_foto": $siteGaleriaFoto,
+                "public.site_menu": $siteMenu,
+                "public.site_menu_item": $siteMenuItem,
+                "public.site_midia": $siteMidia,
+                "public.site_noticia": $siteNoticia,
+                "public.site_pagina": $sitePagina,
+                "public.site_pagina_secao": $sitePaginaSecao,
+                "public.site_papel": $sitePapel,
+                "public.site_rede_social": $siteRedeSocial,
+                "public.site_usuario_papel": $siteUsuarioPapel,
                 "auth.users": $authUsers,
                 "storage.objects": $storageObjects,
                 "supabase_migrations.schema_migrations": $migracoes

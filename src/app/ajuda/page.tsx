@@ -224,7 +224,8 @@ export default async function Ajuda() {
           <Itens>
             <li>
               <strong>Filtros:</strong> Seletor de mês e, para dirigentes, o campo <strong>Ramo</strong> com o botão{" "}
-              <strong>Filtrar</strong>. Quem não é dirigente fica preso ao próprio ramo.
+              <strong>Filtrar</strong>. A opção <strong>Todos</strong> mostra os registros de todos os ramos no mês
+              escolhido. Quem não é dirigente fica preso ao próprio ramo.
             </li>
             <li>
               <strong>Tabela principal:</strong> pessoas com promessa/acolhida no mês escolhido. Colunas: Nome, Tipo,
@@ -237,7 +238,8 @@ export default async function Ajuda() {
           </Itens>
           <Nota>
             A lista “Sem promessa / acolhida” não é afetada pelo mês. Para não dirigentes ela usa o ramo do próprio
-            usuário; para dirigentes ela acompanha o ramo escolhido no filtro da tela.
+            usuário; para dirigentes ela acompanha o ramo escolhido no filtro da tela — ou todos os ramos, quando a
+            opção <strong>Todos</strong> está selecionada.
           </Nota>
         </Secao>
 

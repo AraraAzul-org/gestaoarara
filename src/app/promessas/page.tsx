@@ -84,12 +84,18 @@ export default async function Promessas({
   const mesEscolhido = Number.isInteger(pedido) && pedido >= 1 && pedido <= 12 ? pedido : mesAtualBR();
   const nomeMes = MESES[mesEscolhido - 1];
 
-  const ramoPedido = ramo ? Number(ramo) : null;
+  const todosOsRamos = eu.dirigente && ramo === "todos";
+  const ramoPedido = ramo && /^\d+$/.test(ramo) ? Number(ramo) : null;
   const ramoEscolhido = eu.dirigente
-    ? ramoPedido && Number.isInteger(ramoPedido)
-      ? ramoPedido
-      : eu.idramo
+    ? todosOsRamos
+      ? null
+      : ramoPedido && Number.isInteger(ramoPedido)
+        ? ramoPedido
+        : eu.idramo
     : eu.idramo;
+  const incluirNoRamo = (idramo: number | null) =>
+    todosOsRamos || (ramoEscolhido !== null && idramo === ramoEscolhido);
+  const ramoFiltro = todosOsRamos ? "todos" : ramoEscolhido === null ? "" : String(ramoEscolhido);
 
   const [adultosBruto, jovensBruto, ramos] = await Promise.all([
     supabase
@@ -116,7 +122,7 @@ export default async function Promessas({
   // Grade principal: só quem tem acolhida (filhotes) ou promessa (demais ramos,
   // inclusive diretoria e comissão fiscal) no mês escolhido.
   const linhasAdultos: Linha[] = adultos
-    .filter((a) => ramoEscolhido !== null && a.idramo === ramoEscolhido)
+    .filter((a) => incluirNoRamo(a.idramo))
     .filter((a) => !!a.datapromessa && mesDaData(a.datapromessa) === mesEscolhido)
     .sort(ordenarPorNome)
     .map((a) => ({
@@ -132,7 +138,7 @@ export default async function Promessas({
     }));
 
   const linhasJovens: Linha[] = jovens
-    .filter((j) => ramoEscolhido !== null && j.idramo === ramoEscolhido)
+    .filter((j) => incluirNoRamo(j.idramo))
     .map((j) => ({ j, calculo: calcularJovem(j, fim), data: dataPromessaOuAcolhida(j) }))
     .filter(({ data }) => !!data && mesDaData(data) === mesEscolhido)
     .sort((a, b) => ordenarPorNome(a.j, b.j))
@@ -150,11 +156,11 @@ export default async function Promessas({
   const linhas = [...linhasAdultos, ...linhasJovens].sort(ordenarPorNome);
 
   // Visão separada: quem não tem promessa/acolhida. Quem não é dirigente fica
-  // preso ao próprio ramo; a direção usa o ramo selecionado no filtro da tela.
+  // preso ao próprio ramo; a direção usa o ramo selecionado ou "Todos".
   // O mês nunca influencia esta lista.
   const semPromessa: SemPromessa[] = [
     ...adultos
-      .filter((a) => ramoEscolhido !== null && a.idramo === ramoEscolhido && !a.datapromessa)
+      .filter((a) => incluirNoRamo(a.idramo) && !a.datapromessa)
       .map((a) => ({
         tipo: "Adulto" as const,
         nome: a.nome,
@@ -164,7 +170,7 @@ export default async function Promessas({
         dataRegistro: a.datasituacao,
       })),
     ...jovens
-      .filter((j) => ramoEscolhido !== null && j.idramo === ramoEscolhido && !dataPromessaOuAcolhida(j))
+      .filter((j) => incluirNoRamo(j.idramo) && !dataPromessaOuAcolhida(j))
       .map((j) => ({
         tipo: "Jovem" as const,
         nome: j.nome,
@@ -175,9 +181,13 @@ export default async function Promessas({
       })),
   ].sort(ordenarPorNome);
 
-  const nomeRamoAlvo = ramoEscolhido === null ? "—" : nomeRamo.get(ramoEscolhido) ?? "—";
+  const nomeRamoAlvo = todosOsRamos
+    ? "Todos os ramos"
+    : ramoEscolhido === null
+      ? "—"
+      : nomeRamo.get(ramoEscolhido) ?? "—";
   const descricaoSemPromessa = eu.dirigente
-    ? `Pessoas do ramo selecionado no filtro (${nomeRamoAlvo}) sem promessa registrada; para filhotes, sem acolhida. Esta lista não é afetada pelo mês.`
+    ? `Pessoas ${todosOsRamos ? "de todos os ramos" : `do ramo selecionado no filtro (${nomeRamoAlvo})`} sem promessa registrada; para filhotes, sem acolhida. Esta lista não é afetada pelo mês.`
     : `Pessoas do seu ramo (${nomeRamoAlvo}) sem promessa registrada; para filhotes, sem acolhida. Esta lista não é afetada pelo mês nem pelo ramo escolhidos acima.`;
 
   return (
@@ -185,14 +195,14 @@ export default async function Promessas({
       <main className="max-w-5xl p-4">
         <h1 className="text-xl font-semibold text-azul">Promessas</h1>
         <p className="mt-1 text-sm text-gray-600">
-          Adultos e jovens do ramo {ramoEscolhido === null ? "—" : nomeRamo.get(ramoEscolhido) ?? "—"} com acolhida
-          (filhotes) ou promessa (demais ramos) em {nomeMes}. A tela sempre abre no mês atual.
+          {todosOsRamos ? "Adultos e jovens de todos os ramos" : `Adultos e jovens do ramo ${nomeRamoAlvo}`} com
+          acolhida (filhotes) ou promessa (demais ramos) em {nomeMes}. A tela sempre abre no mês atual.
         </p>
 
         <section className="mt-4 overflow-hidden rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white shadow-sm">
           <div className="flex flex-wrap items-center gap-3 border-b border-gray-100 bg-gray-50/60 px-4 py-2.5">
             <div className="flex-1">
-              <SeletorMes valor={mesEscolhido} extras={ramoEscolhido === null ? {} : { ramo: String(ramoEscolhido) }} />
+              <SeletorMes valor={mesEscolhido} extras={ramoFiltro ? { ramo: ramoFiltro } : {}} />
             </div>
             {eu.dirigente && (
               <form method="get" className="flex items-center gap-2 text-sm">
@@ -200,10 +210,10 @@ export default async function Promessas({
                   Ramo
                   <select
                     name="ramo"
-                    defaultValue={ramoEscolhido === null ? "" : String(ramoEscolhido)}
+                    defaultValue={ramoFiltro}
                     className="rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20"
                   >
-                    <option value="">Selecione</option>
+                    <option value="todos">Todos</option>
                     {listaRamos.map((r) => (
                       <option key={r.idramo} value={r.idramo}>{r.nome}</option>
                     ))}
@@ -222,9 +232,11 @@ export default async function Promessas({
 
           {!linhas.length ? (
             <p className="px-4 py-8 text-center text-sm text-gray-500">
-              {ramoEscolhido === null
-                ? "Selecione um ramo para ver as promessas."
-                : `Nenhuma promessa ou acolhida registrada em ${nomeMes}.`}
+              {todosOsRamos
+                ? `Nenhuma promessa ou acolhida registrada em ${nomeMes} em nenhum ramo.`
+                : ramoEscolhido === null
+                  ? "Selecione um ramo para ver as promessas."
+                  : `Nenhuma promessa ou acolhida registrada em ${nomeMes}.`}
             </p>
           ) : (
             <div className="overflow-x-auto">
@@ -267,11 +279,13 @@ export default async function Promessas({
           </div>
           {!semPromessa.length ? (
             <p className="px-4 py-8 text-center text-sm text-gray-500">
-              {ramoEscolhido === null
-                ? "Nenhum ramo selecionado."
-                : eu.dirigente
-                  ? "Ninguém do ramo selecionado está sem promessa ou acolhida."
-                  : "Ninguém do seu ramo está sem promessa ou acolhida."}
+              {todosOsRamos
+                ? "Ninguém está sem promessa ou acolhida em nenhum ramo."
+                : ramoEscolhido === null
+                  ? "Nenhum ramo selecionado."
+                  : eu.dirigente
+                    ? "Ninguém do ramo selecionado está sem promessa ou acolhida."
+                    : "Ninguém do seu ramo está sem promessa ou acolhida."}
             </p>
           ) : (
             <div className="overflow-x-auto">

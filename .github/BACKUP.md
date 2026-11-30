@@ -44,6 +44,19 @@
   Baixa o backup mais recente, confere sha256, descriptografa, sobe uma stack
   Supabase local em Docker, restaura e compara as contagens do manifest.
 
+## Log de backup
+
+Toda execução do `backup-diario.yml` registra uma linha em `public.log_backup`
+através da RPC `registrar_log_backup`, chamada pela API do Supabase com
+`SUPABASE_SERVICE_ROLE_KEY_V2` (a mesma chave usada para o Storage). A etapa final
+roda com `if: always()`: grava `datahora` e `status` (`sucesso` ou `erro`) e, em caso
+de falha, o retorno de erro capturado da saída das etapas, com segredos removidos.
+
+A própria RPC apaga as linhas com mais de 30 dias a cada gravação. A consulta fica
+em **Log → Log de Backup** no app, protegida pela chave `logbackup`. O
+`manifest.json` inclui `public.log_backup` e o `restore-mensal.yml` confere essa
+contagem junto com as demais tabelas.
+
 ## Restauração manual em projeto novo
 
 1. Criar projeto Supabase novo na mesma região (`us-west-2`).

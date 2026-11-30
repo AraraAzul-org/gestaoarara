@@ -26,7 +26,7 @@ export default async function MeusAssessorados() {
   return (
     <Shell>
       <main className="max-w-2xl p-6">
-        <h1 className="text-xl font-semibold text-azul">Meus assessorados</h1>
+        <h1 className="text-xl font-semibold text-azul">Meus Assessorados</h1>
         <p className="mt-1 text-sm text-gray-600">
           Os adultos que você assessora. Clique em um nome para ver as avaliações, o andamento e as notas.
         </p>

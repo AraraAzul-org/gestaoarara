@@ -20,9 +20,9 @@ export async function salvarAcessos(formData: FormData) {
   const marcados = new Set(formData.getAll("acessos").map(String));
   const liberadas = CHAVES_MENU.filter((chave) => marcados.has(chave));
 
-  // A própria direção não pode se trancar fora da gestão de associados e do log.
+  // A própria direção não pode se trancar fora da gestão de associados e dos logs.
   if (id === eu.idusuario) {
-    for (const chave of ["usuarios", "acessolog"]) {
+    for (const chave of ["usuarios", "acessolog", "logbackup"]) {
       if (eu.acessos.has(chave) && !liberadas.includes(chave)) liberadas.push(chave);
     }
   }
@@ -79,11 +79,11 @@ export async function copiarAcessos(formData: FormData) {
     liberado: liberadasOrigem.has(chave),
   }));
 
-  // A própria direção não pode se trancar fora da gestão de associados e do log,
+  // A própria direção não pode se trancar fora da gestão de associados e dos logs,
   // inclusive quando as permissões vêm de outro associado.
   if (id === eu.idusuario) {
     for (const linha of linhas) {
-      if (["usuarios", "acessolog"].includes(linha.chave) && eu.acessos.has(linha.chave)) {
+      if (["usuarios", "acessolog", "logbackup"].includes(linha.chave) && eu.acessos.has(linha.chave)) {
         linha.liberado = true;
       }
     }

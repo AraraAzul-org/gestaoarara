@@ -1,6 +1,7 @@
 // Lista canônica dos itens de menu. A chave é o que fica gravada em
 // public.usuario_menu e é usada tanto no menu quanto nos guards das rotas.
-export const MENU_GRUPOS = ["Geral", "Cadastros", "Áreas pessoais", "Direção"] as const;
+// Avaliação e Log ficam no topo da barra lateral e da tela de liberações.
+export const MENU_GRUPOS = ["Avaliação", "Log", "Geral", "Cadastros"] as const;
 
 export type ItemMenu = {
   chave: string;
@@ -45,16 +46,27 @@ export const ITENS_MENU: ItemMenu[] = [
   { chave: "avaliacoes", rotulo: "Avaliações", href: "/avaliacoes", grupo: "Cadastros" },
   { chave: "perguntas", rotulo: "Questionários", href: "/perguntas", grupo: "Cadastros" },
   { chave: "lencoscadastro", rotulo: "Lenços", href: "/lencos/cadastro", grupo: "Cadastros" },
-  { chave: "minhas-avaliacoes", rotulo: "Minhas avaliações", href: "/minhas-avaliacoes", grupo: "Áreas pessoais" },
-  { chave: "meu-ppf", rotulo: "Meu PPF", href: "/meu-ppf", grupo: "Áreas pessoais" },
-  { chave: "meus-assessorados", rotulo: "Meus assessorados", href: "/meus-assessorados", grupo: "Áreas pessoais" },
-  { chave: "parecer", rotulo: "Parecer", href: "/parecer", grupo: "Direção" },
-  { chave: "resultados", rotulo: "Resultados", href: "/resultados", grupo: "Direção" },
-  { chave: "acessolog", rotulo: "Log de acesso", href: "/acessolog", grupo: "Direção" },
+  {
+    chave: "minhas-avaliacoes",
+    rotulo: "Minhas Avaliações",
+    href: "/minhas-avaliacoes",
+    grupo: "Avaliação",
+  },
+  { chave: "meu-ppf", rotulo: "Meu PPF", href: "/meu-ppf", grupo: "Avaliação" },
+  {
+    chave: "meus-assessorados",
+    rotulo: "Meus Assessorados",
+    href: "/meus-assessorados",
+    grupo: "Avaliação",
+  },
+  { chave: "parecer", rotulo: "Parecer", href: "/parecer", grupo: "Avaliação" },
+  { chave: "resultados", rotulo: "Resultados", href: "/resultados", grupo: "Avaliação" },
+  { chave: "acessolog", rotulo: "Log de Acesso", href: "/acessolog", grupo: "Log" },
+  { chave: "logbackup", rotulo: "Log de Backup", href: "/log-backup", grupo: "Log" },
 ];
 
-// Ordem de exibição: alfabética por rótulo dentro de cada grupo, com o
-// Dashboard sempre fixado em primeiro lugar.
+// Ordem de exibição: alfabética por rótulo dentro de cada grupo. Os grupos
+// Avaliação e Log são exibidos no topo pelo MenuItens; Dashboard vem em seguida.
 export function itensMenuOrdenados(itens: ItemMenu[] = ITENS_MENU): ItemMenu[] {
   return [...itens].sort((a, b) => {
     if (a.chave === "inicio" || b.chave === "inicio") {
@@ -107,7 +119,7 @@ export function acessosIniciais(d: {
     CHAVES_CADASTRO.forEach((chave) => chaves.add(chave));
   }
   if (d.cargoAvalia && d.linha === "Dirigente") {
-    ["parecer", "resultados", "acessolog"].forEach((chave) => chaves.add(chave));
+    ["parecer", "resultados", "acessolog", "logbackup"].forEach((chave) => chaves.add(chave));
   }
   return [...chaves];
 }

@@ -16,11 +16,12 @@ const ROTULOS: Array<{ prefixo: string; rotulo: string }> = [
   { prefixo: "/promessas", rotulo: "Promessas" },
   { prefixo: "/lencos", rotulo: "Lenços" },
   { prefixo: "/resultados", rotulo: "Resultados" },
-  { prefixo: "/minhas-avaliacoes", rotulo: "Minhas avaliações" },
+  { prefixo: "/minhas-avaliacoes", rotulo: "Minhas Avaliações" },
   { prefixo: "/meu-ppf", rotulo: "Meu PPF" },
-  { prefixo: "/meus-assessorados", rotulo: "Meus assessorados" },
+  { prefixo: "/meus-assessorados", rotulo: "Meus Assessorados" },
   { prefixo: "/parecer", rotulo: "Parecer" },
-  { prefixo: "/acessolog", rotulo: "Log de acesso" },
+  { prefixo: "/acessolog", rotulo: "Log de Acesso" },
+  { prefixo: "/log-backup", rotulo: "Log de Backup" },
 ];
 
 export function rotuloAcesso(caminho: string): string {

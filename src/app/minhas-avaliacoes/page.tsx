@@ -108,7 +108,7 @@ export default async function MinhasAvaliacoes() {
   return (
     <Shell>
       <main className="max-w-3xl p-4">
-        <h1 className="text-xl font-semibold text-azul">Minhas avaliações</h1>
+        <h1 className="text-xl font-semibold text-azul">Minhas Avaliações</h1>
         <p className="mt-1 text-sm text-gray-600">As avaliações abertas para você.</p>
 
         {!minhas.length && (

@@ -152,7 +152,9 @@ export default async function DocumentacaoTecnica() {
               tabelas (<code>campanha</code>, <code>campanha_bloco</code>, <code>campanha_distribuicao</code>);
               <code>campanhas</code> e <code>entregablocos</code> leem por políticas <code>SELECT</code> separadas, e a
               entrega grava por RPCs <code>security definer</code> que checam <code>private.pode_acesso</code>. Assim quem
-              só entrega não altera o cadastro.
+              só entrega não altera o cadastro. Os grupos do topo são <code>Avaliação</code> e <code>Log</code>; a chave{" "}
+              <code>logbackup</code> protege a tela e a leitura de <code>public.log_backup</code>, enquanto a gravação
+              fica restrita à RPC <code>registrar_log_backup</code>.
             </li>
             <li>
               <strong>Dirigente:</strong> <code>cargo.avalia = true</code> <em>e</em> <code>usuario.linha =
@@ -174,11 +176,12 @@ export default async function DocumentacaoTecnica() {
         <Secao id="dados" titulo="Banco de dados">
           <p>
             O schema, as políticas de RLS, os triggers e as funções vivem no projeto Supabase, não neste repositório.
-            Há 35 migrações aplicadas em <code>supabase_migrations.schema_migrations</code>, de{" "}
-            <code>20261106104809</code> (criar_tabelas_autoavaliacao) a <code>20261127191309</code>{" "}
-            (20261127_campanhas_sugestoes). Os arquivos versionados correspondentes ficam em{" "}
-            <code>supabase/migrations/20261127_campanhas_rifas.sql</code> e{" "}
-            <code>supabase/migrations/20261127_campanhas_sugestoes.sql</code>.
+            Há 65 migrações aplicadas em <code>supabase_migrations.schema_migrations</code>, de{" "}
+            <code>20261106104809</code> (criar_tabelas_autoavaliacao) a <code>20261130102626</code>{" "}
+            (menus_avaliacao_log_backup). Os arquivos versionados correspondentes ficam em{" "}
+            <code>supabase/migrations/20261127_campanhas_rifas.sql</code>,{" "}
+            <code>supabase/migrations/20261127_campanhas_sugestoes.sql</code> e{" "}
+            <code>supabase/migrations/20261130102626_menus_avaliacao_log_backup.sql</code>.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -192,7 +195,7 @@ export default async function DocumentacaoTecnica() {
               <tbody className="divide-y divide-gray-100">
                 {[
                   ["usuario", "43", "Adultos, vínculo de login, ramo e linha"],
-                  ["usuario_menu", "769", "Liberações de menu por usuário"],
+                  ["usuario_menu", "811", "Liberações de menu por usuário"],
                   ["jovem", "77", "Cadastro de jovens e datas de promessa"],
                   ["ramo / situacao / cargo", "7 / 7 / 10", "Tabelas de apoio"],
                   ["fornecedor", "3", "Fornecedores e busca textual por nome/descrição"],
@@ -206,7 +209,8 @@ export default async function DocumentacaoTecnica() {
                   ["resposta / avaliacao / avaliacaousuario", "124 / 1 / 5", "Respostas e ciclos de avaliação"],
                   ["ppf / ppfitem", "3 / 43", "Plano de progressão pessoal"],
                   ["lenco", "1", "Registros de lenços"],
-                  ["acessolog", "188", "Log de acesso por opção do menu"],
+                  ["acessolog", "585", "Log de acesso por opção do menu"],
+                  ["log_backup", "0", "Execuções do backup com status e retorno de erro"],
                   ["cadastros_autorizados", "0", "Autorização temporária de criação de login"],
                 ].map(([tabela, linhas, papel]) => (
                   <tr key={tabela}>
@@ -221,15 +225,16 @@ export default async function DocumentacaoTecnica() {
             </table>
           </div>
           <p className="text-xs text-gray-500">
-            Contagens observadas em 27/11/2026; o backup diário grava contagens atualizadas em <code>manifest.json</code>.
+            Contagens observadas em 30/11/2026, antes das validações finais; o backup diário grava contagens
+            atualizadas em <code>manifest.json</code>.
           </p>
           <p>
             RPCs usadas pelo app: <code>registrar_acesso</code>, <code>cancelar_avaliacao</code>,{" "}
             <code>gerar_avaliacao</code>, <code>gerar_avaliacao_selecionados</code>, <code>concluir_nivel</code>,{" "}
             <code>gerar_ppf</code>, <code>criar_campanha</code>, <code>atualizar_campanha</code>,{" "}
             <code>criar_bloco</code>, <code>salvar_bloco</code>, <code>excluir_bloco</code>,{" "}
-            <code>registrar_retirada</code>, <code>registrar_acerto</code> e{" "}
-            <code>pessoas_para_entrega</code>.
+            <code>registrar_retirada</code>, <code>registrar_acerto</code>,{" "}
+            <code>pessoas_para_entrega</code> e <code>registrar_log_backup</code>.
           </p>
         </Secao>
 
@@ -248,11 +253,19 @@ export default async function DocumentacaoTecnica() {
               <strong>Diário:</strong> <code>backup-diario.yml</code> às 03:00 UTC (00:00 Brasília) + execução manual.
               Exporta papéis, schema, dados, migrações, metadados, config do Auth, todos os objetos do Storage e o
               código das Edge Functions; compacta, cifra em AES256, valida sha256 e descriptografa antes e depois do
-              upload. Retenção de 30 dias (3 arquivos mais recentes) no Dropbox.
+              upload. Retenção de 30 dias (3 arquivos mais recentes) no Dropbox. O <code>manifest.json</code> também
+              registra a contagem de <code>public.log_backup</code>.
+            </li>
+            <li>
+              <strong>Log de execução:</strong> ao final de cada rotina, inclusive em caso de falha, a RPC{" "}
+              <code>registrar_log_backup</code> grava data/hora e status; em erro, também o retorno capturado da saída,
+              com segredos removidos. A própria RPC apaga registros com mais de 30 dias a cada gravação. A consulta fica
+              em <strong>Log → Log de Backup</strong>, protegida pela chave <code>logbackup</code>.
             </li>
             <li>
               <strong>Mensal:</strong> <code>restore-mensal.yml</code> no dia 1º às 04:00 UTC (01:00 Brasília) + manual.
-              Baixa o backup mais recente, valida sha256, sobe stack Supabase local, restaura e compara contagens.
+              Baixa o backup mais recente, valida sha256, sobe stack Supabase local, restaura e compara contagens,
+              incluindo <code>public.log_backup</code>.
             </li>
             <li>
               <strong>Restore manual:</strong> aplicar na ordem <code>roles.sql</code>, <code>schema.sql</code>,{" "}

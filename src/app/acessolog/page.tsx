@@ -78,7 +78,7 @@ export default async function Acessolog({
   return (
     <Shell>
       <main className="max-w-5xl p-4">
-        <h1 className="text-xl font-semibold text-azul">Log de acesso</h1>
+        <h1 className="text-xl font-semibold text-azul">Log de Acesso</h1>
         <p className="mt-1 text-sm text-gray-600">
           Consulta restrita à diretoria. Informe o período e, se quiser, um associado para filtrar.
         </p>

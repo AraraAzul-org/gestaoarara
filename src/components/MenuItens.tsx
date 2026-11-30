@@ -5,6 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ITENS_MENU, itensMenuOrdenados, type ItemMenu } from "@/lib/menu";
 
+// Grupos recolhíveis exibidos no topo, na ordem pedida pelo usuário.
+const GRUPOS_TOPO = ["Avaliação", "Log"] as const;
+const IDS_GRUPO: Record<string, string> = {
+  Avaliação: "avaliacao",
+  Log: "log",
+  Cadastros: "cadastros",
+};
+
 export function MenuItens({ acessos }: { acessos: string[] }) {
   const caminho = usePathname();
   // A cor do texto é definida por estado. Se `text-white` ficasse na base, a
@@ -42,21 +50,70 @@ export function MenuItens({ acessos }: { acessos: string[] }) {
     </Link>
   );
 
-  const cadastros = liberados.filter((item) => item.grupo === "Cadastros");
-  // O grupo nasce fechado. Se a pessoa estiver dentro de um cadastro, ele abre
-  // sozinho para mostrar onde ela está; clicar no título abre e fecha.
-  const dentroDeCadastros = cadastros.some(
-    (item) => caminho === item.href || caminho.startsWith(`${item.href}/`),
-  );
-  const [escolha, setEscolha] = useState<boolean | null>(null);
-  const aberto = escolha ?? dentroDeCadastros;
+  const itensDoGrupo = (grupo: string) => liberados.filter((item) => item.grupo === grupo);
+  const dentroDoGrupo = (itens: ItemMenu[]) =>
+    itens.some(
+      (item) =>
+        item.href !== "/" &&
+        (caminho === item.href || caminho.startsWith(`${item.href}/`)),
+    );
 
-  // Sequência única do menu: itens comuns e o bloco recolhível "Cadastros"
-  // ordenados pelo rótulo. Dashboard já vem primeiro em `liberados`.
+  // Cada grupo nasce fechado e abre sozinho quando a pessoa está em uma de
+  // suas rotas. Clicar no título abre e fecha apenas aquele grupo.
+  const [escolha, setEscolha] = useState<Record<string, boolean>>({});
+  const aberto = (grupo: string, itens: ItemMenu[]) => escolha[grupo] ?? dentroDoGrupo(itens);
+  const alternar = (grupo: string, itens: ItemMenu[]) =>
+    setEscolha((atual) => ({ ...atual, [grupo]: !aberto(grupo, itens) }));
+
+  const blocoGrupo = (grupo: string) => {
+    const itens = itensDoGrupo(grupo);
+    if (!itens.length) return null;
+    const grupoAberto = aberto(grupo, itens);
+    const id = `menu-${IDS_GRUPO[grupo] ?? grupo.toLowerCase()}`;
+    return (
+      <div
+        key={grupo}
+        className="flex items-center gap-1 md:flex-col md:items-stretch md:gap-0.5"
+      >
+        <button
+          type="button"
+          onClick={() => alternar(grupo, itens)}
+          aria-expanded={grupoAberto}
+          aria-controls={id}
+          className={`${base} flex shrink-0 items-center gap-1.5 text-white hover:bg-white/15 ${
+            dentroDoGrupo(itens) ? "font-semibold" : ""
+          }`}
+        >
+          <span
+            aria-hidden="true"
+            className={`text-[10px] transition-transform ${grupoAberto ? "rotate-90" : ""}`}
+          >
+            ▶
+          </span>
+          {grupo}
+        </button>
+        {grupoAberto && (
+          <div id={id} className="flex gap-1 md:flex-col md:gap-0.5">
+            {itens.map((item) => ligacao(item, "md:pl-5"))}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const gruposTopo = GRUPOS_TOPO.filter((grupo) => itensDoGrupo(grupo).length > 0);
+  const cadastros = itensDoGrupo("Cadastros");
+
+  // Depois dos grupos do topo, os demais itens e o bloco "Cadastros" seguem
+  // em ordem alfabética, com Dashboard fixado em primeiro lugar.
   type Entrada = { tipo: "item"; item: ItemMenu } | { tipo: "cadastros" };
   const entradas: Entrada[] = [
     ...liberados
-      .filter((item) => item.grupo !== "Cadastros")
+      .filter(
+        (item) =>
+          !(GRUPOS_TOPO as readonly string[]).includes(item.grupo) &&
+          item.grupo !== "Cadastros",
+      )
       .map((item): Entrada => ({ tipo: "item", item })),
     ...(cadastros.length ? ([{ tipo: "cadastros" }] as Entrada[]) : []),
   ].sort((a, b) => {
@@ -70,38 +127,9 @@ export function MenuItens({ acessos }: { acessos: string[] }) {
   return (
     <nav className="flex gap-1 overflow-x-auto border-b border-azul-escuro bg-azul p-2 md:w-60 md:shrink-0 md:flex-col md:overflow-visible md:border-b-0 md:border-r md:p-3">
       <div className="flex gap-1 md:mt-2 md:flex-col md:gap-0.5">
+        {gruposTopo.map((grupo) => blocoGrupo(grupo))}
         {entradas.map((entrada) =>
-          entrada.tipo === "cadastros" ? (
-            <div
-              key="cadastros"
-              className="flex items-center gap-1 md:flex-col md:items-stretch md:gap-0.5"
-            >
-              <button
-                type="button"
-                onClick={() => setEscolha(!aberto)}
-                aria-expanded={aberto}
-                aria-controls="menu-cadastros"
-                className={`${base} flex shrink-0 items-center gap-1.5 text-white hover:bg-white/15 ${
-                  dentroDeCadastros ? "font-semibold" : ""
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`text-[10px] transition-transform ${aberto ? "rotate-90" : ""}`}
-                >
-                  ▶
-                </span>
-                Cadastros
-              </button>
-              {aberto && (
-                <div id="menu-cadastros" className="flex gap-1 md:flex-col md:gap-0.5">
-                  {cadastros.map((item) => ligacao(item, "md:pl-5"))}
-                </div>
-              )}
-            </div>
-          ) : (
-            ligacao(entrada.item)
-          ),
+          entrada.tipo === "cadastros" ? blocoGrupo("Cadastros") : ligacao(entrada.item),
         )}
       </div>
       {!liberados.length && (

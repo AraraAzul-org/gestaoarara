@@ -16,12 +16,13 @@ const INDICE = [
   ["lencos", "Lenços"],
   ["cadastros", "Cadastros"],
   ["campanhas", "Campanhas e rifas"],
-  ["minhas-avaliacoes", "Minhas avaliações"],
+  ["minhas-avaliacoes", "Minhas Avaliações"],
   ["meu-ppf", "Meu PPF"],
-  ["meus-assessorados", "Meus assessorados"],
+  ["meus-assessorados", "Meus Assessorados"],
   ["parecer", "Parecer"],
   ["resultados", "Resultados"],
-  ["acessolog", "Log de acesso"],
+  ["acessolog", "Log de Acesso"],
+  ["logbackup", "Log de Backup"],
   ["permissoes", "Permissões"],
   ["faq", "Perguntas frequentes"],
 ] as const;
@@ -116,11 +117,13 @@ export default async function Ajuda() {
               <strong>Sair</strong> encerra a sessão.
             </li>
             <li>
-              Use o menu lateral para navegar. O grupo <strong>Cadastros</strong> começa fechado: clique no ▶ para abrir
-              o submenu, onde ficam Jovens, Associados, Ramos, Funções, Situações, Fornecedores, Campanha,
-              Avaliações, Questionários e Lenços. No grupo <strong>Geral</strong> fica <strong>Campanhas</strong> (consulta);
-              a <strong>Entrega de blocos</strong> não aparece no menu nem nos cartões ou no detalhe da campanha. A consulta
-              somente leitura de fornecedores fica fora desse grupo, no item <strong>Fornecedores</strong> (somente leitura).
+              Use o menu lateral para navegar. No topo ficam os grupos <strong>Avaliação</strong> (Meu PPF, Meus
+              Assessorados, Minhas Avaliações, Parecer e Resultados) e <strong>Log</strong> (Log de Acesso e Log de Backup).
+              Depois vem o <strong>Dashboard</strong> e os itens comuns, como <strong>Campanhas</strong> (consulta). O grupo{" "}
+              <strong>Cadastros</strong> começa fechado: clique no ▶ para abrir o submenu, onde ficam Jovens, Associados,
+              Ramos, Funções, Situações, Fornecedores, Campanha, Avaliações, Questionários e Lenços. A{" "}
+              <strong>Entrega de blocos</strong> não aparece no menu nem nos cartões ou no detalhe da campanha. A consulta
+              somente leitura de fornecedores fica fora de Cadastros, no item <strong>Fornecedores</strong> (somente leitura).
               O item com fundo branco e texto azul indica a tela atual.
             </li>
             <li>
@@ -167,7 +170,7 @@ export default async function Ajuda() {
               Tipo, Registro, Data do registro, Tempo até hoje e Situação. A lista não depende do mês.
             </li>
             <li>
-              Associados que não fazem parte do grupo veem o aviso de que seu acesso está limitado a Meus assessorados.
+              Associados que não fazem parte do grupo veem o aviso de que seu acesso está limitado a Meus Assessorados.
             </li>
           </Itens>
         </Secao>
@@ -277,7 +280,8 @@ export default async function Ajuda() {
               <strong>Acessos:</strong> tela “Liberação de menus”. Marque uma a uma as telas que o associado pode usar e
               clique em <strong>Salvar liberações</strong>. Em <strong>Copiar permissões de</strong>, escolha o associado
               de origem e clique em <strong>Copiar permissões</strong>: as marcas dele substituem as do associado atual e
-              já ficam gravadas. Ao editar o próprio usuário, Associados e Log de acesso ficam protegidos (“mantido”).
+              já ficam gravadas. Ao editar o próprio usuário, Associados, Log de Acesso e Log de Backup ficam protegidos
+              (“mantido”).
             </li>
             <li>
               <strong>Ramos, Funções e Situações:</strong> tabelas básicas usadas em filtros e cadastros. Adicione com{" "}
@@ -370,7 +374,7 @@ export default async function Ajuda() {
           </Nota>
         </Secao>
 
-        <Secao id="minhas-avaliacoes" titulo="Minhas avaliações" rota="/minhas-avaliacoes">
+        <Secao id="minhas-avaliacoes" titulo="Minhas Avaliações" rota="/minhas-avaliacoes">
           <p>Avaliações atribuídas a você. Na lista aparecem descrição, prazo, selo de situação e barra de progresso.</p>
           <Itens>
             <li>
@@ -418,7 +422,7 @@ export default async function Ajuda() {
           </Itens>
         </Secao>
 
-        <Secao id="meus-assessorados" titulo="Meus assessorados" rota="/meus-assessorados">
+        <Secao id="meus-assessorados" titulo="Meus Assessorados" rota="/meus-assessorados">
           <p>
             Área do APF (assessor pessoal de formação). A lista mostra os adultos vinculados a você no campo “APF” do
             cadastro; clique em <strong>Ver avaliações</strong> para acompanhar cada um.
@@ -479,7 +483,7 @@ export default async function Ajuda() {
           </Itens>
         </Secao>
 
-        <Secao id="acessolog" titulo="Log de acesso" rota="/acessolog">
+        <Secao id="acessolog" titulo="Log de Acesso" rota="/acessolog">
           <p>Consulta restrita à direção: registra quais telas foram visitadas, por quem e quando.</p>
           <Itens>
             <li>
@@ -493,8 +497,30 @@ export default async function Ajuda() {
             </li>
           </Itens>
           <Nota titulo="Importante">
-            A liberação do Log de acesso vale no menu e também na regra de leitura do banco: marcá-la ou desmarcá-la na
+            A liberação do Log de Acesso vale no menu e também na regra de leitura do banco: marcá-la ou desmarcá-la na
             tela de acessos altera os dois lados.
+          </Nota>
+        </Secao>
+
+        <Secao id="logbackup" titulo="Log de Backup" rota="/log-backup">
+          <p>Consulta restrita à direção: mostra o resultado de cada execução do backup diário.</p>
+          <Itens>
+            <li>
+              A tabela já vem carregada, do mais recente para o mais antigo; não há filtro de período, porque só os
+              últimos 30 dias ficam gravados.
+            </li>
+            <li>
+              Cada linha traz Data e hora, Status (Sucesso ou Erro) e o Retorno do erro. Em caso de sucesso o campo de
+              erro fica vazio; em caso de falha ele traz a mensagem capturada da execução.
+            </li>
+            <li>
+              A cada gravação o sistema remove automaticamente os registros com mais de 30 dias. Não é preciso limpar
+              nada manualmente.
+            </li>
+          </Itens>
+          <Nota titulo="Importante">
+            A liberação <strong>Log de Backup</strong> vale no menu, na rota e na leitura da tabela no banco. Quem já
+            tinha Log de Acesso recebeu essa liberação automaticamente na atualização.
           </Nota>
         </Secao>
 
@@ -511,19 +537,19 @@ export default async function Ajuda() {
               em que o associado é criado. Depois disso, a tela de acessos é a fonte da verdade.
             </li>
             <li>
-              Na criação: quem não faz parte do grupo recebe somente Meus assessorados; quem faz parte recebe Dashboard,
-              Jovens, Promessas, Lenços, cadastro de Lenços, Minhas avaliações, Meu PPF e Meus assessorados. Função que
+              Na criação: quem não faz parte do grupo recebe somente Meus Assessorados; quem faz parte recebe Dashboard,
+              Jovens, Promessas, Lenços, cadastro de Lenços, Minhas Avaliações, Meu PPF e Meus Assessorados. Função que
               avalia ou “Permite acesso aos Cadastros” acrescenta todos os cadastros; função que avalia somada à linha
-              Dirigente acrescenta Parecer, Resultados e Log de acesso. Jovens está no grupo Cadastros, mas continua
-              entre as liberações padrão de quem faz parte do grupo.
+              Dirigente acrescenta Parecer, Resultados, Log de Acesso e Log de Backup. Jovens está no grupo Cadastros,
+              mas continua entre as liberações padrão de quem faz parte do grupo.
             </li>
             <li>
               A condição de dirigente continua valendo para filtros de dados (ramo em Jovens e Promessas), mas não
               substitui a liberação da chave do menu. O mesmo vale para a função que avalia em relação às avaliações.
             </li>
             <li>
-              A ordem do menu é fixa: <strong>Dashboard primeiro</strong> e os demais itens em ordem alfabética dentro
-              de cada grupo.
+              A ordem do menu é fixa: os grupos <strong>Avaliação</strong> e <strong>Log</strong> vêm no topo, depois o
+              <strong>Dashboard</strong> e os demais itens em ordem alfabética dentro de cada grupo.
             </li>
           </Itens>
         </Secao>
@@ -566,7 +592,7 @@ export default async function Ajuda() {
             </li>
             <li>
               <strong>Concluí minha avaliação e agora?</strong> A etapa seguinte é do APF e depois da direção. Você pode
-              acompanhar o andamento em Minhas avaliações e, quando houver PPF, preencher as ações em Meu PPF.
+              acompanhar o andamento em Minhas Avaliações e, quando houver PPF, preencher as ações em Meu PPF.
             </li>
           </Itens>
         </Secao>

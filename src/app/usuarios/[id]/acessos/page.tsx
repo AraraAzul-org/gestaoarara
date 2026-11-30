@@ -32,7 +32,9 @@ export default async function AcessosUsuario({
 
   const liberados = (acessos.data ?? []).map((item) => String(item.chave));
   const protegidos =
-    id === eu.idusuario ? ["usuarios", "acessolog"].filter((chave) => eu.acessos.has(chave)) : [];
+    id === eu.idusuario
+      ? ["usuarios", "acessolog", "logbackup"].filter((chave) => eu.acessos.has(chave))
+      : [];
   const { erro, ok } = await searchParams;
 
   return (

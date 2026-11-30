@@ -29,6 +29,9 @@ jobs:
       SUPABASE_PROJECT_REF: gnosjzdguifktkspxwkt
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY_V2 }}
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      # Captura a saída de erro de todas as etapas para o log de backup.
+      BASH_ENV: ${{ github.workspace }}/.github/scripts/capturar-erro.sh
+      CAPTURAR_ERRO: ${{ runner.temp }}/erro_backup.log
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -383,6 +386,7 @@ jobs:
             --argjson jovem "$(contar 'select count(*) from public.jovem')" \
             --argjson usuarioMenu "$(contar 'select count(*) from public.usuario_menu')" \
             --argjson acessolog "$(contar 'select count(*) from public.acessolog')" \
+            --argjson logBackup "$(contar 'select count(*) from public.log_backup')" \
             --argjson authUsers "$(contar 'select count(*) from auth.users')" \
             --argjson storageObjects "$(contar 'select count(*) from storage.objects')" \
             --argjson migracoes "$(contar 'select count(*) from supabase_migrations.schema_migrations')" \
@@ -398,6 +402,7 @@ jobs:
                 "public.jovem": $jovem,
                 "public.usuario_menu": $usuarioMenu,
                 "public.acessolog": $acessolog,
+                "public.log_backup": $logBackup,
                 "auth.users": $authUsers,
                 "storage.objects": $storageObjects,
                 "supabase_migrations.schema_migrations": $migracoes
@@ -475,3 +480,60 @@ jobs:
           dbx_limpar_antigos 'gestaoarara-' 30 3
           echo "### Retenção de 30 dias aplicada"
           dbx_listar | jq -r '.name'
+
+      - name: Registrar log de backup
+        if: ${{ always() }}
+        env:
+          STATUS_LOG: ${{ job.status }}
+          CORPO_LOG: ${{ runner.temp }}/corpo_log_backup.json
+        run: |
+          set -uo pipefail
+          # Dá tempo ao tee da captura de erro descarregar o buffer.
+          sleep 1
+          python3 - <<'PY'
+          import json, os
+
+          status = "sucesso" if os.environ.get("STATUS_LOG") == "success" else "erro"
+          erro = None
+          if status == "erro":
+              caminho = os.environ.get("CAPTURAR_ERRO", "")
+              texto = ""
+              if caminho and os.path.isfile(caminho):
+                  with open(caminho, "r", encoding="utf-8", errors="replace") as arquivo:
+                      texto = arquivo.read()
+
+              segredos = [
+                  os.environ.get("SUPABASE_DB_URL", ""),
+                  os.environ.get("SUPABASE_DB_PASSWORD", ""),
+                  os.environ.get("BACKUP_PASSPHRASE", ""),
+                  os.environ.get("SUPABASE_SERVICE_ROLE_KEY", ""),
+                  os.environ.get("SUPABASE_ACCESS_TOKEN", ""),
+                  os.environ.get("DROPBOX_REFRESH_TOKEN", ""),
+                  os.environ.get("DROPBOX_APP_KEY", ""),
+                  os.environ.get("DROPBOX_APP_SECRET", ""),
+                  os.environ.get("DB_URL", ""),
+              ]
+              for secreto in segredos:
+                  if secreto:
+                      texto = texto.replace(secreto, "***")
+
+              linhas = texto.splitlines()
+              if len(linhas) > 60:
+                  texto = "... (recortado) ...\n" + "\n".join(linhas[-60:])
+              texto = texto.strip()
+              if len(texto) > 8000:
+                  texto = "... (recortado) ...\n" + texto[-8000:]
+              erro = texto or "Falha na execução do backup; consulte os logs do GitHub Actions."
+
+          with open(os.environ["CORPO_LOG"], "w", encoding="utf-8") as arquivo:
+              json.dump({"p_status": status, "p_erro": erro}, arquivo, ensure_ascii=False)
+          PY
+
+          if ! curl --fail --silent --show-error --request POST \
+            --header "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            --header "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            --header "Content-Type: application/json" \
+            --data-binary "@$CORPO_LOG" \
+            "$SUPABASE_URL/rest/v1/rpc/registrar_log_backup"; then
+            echo "::warning::Não foi possível registrar o log de backup."
+          fi

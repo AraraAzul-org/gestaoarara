@@ -330,7 +330,7 @@ export default async function Home() {
 
         {!eu.membrogrupo && (
           <p className="mt-6 rounded border border-gray-200 bg-white p-4 text-sm text-gray-700">
-            Seu acesso está limitado a <strong>Meus assessorados</strong>, no menu lateral.
+            Seu acesso está limitado a <strong>Meus Assessorados</strong>, no menu lateral.
           </p>
         )}
 

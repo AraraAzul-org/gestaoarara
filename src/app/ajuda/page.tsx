@@ -224,8 +224,8 @@ export default async function Ajuda() {
           <Itens>
             <li>
               <strong>Filtros:</strong> Seletor de mês e, para dirigentes, o campo <strong>Ramo</strong> com o botão{" "}
-              <strong>Filtrar</strong>. A opção <strong>Todos</strong> mostra os registros de todos os ramos no mês
-              escolhido. Quem não é dirigente fica preso ao próprio ramo.
+              <strong>Filtrar</strong>. A opção <strong>Todos</strong>, selecionada por padrão, mostra os registros de
+              todos os ramos no mês escolhido. Quem não é dirigente fica preso ao próprio ramo.
             </li>
             <li>
               <strong>Tabela principal:</strong> pessoas com promessa/acolhida no mês escolhido. Colunas: Nome, Tipo,

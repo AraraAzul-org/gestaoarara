@@ -84,7 +84,9 @@ export default async function Promessas({
   const mesEscolhido = Number.isInteger(pedido) && pedido >= 1 && pedido <= 12 ? pedido : mesAtualBR();
   const nomeMes = MESES[mesEscolhido - 1];
 
-  const todosOsRamos = eu.dirigente && ramo === "todos";
+  // Para dirigentes, a opção "Todos" é o padrão da tela; um ramo numérico
+  // continua filtrando normalmente.
+  const todosOsRamos = eu.dirigente && (ramo === undefined || ramo === "todos");
   const ramoPedido = ramo && /^\d+$/.test(ramo) ? Number(ramo) : null;
   const ramoEscolhido = eu.dirigente
     ? todosOsRamos

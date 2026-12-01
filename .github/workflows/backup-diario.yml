@@ -31,7 +31,7 @@ jobs:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       # Captura a saída de erro de todas as etapas para o log de backup.
       BASH_ENV: ${{ github.workspace }}/.github/scripts/capturar-erro.sh
-      CAPTURAR_ERRO: ${{ runner.temp }}/erro_backup.log
+      CAPTURAR_ERRO: ${{ github.workspace }}/erro_backup.log
     steps:
       - name: Checkout
         uses: actions/checkout@v5

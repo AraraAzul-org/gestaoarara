@@ -87,7 +87,7 @@ export async function reenviarConfirmacao(f: FormData) {
   const { data: insc } = await supabase.from("ficha_espera_inscricao").select("*").eq("id", id).maybeSingle();
   if (!insc) voltar("erro", "Inscrição não encontrada.");
 
-  const key = process.env.RESEND_API_KEY;
+  const key = String(process.env.RESEND_API_KEY ?? "").trim().replace(/^["']|["']$/g, "").replace(/\s+/g, "");
   const from = process.env.FICHA_ESPERA_EMAIL_FROM || "Grupo Escoteiro Arara Azul <contato@araraazul.org.br>";
   if (!key) voltar("erro", "RESEND_API_KEY não configurada no servidor.", `/${id}`);
 
@@ -96,11 +96,17 @@ export async function reenviarConfirmacao(f: FormData) {
   const corpoTexto = `Inscrição ${insc.numero_inscricao}\nCandidato: ${insc.nome_candidato}\nSeção: ${insc.secao_ingresso}\nE-mail: ${insc.email}\nTelefone: ${insc.telefone}\nEndereço: ${insc.endereco}`;
   const corpoHtml = `<div style="font-family:Arial,sans-serif"><h2 style="color:#304090">Ficha de Espera — ${insc.numero_inscricao}</h2><p>Confirmação reenviada em ${dataEnvio}.</p><pre style="white-space:pre-wrap">${corpoTexto}</pre></div>`;
 
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [insc.email], subject: assunto, text: corpoTexto, html: corpoHtml }),
-  });
+  let res: Response;
+  try {
+    res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to: [insc.email], subject: assunto, text: corpoTexto, html: corpoHtml }),
+    });
+  } catch {
+    await supabase.from("ficha_espera_auditoria").insert({ inscricao_id: id, acao: "confirmacao_reenviada", detalhes: { ok: false, erro: "Falha ao conectar ao Resend" } });
+    voltar("erro", "Falha ao conectar ao Resend.", `/${id}`);
+  }
   const json = await res.json().catch(() => ({}));
   const ok = res.ok;
   const erro = ok ? null : (json?.message || `Erro Resend ${res.status}`);

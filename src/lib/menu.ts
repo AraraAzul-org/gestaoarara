@@ -20,6 +20,7 @@ export const ITENS_MENU: ItemMenu[] = [
   { chave: "promessas", rotulo: "Promessas", href: "/promessas", grupo: "Geral" },
   { chave: "lencos", rotulo: "Lenços", href: "/lencos", grupo: "Geral" },
   { chave: "campanhas", rotulo: "Campanhas", href: "/campanhas", grupo: "Geral" },
+  { chave: "fichaespera", rotulo: "Ficha de Espera", href: "/ficha-espera", grupo: "Geral" },
   {
     chave: "entregablocos",
     rotulo: "Entrega de blocos",

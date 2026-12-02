@@ -22,6 +22,12 @@ export const ITENS_MENU: ItemMenu[] = [
   { chave: "campanhas", rotulo: "Campanhas", href: "/campanhas", grupo: "Geral" },
   { chave: "fichaespera", rotulo: "Ficha de Espera", href: "/ficha-espera", grupo: "Lista de Espera" },
   {
+    chave: "fichaespera_dashboard",
+    rotulo: "Dashboard",
+    href: "/ficha-espera/dashboard",
+    grupo: "Lista de Espera",
+  },
+  {
     chave: "fichaespera_mensagens",
     rotulo: "Mensagens",
     href: "/ficha-espera/mensagens",
@@ -79,14 +85,16 @@ export const ITENS_MENU: ItemMenu[] = [
   { chave: "logbackup", rotulo: "Log de Backup", href: "/log-backup", grupo: "Log" },
 ];
 
-// Ordem de exibição: alfabética por rótulo dentro de cada grupo. Os grupos
-// Avaliação e Log são exibidos no topo pelo MenuItens; Dashboard vem em seguida.
+// Ordem de exibição: o Dashboard geral vem primeiro, o Dashboard da Ficha de
+// Espera abre o grupo "Lista de Espera" e os demais ficam em ordem alfabética
+// por rótulo dentro de cada grupo.
 export function itensMenuOrdenados(itens: ItemMenu[] = ITENS_MENU): ItemMenu[] {
+  const prioridade = (chave: string) =>
+    chave === "inicio" ? 0 : chave === "fichaespera_dashboard" ? 1 : 2;
   return [...itens].sort((a, b) => {
-    if (a.chave === "inicio" || b.chave === "inicio") {
-      if (a.chave === b.chave) return 0;
-      return a.chave === "inicio" ? -1 : 1;
-    }
+    const pa = prioridade(a.chave);
+    const pb = prioridade(b.chave);
+    if (pa !== pb) return pa - pb;
     return a.rotulo.localeCompare(b.rotulo, "pt-BR", { sensitivity: "base" });
   });
 }

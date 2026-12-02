@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { carregarSessao } from "@/lib/eu";
 import { primeiraRota } from "@/lib/menu";
@@ -483,12 +482,6 @@ export default async function Home() {
               <span className="rounded bg-white px-2 py-0.5 text-xs font-medium text-gray-700 ring-1 ring-gray-200">
                 {total(fichaEsperaPorRamo)} {total(fichaEsperaPorRamo) === 1 ? "inscrição" : "inscrições"}
               </span>
-              <Link
-                href="/ficha-espera"
-                className="rounded border border-azul px-2.5 py-1 text-xs font-medium text-azul hover:bg-azul/5"
-              >
-                Ver fichas
-              </Link>
             </div>
             <div className="p-4">
               <p className="mb-3 text-xs text-gray-600">

@@ -116,6 +116,74 @@ export async function salvarParametroFichaEspera(f: FormData) {
   voltar("ok", "Parâmetro salvo.", "/configuracao");
 }
 
+// ===== Cadastro de status (catálogo public.ficha_espera_status) =====
+const TIPOS_STATUS = ["inscricao", "chamada"] as const;
+
+export async function salvarStatusFichaEspera(f: FormData) {
+  const supabase = await createClient();
+  const eu = await carregarEu(supabase);
+  if (!eu) redirect("/login");
+  if (!eu.acessos.has("fichaespera_config")) redirect("/");
+
+  const codigo = String(f.get("codigo") || "").trim();
+  const tipo = String(f.get("tipo") || "").trim();
+  const nome = String(f.get("nome") || "").trim();
+  const ordem = Number(f.get("ordem") ?? 0);
+  if (!codigo || !nome) voltar("erro", "Informe o nome do status.", "/configuracao");
+  if (!TIPOS_STATUS.includes(tipo as (typeof TIPOS_STATUS)[number])) voltar("erro", "Tipo de status inválido.", "/configuracao");
+  if (!Number.isFinite(ordem)) voltar("erro", "Ordem inválida.", "/configuracao");
+
+  const { data: existe } = await supabase
+    .from("ficha_espera_status")
+    .select("codigo")
+    .eq("codigo", codigo)
+    .eq("tipo", tipo)
+    .maybeSingle();
+  if (!existe) voltar("erro", "Status não encontrado no cadastro.", "/configuracao");
+
+  const { error } = await supabase
+    .from("ficha_espera_status")
+    .update({
+      nome,
+      ativo: f.get("ativo") === "on" || f.get("ativo") === "true",
+      ordem,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("codigo", codigo)
+    .eq("tipo", tipo);
+  if (error) voltar("erro", error.message || "Não foi possível salvar o status.", "/configuracao");
+  voltar("ok", "Status salvo.", "/configuracao");
+}
+
+export async function definirStatusInicial(f: FormData) {
+  const supabase = await createClient();
+  const eu = await carregarEu(supabase);
+  if (!eu) redirect("/login");
+  if (!eu.acessos.has("fichaespera_config")) redirect("/");
+
+  const codigo = String(f.get("codigo") || "").trim();
+  if (!codigo) voltar("erro", "Escolha o status inicial.", "/configuracao");
+
+  const { data: existe } = await supabase
+    .from("ficha_espera_status")
+    .select("codigo")
+    .eq("codigo", codigo)
+    .eq("tipo", "inscricao")
+    .eq("ativo", true)
+    .maybeSingle();
+  if (!existe) voltar("erro", "Status inicial inválido ou inativo.", "/configuracao");
+
+  const { error } = await supabase.from("ficha_espera_parametro").upsert({
+    chave: "status_inicial",
+    valor: codigo,
+    descricao: "Código do status inicial usado ao inserir uma nova Ficha de Espera",
+    updated_by: eu.idusuario,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "chave" });
+  if (error) voltar("erro", error.message || "Não foi possível salvar o status inicial.", "/configuracao");
+  voltar("ok", "Status inicial salvo.", "/configuracao");
+}
+
 export async function salvarMensagem(f: FormData) {
   const { supabase, eu } = await autorizadoMensagens();
   const id = Number(f.get("id") || 0);

@@ -48,6 +48,59 @@ export const ROTULO_STATUS_CHAMADA: Record<StatusChamada, string> = {
   cancelado: "Cancelado",
 };
 
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+// ===== Catálogo de status (tabela public.ficha_espera_status) =====
+export const TIPOS_STATUS_FICHA_ESPERA = ["inscricao", "chamada"] as const;
+export type TipoStatusFichaEspera = (typeof TIPOS_STATUS_FICHA_ESPERA)[number];
+
+export type StatusFichaEspera = {
+  codigo: string;
+  tipo: TipoStatusFichaEspera;
+  nome: string;
+  ordem: number;
+  ativo: boolean;
+};
+
+/** Chave do parâmetro (ficha_espera_parametro) com o código do status inicial da inscrição. */
+export const PARAM_STATUS_INICIAL = "status_inicial";
+export const STATUS_INICIAL_PADRAO = "lista_espera";
+
+/** Nome editável no catálogo; mantém o fallback antigo quando o banco não tiver a linha. */
+export type MapaRotulosStatus = Record<string, string>;
+
+const FALLBACK_INSCRICAO: MapaRotulosStatus = { ...ROTULO_STATUS_INSCRICAO };
+const FALLBACK_CHAMADA: MapaRotulosStatus = { ...ROTULO_STATUS_CHAMADA };
+
+export function nomeStatus(mapa: MapaRotulosStatus, codigo: string | null | undefined, fallback = "—"): string {
+  if (!codigo) return fallback;
+  return mapa[codigo] ?? codigo;
+}
+
+/** Carrega o catálogo de status de um tipo. `incluirInativos` para a tela de cadastro. */
+export async function carregarStatusFichaEspera(
+  supabase: SupabaseClient,
+  tipo: TipoStatusFichaEspera,
+  incluirInativos = false,
+): Promise<StatusFichaEspera[]> {
+  let query = supabase
+    .from("ficha_espera_status")
+    .select("codigo,tipo,nome,ordem,ativo")
+    .eq("tipo", tipo)
+    .order("ordem", { ascending: true })
+    .order("nome", { ascending: true });
+  if (!incluirInativos) query = query.eq("ativo", true);
+  const { data } = await query;
+  return ((data ?? []) as StatusFichaEspera[]).filter((s) => s.codigo && s.nome);
+}
+
+/** Monta um mapa código→nome, sobrepondo o fallback estático. */
+export function mapaRotulos(lista: StatusFichaEspera[], tipo: TipoStatusFichaEspera): MapaRotulosStatus {
+  const base = { ...(tipo === "inscricao" ? FALLBACK_INSCRICAO : FALLBACK_CHAMADA) };
+  for (const s of lista) base[s.codigo] = s.nome;
+  return base;
+}
+
 export type InscricaoFichaEspera = {
   id: number;
   numero_inscricao: string;

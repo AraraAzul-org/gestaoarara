@@ -4,7 +4,7 @@ import { Shell } from "@/components/Shell";
 import { carregarEu } from "@/lib/eu";
 import { dataBR, dataHoraBR } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { ROTULO_STATUS_CHAMADA, ROTULO_STATUS_INSCRICAO, type StatusChamada, type StatusInscricao } from "@/lib/ficha-espera";
+import { carregarStatusFichaEspera, mapaRotulos, nomeStatus } from "@/lib/ficha-espera";
 
 export const instant = false;
 
@@ -28,11 +28,17 @@ export default async function FichaEsperaChamadas() {
   if (!eu) redirect("/login");
   if (!eu.acessos.has("fichaespera")) redirect("/");
 
-  const { data } = await supabase
-    .from("ficha_espera_inscricao")
-    .select("id,numero_inscricao,nome_candidato,nome_contato,secao_ingresso,telefone,status,created_at,chamadas:ficha_espera_chamada(data_chamada,status,created_at)")
-    .order("created_at", { ascending: true })
-    .limit(500);
+  const [{ data }, statusInscricao, statusChamada] = await Promise.all([
+    supabase
+      .from("ficha_espera_inscricao")
+      .select("id,numero_inscricao,nome_candidato,nome_contato,secao_ingresso,telefone,status,created_at,chamadas:ficha_espera_chamada(data_chamada,status,created_at)")
+      .order("created_at", { ascending: true })
+      .limit(500),
+    carregarStatusFichaEspera(supabase, "inscricao", true),
+    carregarStatusFichaEspera(supabase, "chamada", true),
+  ]);
+  const rotuloInscricao = mapaRotulos(statusInscricao, "inscricao");
+  const rotuloChamada = mapaRotulos(statusChamada, "chamada");
 
   const linhas = ((data ?? []) as unknown as Linha[]).map((item) => {
     const lista = Array.isArray(item.chamadas) ? item.chamadas : item.chamadas ? [item.chamadas] : [];
@@ -87,14 +93,14 @@ export default async function FichaEsperaChamadas() {
                     </td>
                     <td className="px-4 py-2">
                       <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
-                        {ROTULO_STATUS_INSCRICAO[l.status as StatusInscricao] || l.status}
+                        {nomeStatus(rotuloInscricao, l.status, l.status)}
                       </span>
                     </td>
                     <td className="px-4 py-2">
                       {l.ultima ? (
                         <>
                           <div className="text-gray-800">{l.ultima.data_chamada ? dataHoraBR(l.ultima.data_chamada) : "Sem data"}</div>
-                          <div className="text-xs text-gray-500">{ROTULO_STATUS_CHAMADA[l.ultima.status as StatusChamada] || l.ultima.status}</div>
+                          <div className="text-xs text-gray-500">{nomeStatus(rotuloChamada, l.ultima.status, l.ultima.status)}</div>
                         </>
                       ) : (
                         <span className="text-xs text-gray-500">Sem chamada</span>

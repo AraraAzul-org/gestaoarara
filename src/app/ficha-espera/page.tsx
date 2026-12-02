@@ -2,9 +2,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Shell } from "@/components/Shell";
 import { carregarEu } from "@/lib/eu";
-import { dataBR, dataHoraBR } from "@/lib/data";
+import { dataBR, dataHoraBR, idadeAnosMeses } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { ROTULO_STATUS_INSCRICAO, type InscricaoFichaEspera, type StatusInscricao } from "@/lib/ficha-espera";
+import {
+  carregarStatusFichaEspera,
+  mapaRotulos,
+  nomeStatus,
+  type InscricaoFichaEspera,
+} from "@/lib/ficha-espera";
 
 export const instant = false;
 
@@ -43,7 +48,12 @@ export default async function FichaEsperaPage({
     .limit(500);
   if (statusFiltro) query = query.eq("status", statusFiltro);
   if (secaoFiltro) query = query.eq("secao_ingresso", secaoFiltro);
-  const { data, error } = await query;
+  const [{ data, error }, statusInscricao] = await Promise.all([
+    query,
+    carregarStatusFichaEspera(supabase, "inscricao", true),
+  ]);
+  const rotuloInscricao = mapaRotulos(statusInscricao, "inscricao");
+  const statusAtivos = statusInscricao.filter((s) => s.ativo);
   let inscricoes = (data ?? []) as Pick<InscricaoFichaEspera, "id" | "numero_inscricao" | "status" | "email" | "nome_candidato" | "data_nascimento" | "telefone" | "secao_ingresso" | "confirmacao_email_status" | "created_at">[];
   if (q) {
     inscricoes = inscricoes.filter((i) =>
@@ -74,7 +84,7 @@ export default async function FichaEsperaPage({
           <input name="q" defaultValue={params.q || ""} placeholder="Buscar por número, nome, e-mail ou telefone" className="rounded border border-gray-300 px-3 py-2 text-sm" />
           <select name="status" defaultValue={statusFiltro} className="rounded border border-gray-300 px-3 py-2 text-sm">
             <option value="">Todos os status</option>
-            {Object.entries(ROTULO_STATUS_INSCRICAO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {statusAtivos.map((s) => <option key={s.codigo} value={s.codigo}>{s.nome}</option>)}
           </select>
           <select name="secao" defaultValue={secaoFiltro} className="rounded border border-gray-300 px-3 py-2 text-sm">
             <option value="">Todas as seções</option>
@@ -91,6 +101,8 @@ export default async function FichaEsperaPage({
                 <tr className="border-b bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
                   <th className="px-4 py-2 font-medium">Número</th>
                   <th className="px-4 py-2 font-medium">Candidato</th>
+                  <th className="px-4 py-2 font-medium">Data de nascimento</th>
+                  <th className="px-4 py-2 font-medium">Idade</th>
                   <th className="px-4 py-2 font-medium">Seção</th>
                   <th className="px-4 py-2 font-medium">Contato</th>
                   <th className="px-4 py-2 font-medium">Status</th>
@@ -105,14 +117,15 @@ export default async function FichaEsperaPage({
                     <td className="px-4 py-2 font-medium text-azul"><Link href={`/ficha-espera/${i.id}`} className="hover:underline">{i.numero_inscricao}</Link></td>
                     <td className="px-4 py-2">
                       <div className="font-medium text-gray-900">{i.nome_candidato}</div>
-                      <div className="text-xs text-gray-500">Nasc.: {dataBR(i.data_nascimento)}</div>
                     </td>
+                    <td className="px-4 py-2 whitespace-nowrap text-gray-700">{dataBR(i.data_nascimento)}</td>
+                    <td className="px-4 py-2 whitespace-nowrap text-gray-700">{idadeAnosMeses(i.data_nascimento)}</td>
                     <td className="px-4 py-2 text-gray-700">{i.secao_ingresso}</td>
                     <td className="px-4 py-2 text-gray-700">
                       <div>{i.email}</div>
                       <div className="text-xs text-gray-500">{i.telefone}</div>
                     </td>
-                    <td className="px-4 py-2"><span className={`rounded px-2 py-0.5 text-xs font-medium ${corStatus[i.status] || "bg-gray-100 text-gray-700"}`}>{ROTULO_STATUS_INSCRICAO[i.status as StatusInscricao] || i.status}</span></td>
+                    <td className="px-4 py-2"><span className={`rounded px-2 py-0.5 text-xs font-medium ${corStatus[i.status] || "bg-gray-100 text-gray-700"}`}>{nomeStatus(rotuloInscricao, i.status, i.status)}</span></td>
                     <td className="px-4 py-2 text-xs text-gray-600">{i.confirmacao_email_status || "—"}</td>
                     <td className="px-4 py-2 whitespace-nowrap text-xs text-gray-600">{dataHoraBR(i.created_at)}</td>
                     <td className="px-4 py-2 whitespace-nowrap">
@@ -121,7 +134,7 @@ export default async function FichaEsperaPage({
                   </tr>
                 ))}
                 {!inscricoes.length && (
-                  <tr><td colSpan={8} className="px-4 py-8 text-center text-sm text-gray-500">Nenhuma inscrição encontrada.</td></tr>
+                  <tr><td colSpan={9} className="px-4 py-8 text-center text-sm text-gray-500">Nenhuma inscrição encontrada.</td></tr>
                 )}
               </tbody>
             </table>

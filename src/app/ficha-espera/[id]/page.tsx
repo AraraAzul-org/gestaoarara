@@ -6,14 +6,14 @@ import { carregarEu } from "@/lib/eu";
 import { dataBR, dataHoraBR } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import {
-  ROTULO_STATUS_CHAMADA,
-  ROTULO_STATUS_INSCRICAO,
   STATUS_CHAMADA,
+  carregarStatusFichaEspera,
   formatarDataHoraInput,
+  mapaRotulos,
+  nomeStatus,
   normalizarDiagnosticos,
   type ChamadaFichaEspera,
   type InscricaoFichaEspera,
-  type StatusInscricao,
 } from "@/lib/ficha-espera";
 import { salvarChamada } from "../actions";
 import { BotaoReenviar } from "./BotaoReenviar";
@@ -59,13 +59,20 @@ export default async function FichaEsperaDetalhe({
   if (!eu) redirect("/login");
   if (!eu.acessos.has("fichaespera")) redirect("/");
 
-  const [{ data: insc }, { data: chamadas }, { data: mensagensDb }, { data: auditoria }, { data: emails }] = await Promise.all([
+  const [{ data: insc }, { data: chamadas }, { data: mensagensDb }, { data: auditoria }, { data: emails }, statusInscricao, statusChamada] = await Promise.all([
     supabase.from("ficha_espera_inscricao").select("*").eq("id", id).maybeSingle(),
     supabase.from("ficha_espera_chamada").select("*").eq("inscricao_id", id).order("created_at", { ascending: false }),
     supabase.from("ficha_espera_mensagem").select("id,nome,corpo").eq("ativo", true).order("nome"),
     supabase.from("ficha_espera_auditoria").select("id,acao,detalhes,created_at").eq("inscricao_id", id).order("created_at", { ascending: false }).limit(20),
     supabase.from("ficha_espera_email_log").select("id,tipo,status,erro,created_at,destinatario").eq("inscricao_id", id).order("created_at", { ascending: false }).limit(10),
+    carregarStatusFichaEspera(supabase, "inscricao", true),
+    carregarStatusFichaEspera(supabase, "chamada", true),
   ]);
+  const rotuloInscricao = mapaRotulos(statusInscricao, "inscricao");
+  const rotuloChamada = mapaRotulos(statusChamada, "chamada");
+  const opcoesChamada = statusChamada.filter((s) => s.ativo).length
+    ? statusChamada.filter((s) => s.ativo).map((s) => ({ codigo: s.codigo, nome: s.nome }))
+    : STATUS_CHAMADA.map((s) => ({ codigo: s, nome: rotuloChamada[s] ?? s }));
   if (!insc) notFound();
   const inscricao = insc as InscricaoFichaEspera;
   const chamadasList = (chamadas ?? []) as ChamadaFichaEspera[];
@@ -132,7 +139,7 @@ export default async function FichaEsperaDetalhe({
               <h2 className="text-sm font-semibold uppercase tracking-wide text-azul">Status atual</h2>
               <div className="mt-3">
                 <span className={`inline-block rounded px-2.5 py-1 text-sm font-medium ${corStatus[inscricao.status] || "bg-gray-100 text-gray-700"}`}>
-                  {ROTULO_STATUS_INSCRICAO[inscricao.status as StatusInscricao] || inscricao.status}
+                  {nomeStatus(rotuloInscricao, inscricao.status, inscricao.status)}
                 </span>
                 <p className="mt-2 text-xs text-gray-500">
                   O status é atualizado automaticamente pelo registro da chamada, em “Controle de chamadas”.
@@ -158,7 +165,7 @@ export default async function FichaEsperaDetalhe({
             </label>
             <label className="text-sm">Status
               <select name="status" defaultValue={ultimaChamada?.status || "agendado"} className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm">
-                {STATUS_CHAMADA.map((s) => <option key={s} value={s}>{ROTULO_STATUS_CHAMADA[s]}</option>)}
+                {opcoesChamada.map((s) => <option key={s.codigo} value={s.codigo}>{s.nome}</option>)}
               </select>
             </label>
             <label className="text-sm md:col-span-2">Observações
@@ -176,7 +183,7 @@ export default async function FichaEsperaDetalhe({
                 {chamadasList.map((c) => (
                   <tr key={c.id}>
                     <td className="px-3 py-2">{c.data_chamada ? dataHoraBR(c.data_chamada) : "—"}</td>
-                    <td className="px-3 py-2">{ROTULO_STATUS_CHAMADA[c.status] || c.status}</td>
+                    <td className="px-3 py-2">{nomeStatus(rotuloChamada, c.status, c.status)}</td>
                     <td className="px-3 py-2">{c.observacoes || "—"}</td>
                     <td className="px-3 py-2 text-xs text-gray-500">{dataHoraBR(c.created_at)}</td>
                   </tr>

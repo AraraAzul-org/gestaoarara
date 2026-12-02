@@ -54,6 +54,28 @@ export function dataOpcionalValida(valor: string): boolean {
   return !valor || dataISOValida(valor);
 }
 
+/**
+ * Idade entre uma data civil (aaaa-mm-dd) e hoje, em Brasília, mostrando anos e meses.
+ * Ex.: "5 anos e 3 meses", "1 ano e 0 meses", "0 anos e 7 meses".
+ */
+export function idadeAnosMeses(iso?: string | null, hoje: string = hojeBR()): string {
+  if (!iso) return "—";
+  const [nascAno, nascMes, nascDia] = String(iso).slice(0, 10).split("-").map(Number);
+  const [hojeAno, hojeMes, hojeDia] = hoje.slice(0, 10).split("-").map(Number);
+  if (!nascAno || !nascMes || !nascDia || !hojeAno || !hojeMes || !hojeDia) return "—";
+
+  let anos = hojeAno - nascAno;
+  let meses = hojeMes - nascMes;
+  const dias = hojeDia - nascDia;
+  if (dias < 0) meses -= 1; // ainda não completou o mês de aniversário
+  if (meses < 0) { meses += 12; anos -= 1; }
+  if (anos < 0) return "—";
+
+  const parteAnos = anos === 1 ? "1 ano" : `${anos} anos`;
+  const parteMeses = meses === 1 ? "1 mês" : `${meses} meses`;
+  return `${parteAnos} e ${parteMeses}`;
+}
+
 /** Dias corridos entre uma data (aaaa-mm-dd) e hoje, em Brasília. */
 export function diasAte(prazo: string): number {
   const hoje = new Date(`${hojeBR()}T00:00:00Z`).getTime();

@@ -5,7 +5,12 @@ import { Voltar } from "@/components/Voltar";
 import { carregarEu } from "@/lib/eu";
 import { dataBR, dataHoraBR } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { ROTULO_STATUS_INSCRICAO, type InscricaoFichaEspera, type StatusInscricao } from "@/lib/ficha-espera";
+import {
+  carregarStatusFichaEspera,
+  mapaRotulos,
+  nomeStatus,
+  type InscricaoFichaEspera,
+} from "@/lib/ficha-espera";
 
 export const instant = false;
 
@@ -54,6 +59,7 @@ export default async function FichaEsperaVisualizar({
   ]);
   if (!insc) notFound();
   const inscricao = insc as InscricaoFichaEspera & Record<string, unknown>;
+  const rotuloInscricao = mapaRotulos(await carregarStatusFichaEspera(supabase, "inscricao", true), "inscricao");
 
   const [{ data: secoes }, { data: campos }] = form
     ? await Promise.all([
@@ -95,7 +101,7 @@ export default async function FichaEsperaVisualizar({
             {inscricao.nome_candidato} · {inscricao.secao_ingresso}
           </p>
           <p className="mt-1 text-xs text-gray-500">
-            {ROTULO_STATUS_INSCRICAO[inscricao.status as StatusInscricao] || inscricao.status} · Inscrição criada em {dataHoraBR(inscricao.created_at)}
+            {nomeStatus(rotuloInscricao, inscricao.status, inscricao.status)} · Inscrição criada em {dataHoraBR(inscricao.created_at)}
           </p>
         </header>
 

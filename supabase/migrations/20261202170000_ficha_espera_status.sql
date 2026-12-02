@@ -45,7 +45,7 @@ insert into public.ficha_espera_status (codigo, tipo, nome, ordem) values
   ('nao_compareceu',   'chamada',   'Não compareceu',  60),
   ('remarcado',        'chamada',   'Remarcado',       70),
   ('cancelado',        'chamada',   'Cancelado',       80)
-on conflict (codigo, tipo) do update set nome = excluded.nome;
+on conflict (codigo, tipo) do nothing;
 
 -- Parâmetro: código do status inicial usado quando insere uma nova Ficha de Espera.
 insert into public.ficha_espera_parametro (chave, valor, descricao)

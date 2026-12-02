@@ -62,7 +62,6 @@ export default async function FichaEsperaPage({
             <p className="text-sm text-gray-600">Inscrições recebidas pelo site público e controle operacional.</p>
           </div>
           <div className="flex gap-2">
-            <Link href="/ficha-espera/dashboard" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Dashboard</Link>
             <Link href="/ficha-espera/chamadas" className="rounded border border-azul px-3 py-1.5 text-sm font-medium text-azul hover:bg-azul/5">Chamadas</Link>
           </div>
         </div>

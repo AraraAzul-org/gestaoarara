@@ -110,3 +110,26 @@ export function formatarDataHoraInput(v?: string | null) {
 export function aplicarTemplate(template: string, vars: Record<string, string>) {
   return template.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, k) => vars[k] ?? "");
 }
+
+// Ramos usados no resumo da Ficha de Espera na home. As opções do formulário
+// (Alcateia, Tropa Escoteira, Tropa Sênior) equivalem a estes ramos.
+export const RAMOS_FICHA_ESPERA = [
+  { nome: "Filhotes", secao: "Filhotes" },
+  { nome: "Lobinho", secao: "Alcateia" },
+  { nome: "Escoteiro", secao: "Tropa Escoteira" },
+  { nome: "Sênior", secao: "Tropa Sênior" },
+  { nome: "Pioneiro", secao: "Pioneiros" },
+] as const;
+
+export function ramoDaSecaoFichaEspera(valor: string | null | undefined): string | null {
+  const v = String(valor ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  if (v.includes("filhote")) return "Filhotes";
+  if (v.includes("alcateia") || v.includes("lobinho")) return "Lobinho";
+  if (v.includes("tropa escoteira") || v.includes("escoteir")) return "Escoteiro";
+  if (v.includes("tropa senior") || v.includes("senior")) return "Sênior";
+  if (v.includes("pioneir")) return "Pioneiro";
+  return null;
+}

@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { carregarSessao } from "@/lib/eu";
 import { primeiraRota } from "@/lib/menu";
 import { Shell } from "@/components/Shell";
 import { GraficoDistribuicao, type ItemDistribuicao } from "@/components/GraficoDistribuicao";
+import { GraficoBarrasFichaEspera } from "@/components/GraficoBarrasFichaEspera";
 import { GraficoPizzaCampanha, type DadosPizzaCampanha } from "@/components/GraficoPizzaCampanha";
 import {
   metricasCampanha,
@@ -15,6 +17,10 @@ import { tempoDesde, tempoMedioDesde } from "@/lib/tempo";
 import { anosPromessa, fimMesAtualBR, MESES, mesAtualBR } from "@/lib/promessa";
 import { dataBR } from "@/lib/data";
 import { calcularJovem, dataPromessaOuAcolhida, RAMO_JOVEM } from "@/lib/jovem";
+import {
+  RAMOS_FICHA_ESPERA,
+  ramoDaSecaoFichaEspera,
+} from "@/lib/ficha-espera";
 
 export const instant = false;
 
@@ -188,8 +194,9 @@ export default async function Home() {
   // demais perfis veem todos os ramos, sem filtro.
   const verJovens = eu.escotista || verResultados;
   const ramoEscolhido = eu.escotista ? eu.idramo : null;
+  const verFichaEspera = eu.acessos.has("fichaespera");
 
-  const [pessoasBrutas, situacoes, avaliacao, ramos, jovensBruto, campanhaIniciada] = await Promise.all([
+  const [pessoasBrutas, situacoes, avaliacao, ramos, jovensBruto, campanhaIniciada, fichaEsperaBruta] = await Promise.all([
     verResultados
       ? supabase
           .from("usuario")
@@ -217,6 +224,12 @@ export default async function Home() {
         })()
       : Promise.resolve({ data: [] as RegistroRamo[] }),
     eu.dirigente ? carregarCampanhaIniciada(supabase) : Promise.resolve(null),
+    verFichaEspera
+      ? supabase
+          .from("ficha_espera_inscricao")
+          .select("secao_ingresso")
+          .eq("status", "lista_espera")
+      : Promise.resolve({ data: [] as { secao_ingresso: string | null }[] }),
   ]);
 
   const pizzaCampanha = campanhaIniciada ? dadosPizzaCampanha(campanhaIniciada) : null;
@@ -289,6 +302,21 @@ export default async function Home() {
           rotulo: ramo.rotulo,
           quantidade: contagemJovens.get(ramo.id) ?? 0,
         }));
+
+  const contagemFichaEspera = new Map<string, number>();
+  let semRamoFichaEspera = 0;
+  ((fichaEsperaBruta.data ?? []) as { secao_ingresso: string | null }[]).forEach((inscricao) => {
+    const ramo = ramoDaSecaoFichaEspera(inscricao.secao_ingresso);
+    if (ramo) contagemFichaEspera.set(ramo, (contagemFichaEspera.get(ramo) ?? 0) + 1);
+    else semRamoFichaEspera += 1;
+  });
+  const fichaEsperaPorRamo: ItemDistribuicao[] = RAMOS_FICHA_ESPERA.map((ramo) => ({
+    rotulo: ramo.nome,
+    quantidade: contagemFichaEspera.get(ramo.nome) ?? 0,
+  }));
+  if (semRamoFichaEspera > 0) {
+    fichaEsperaPorRamo.push({ rotulo: SEM_RAMO, quantidade: semRamoFichaEspera });
+  }
 
   const total = (itensRamo: ItemDistribuicao[]) =>
     itensRamo.reduce((soma, item) => soma + item.quantidade, 0);
@@ -445,6 +473,30 @@ export default async function Home() {
               </div>
             </section>
           </div>
+        )}
+
+        {verFichaEspera && (
+          <section className="mt-6 overflow-hidden rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white shadow-sm">
+            <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 bg-gray-50/60 px-4 py-2.5">
+              <h2 className="flex-1 text-sm font-semibold text-gray-800">Lista de Espera por ramo</h2>
+              <span className="text-xs text-gray-500">Somente status “Lista de espera”</span>
+              <span className="rounded bg-white px-2 py-0.5 text-xs font-medium text-gray-700 ring-1 ring-gray-200">
+                {total(fichaEsperaPorRamo)} {total(fichaEsperaPorRamo) === 1 ? "inscrição" : "inscrições"}
+              </span>
+              <Link
+                href="/ficha-espera"
+                className="rounded border border-azul px-2.5 py-1 text-xs font-medium text-azul hover:bg-azul/5"
+              >
+                Ver fichas
+              </Link>
+            </div>
+            <div className="p-4">
+              <p className="mb-3 text-xs text-gray-600">
+                Alcateia = Lobinho · Tropa Escoteira = Escoteiro · Tropa Sênior = Sênior.
+              </p>
+              <GraficoBarrasFichaEspera itens={fichaEsperaPorRamo} />
+            </div>
+          </section>
         )}
 
         {eu.escotista && (

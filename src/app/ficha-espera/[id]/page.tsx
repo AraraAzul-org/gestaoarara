@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Shell } from "@/components/Shell";
 import { Voltar } from "@/components/Voltar";
@@ -9,14 +10,13 @@ import {
   ROTULO_STATUS_INSCRICAO,
   STATUS_CHAMADA,
   STATUS_INSCRICAO,
-  aplicarTemplate,
   formatarDataHoraInput,
   normalizarDiagnosticos,
   type ChamadaFichaEspera,
   type InscricaoFichaEspera,
 } from "@/lib/ficha-espera";
 import { atualizarStatusInscricao, reenviarConfirmacao, salvarChamada } from "../actions";
-import { CopiarTexto } from "./CopiarTexto";
+import { MensagemWhatsApp, type MensagemOpcao } from "./MensagemWhatsApp";
 
 export const instant = false;
 
@@ -45,10 +45,10 @@ export default async function FichaEsperaDetalhe({
   if (!eu) redirect("/login");
   if (!eu.acessos.has("fichaespera")) redirect("/");
 
-  const [{ data: insc }, { data: chamadas }, { data: paramsWa }, { data: auditoria }, { data: emails }] = await Promise.all([
+  const [{ data: insc }, { data: chamadas }, { data: mensagensDb }, { data: auditoria }, { data: emails }] = await Promise.all([
     supabase.from("ficha_espera_inscricao").select("*").eq("id", id).maybeSingle(),
     supabase.from("ficha_espera_chamada").select("*").eq("inscricao_id", id).order("created_at", { ascending: false }),
-    supabase.from("ficha_espera_parametro").select("valor").eq("chave", "whatsapp_convite_modelo").maybeSingle(),
+    supabase.from("ficha_espera_mensagem").select("id,nome,corpo").eq("ativo", true).order("nome"),
     supabase.from("ficha_espera_auditoria").select("id,acao,detalhes,created_at").eq("inscricao_id", id).order("created_at", { ascending: false }).limit(20),
     supabase.from("ficha_espera_email_log").select("id,tipo,status,erro,created_at,destinatario").eq("inscricao_id", id).order("created_at", { ascending: false }).limit(10),
   ]);
@@ -56,9 +56,9 @@ export default async function FichaEsperaDetalhe({
   const inscricao = insc as InscricaoFichaEspera;
   const chamadasList = (chamadas ?? []) as ChamadaFichaEspera[];
   const ultimaChamada = chamadasList[0];
-  const templateWa = String(paramsWa?.valor || "Olá, {{nome_contato}}! Aqui é do Grupo Escoteiro Arara Azul — 15º GO.\n\nInscrição nº {{numero_inscricao}} de {{nome_candidato}} ({{secao}}).\n\nData: {{data_chamada}} às {{hora_chamada}} em {{local_reuniao}}.\n\n{{nome_gestor}}");
+  const mensagens = (mensagensDb ?? []) as MensagemOpcao[];
   const dataChamada = ultimaChamada?.data_chamada ? new Date(ultimaChamada.data_chamada) : null;
-  const waTexto = aplicarTemplate(templateWa, {
+  const variaveis = {
     nome_contato: inscricao.nome_mae || inscricao.nome_pai || inscricao.nome_candidato,
     nome_candidato: inscricao.nome_candidato,
     numero_inscricao: inscricao.numero_inscricao,
@@ -67,8 +67,7 @@ export default async function FichaEsperaDetalhe({
     hora_chamada: dataChamada ? dataChamada.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "[hora]",
     local_reuniao: "[local]",
     nome_gestor: eu.nome || "Gestor",
-  });
-  const waLink = `https://wa.me/55${String(inscricao.telefone || "").replace(/\D/g, "")}?text=${encodeURIComponent(waTexto)}`;
+  };
   const sp = await searchParams;
   const diagnosticos = normalizarDiagnosticos(inscricao.diagnosticos);
 
@@ -81,10 +80,13 @@ export default async function FichaEsperaDetalhe({
             <h1 className="text-xl font-semibold text-azul">Inscrição {inscricao.numero_inscricao}</h1>
             <p className="text-sm text-gray-600">{inscricao.nome_candidato} · {inscricao.secao_ingresso}</p>
           </div>
-          <form action={reenviarConfirmacao}>
-            <input type="hidden" name="id" value={inscricao.id} />
-            <button className="rounded border border-azul px-3 py-1.5 text-sm font-medium text-azul hover:bg-azul/5">Reenviar confirmação</button>
-          </form>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href={`/ficha-espera/${inscricao.id}/visualizar`} className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Visualizar</Link>
+            <form action={reenviarConfirmacao}>
+              <input type="hidden" name="id" value={inscricao.id} />
+              <button className="rounded border border-azul px-3 py-1.5 text-sm font-medium text-azul hover:bg-azul/5">Reenviar confirmação</button>
+            </form>
+          </div>
         </div>
 
         {sp.erro && <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{sp.erro}</p>}
@@ -126,12 +128,8 @@ export default async function FichaEsperaDetalhe({
 
             <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-azul">WhatsApp (manual)</h2>
-              <p className="mt-1 text-xs text-gray-500">Texto gerado a partir do modelo de parâmetros. O envio é manual pelo gestor.</p>
-              <textarea readOnly value={waTexto} rows={10} className="mt-3 w-full rounded border border-gray-300 bg-gray-50 px-3 py-2 text-xs" />
-              <div className="mt-2 flex flex-wrap gap-2">
-                <CopiarTexto texto={waTexto} />
-                <a href={waLink} target="_blank" rel="noreferrer" className="rounded bg-green-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-700">Abrir WhatsApp</a>
-              </div>
+              <p className="mt-1 text-xs text-gray-500">Escolha um dos modelos cadastrados. O envio é manual pelo gestor.</p>
+              <MensagemWhatsApp mensagens={mensagens} variaveis={variaveis} telefone={inscricao.telefone} />
             </section>
           </div>
         </div>

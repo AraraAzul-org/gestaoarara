@@ -63,7 +63,6 @@ export default async function FichaEsperaPage({
           </div>
           <div className="flex gap-2">
             <Link href="/ficha-espera/chamadas" className="rounded border border-azul px-3 py-1.5 text-sm font-medium text-azul hover:bg-azul/5">Chamadas</Link>
-            <Link href="/ficha-espera/configuracao" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Configuração</Link>
           </div>
         </div>
 
@@ -97,6 +96,7 @@ export default async function FichaEsperaPage({
                   <th className="px-4 py-2 font-medium">Status</th>
                   <th className="px-4 py-2 font-medium">E-mail</th>
                   <th className="px-4 py-2 font-medium">Criado em</th>
+                  <th className="px-4 py-2 font-medium">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -115,10 +115,13 @@ export default async function FichaEsperaPage({
                     <td className="px-4 py-2"><span className={`rounded px-2 py-0.5 text-xs font-medium ${corStatus[i.status] || "bg-gray-100 text-gray-700"}`}>{ROTULO_STATUS_INSCRICAO[i.status as StatusInscricao] || i.status}</span></td>
                     <td className="px-4 py-2 text-xs text-gray-600">{i.confirmacao_email_status || "—"}</td>
                     <td className="px-4 py-2 whitespace-nowrap text-xs text-gray-600">{dataHoraBR(i.created_at)}</td>
+                    <td className="px-4 py-2 whitespace-nowrap">
+                      <Link href={`/ficha-espera/${i.id}/visualizar`} className="rounded border border-azul px-2.5 py-1 text-xs font-medium text-azul hover:bg-azul/5">Visualizar</Link>
+                    </td>
                   </tr>
                 ))}
                 {!inscricoes.length && (
-                  <tr><td colSpan={7} className="px-4 py-8 text-center text-sm text-gray-500">Nenhuma inscrição encontrada.</td></tr>
+                  <tr><td colSpan={8} className="px-4 py-8 text-center text-sm text-gray-500">Nenhuma inscrição encontrada.</td></tr>
                 )}
               </tbody>
             </table>

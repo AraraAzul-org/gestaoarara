@@ -14,11 +14,25 @@ async function autorizado() {
   return { supabase, eu };
 }
 
+async function autorizadoMensagens() {
+  const supabase = await createClient();
+  const eu = await carregarEu(supabase);
+  if (!eu) redirect("/login");
+  if (!eu.acessos.has("fichaespera_mensagens")) redirect("/");
+  return { supabase, eu };
+}
+
 function voltar(tipo: "ok" | "erro", msg: string, extra = ""): never {
   revalidatePath("/ficha-espera");
   revalidatePath("/ficha-espera/chamadas");
+  revalidatePath("/ficha-espera/mensagens");
   revalidatePath("/ficha-espera/configuracao");
   redirect(`/ficha-espera${extra}?${tipo}=${encodeURIComponent(msg)}`);
+}
+
+function voltarMensagens(tipo: "ok" | "erro", msg: string): never {
+  revalidatePath("/ficha-espera/mensagens");
+  redirect(`/ficha-espera/mensagens?${tipo}=${encodeURIComponent(msg)}`);
 }
 
 export async function atualizarStatusInscricao(f: FormData) {
@@ -65,7 +79,10 @@ export async function salvarChamada(f: FormData) {
 }
 
 export async function salvarParametroFichaEspera(f: FormData) {
-  const { supabase, eu } = await autorizado();
+  const supabase = await createClient();
+  const eu = await carregarEu(supabase);
+  if (!eu) redirect("/login");
+  if (!eu.acessos.has("fichaespera_config")) redirect("/");
   const chave = String(f.get("chave") || "").trim();
   const valor = String(f.get("valor") || "").trim();
   if (!chave || !valor) voltar("erro", "Informe a chave e o valor do parâmetro.", "/configuracao");
@@ -78,6 +95,36 @@ export async function salvarParametroFichaEspera(f: FormData) {
   }, { onConflict: "chave" });
   if (error) voltar("erro", error.message || "Não foi possível salvar o parâmetro.", "/configuracao");
   voltar("ok", "Parâmetro salvo.", "/configuracao");
+}
+
+export async function salvarMensagem(f: FormData) {
+  const { supabase, eu } = await autorizadoMensagens();
+  const id = Number(f.get("id") || 0);
+  const nome = String(f.get("nome") || "").trim();
+  const corpo = String(f.get("corpo") || "").trim();
+  if (!nome) voltarMensagens("erro", "Informe a descrição da mensagem.");
+  if (!corpo) voltarMensagens("erro", "Informe o corpo da mensagem.");
+  const payload = {
+    nome,
+    corpo,
+    ativo: f.get("ativo") === "on",
+    updated_by: eu.idusuario,
+    updated_at: new Date().toISOString(),
+  };
+  const { error } = id > 0
+    ? await supabase.from("ficha_espera_mensagem").update(payload).eq("id", id)
+    : await supabase.from("ficha_espera_mensagem").insert(payload);
+  if (error) voltarMensagens("erro", "Não foi possível salvar a mensagem.");
+  voltarMensagens("ok", id > 0 ? "Mensagem atualizada." : "Mensagem cadastrada.");
+}
+
+export async function excluirMensagem(f: FormData) {
+  const { supabase } = await autorizadoMensagens();
+  const id = Number(f.get("id"));
+  if (!Number.isInteger(id) || id <= 0) voltarMensagens("erro", "Mensagem inválida.");
+  const { error } = await supabase.from("ficha_espera_mensagem").delete().eq("id", id);
+  if (error) voltarMensagens("erro", "Não foi possível excluir a mensagem.");
+  voltarMensagens("ok", "Mensagem excluída.");
 }
 
 export async function reenviarConfirmacao(f: FormData) {

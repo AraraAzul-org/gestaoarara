@@ -2,7 +2,7 @@
 // public.usuario_menu e é usada tanto no menu quanto nos guards das rotas.
 // Ordem dos grupos na tela de liberações. Na barra lateral o Dashboard vem
 // primeiro e os grupos recolhíveis seguem em Avaliação, Cadastros e Log.
-export const MENU_GRUPOS = ["Avaliação", "Cadastros", "Log", "Geral"] as const;
+export const MENU_GRUPOS = ["Avaliação", "Cadastros", "Lista de Espera", "Log", "Geral"] as const;
 
 export type ItemMenu = {
   chave: string;
@@ -20,7 +20,19 @@ export const ITENS_MENU: ItemMenu[] = [
   { chave: "promessas", rotulo: "Promessas", href: "/promessas", grupo: "Geral" },
   { chave: "lencos", rotulo: "Lenços", href: "/lencos", grupo: "Geral" },
   { chave: "campanhas", rotulo: "Campanhas", href: "/campanhas", grupo: "Geral" },
-  { chave: "fichaespera", rotulo: "Ficha de Espera", href: "/ficha-espera", grupo: "Geral" },
+  { chave: "fichaespera", rotulo: "Ficha de Espera", href: "/ficha-espera", grupo: "Lista de Espera" },
+  {
+    chave: "fichaespera_mensagens",
+    rotulo: "Mensagens",
+    href: "/ficha-espera/mensagens",
+    grupo: "Lista de Espera",
+  },
+  {
+    chave: "fichaespera_config",
+    rotulo: "Configuração",
+    href: "/ficha-espera/configuracao",
+    grupo: "Lista de Espera",
+  },
   {
     chave: "entregablocos",
     rotulo: "Entrega de blocos",

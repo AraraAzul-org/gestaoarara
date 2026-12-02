@@ -195,7 +195,7 @@ export default async function Home() {
   const ramoEscolhido = eu.escotista ? eu.idramo : null;
   const verFichaEspera = eu.acessos.has("fichaespera");
 
-  const [pessoasBrutas, situacoes, avaliacao, ramos, jovensBruto, campanhaIniciada, fichaEsperaBruta] = await Promise.all([
+  const [pessoasBrutas, situacoes, avaliacao, ramos, jovensBruto, campanhaIniciada, fichaEsperaBruta, fichaEsperaStatusNome] = await Promise.all([
     verResultados
       ? supabase
           .from("usuario")
@@ -229,6 +229,14 @@ export default async function Home() {
           .select("secao_ingresso")
           .eq("status", "lista_espera")
       : Promise.resolve({ data: [] as { secao_ingresso: string | null }[] }),
+    verFichaEspera
+      ? supabase
+          .from("ficha_espera_status")
+          .select("nome")
+          .eq("codigo", "lista_espera")
+          .eq("tipo", "inscricao")
+          .maybeSingle()
+      : Promise.resolve({ data: null as { nome: string } | null }),
   ]);
 
   const pizzaCampanha = campanhaIniciada ? dadosPizzaCampanha(campanhaIniciada) : null;
@@ -478,7 +486,7 @@ export default async function Home() {
           <section className="mt-6 overflow-hidden rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white shadow-sm">
             <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 bg-gray-50/60 px-4 py-2.5">
               <h2 className="flex-1 text-sm font-semibold text-gray-800">Lista de Espera por ramo</h2>
-              <span className="text-xs text-gray-500">Somente status “Aguardando”</span>
+              <span className="text-xs text-gray-500">Somente status “{fichaEsperaStatusNome.data?.nome ?? "Aguardando"}”</span>
               <span className="rounded bg-white px-2 py-0.5 text-xs font-medium text-gray-700 ring-1 ring-gray-200">
                 {total(fichaEsperaPorRamo)} {total(fichaEsperaPorRamo) === 1 ? "inscrição" : "inscrições"}
               </span>

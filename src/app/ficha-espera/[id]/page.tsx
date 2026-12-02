@@ -9,16 +9,30 @@ import {
   ROTULO_STATUS_CHAMADA,
   ROTULO_STATUS_INSCRICAO,
   STATUS_CHAMADA,
-  STATUS_INSCRICAO,
   formatarDataHoraInput,
   normalizarDiagnosticos,
   type ChamadaFichaEspera,
   type InscricaoFichaEspera,
+  type StatusInscricao,
 } from "@/lib/ficha-espera";
-import { atualizarStatusInscricao, reenviarConfirmacao, salvarChamada } from "../actions";
+import { salvarChamada } from "../actions";
+import { BotaoReenviar } from "./BotaoReenviar";
 import { MensagemWhatsApp, type MensagemOpcao } from "./MensagemWhatsApp";
 
 export const instant = false;
+
+const corStatus: Record<string, string> = {
+  lista_espera: "bg-yellow-100 text-yellow-800",
+  chamado: "bg-blue-100 text-blue-800",
+  convite_enviado: "bg-indigo-100 text-indigo-800",
+  confirmou: "bg-cyan-100 text-cyan-800",
+  compareceu: "bg-green-100 text-green-800",
+  nao_compareceu: "bg-orange-100 text-orange-800",
+  remarcado: "bg-amber-100 text-amber-800",
+  cancelado: "bg-gray-200 text-gray-700",
+  desistente: "bg-red-100 text-red-700",
+  matriculado: "bg-emerald-100 text-emerald-800",
+};
 
 function Item({ label, value }: { label: string; value?: string | null }) {
   return (
@@ -59,7 +73,7 @@ export default async function FichaEsperaDetalhe({
   const mensagens = (mensagensDb ?? []) as MensagemOpcao[];
   const dataChamada = ultimaChamada?.data_chamada ? new Date(ultimaChamada.data_chamada) : null;
   const variaveis = {
-    nome_contato: inscricao.nome_mae || inscricao.nome_pai || inscricao.nome_candidato,
+    nome_contato: inscricao.nome_contato || inscricao.nome_mae || inscricao.nome_pai || inscricao.nome_candidato,
     nome_candidato: inscricao.nome_candidato,
     numero_inscricao: inscricao.numero_inscricao,
     secao: inscricao.secao_ingresso,
@@ -79,13 +93,11 @@ export default async function FichaEsperaDetalhe({
           <div>
             <h1 className="text-xl font-semibold text-azul">Inscrição {inscricao.numero_inscricao}</h1>
             <p className="text-sm text-gray-600">{inscricao.nome_candidato} · {inscricao.secao_ingresso}</p>
+            <p className="text-sm text-gray-600">Contato: {inscricao.nome_contato || inscricao.nome_mae || inscricao.nome_pai || inscricao.nome_candidato}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link href={`/ficha-espera/${inscricao.id}/visualizar?origem=inscricao`} className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Visualizar</Link>
-            <form action={reenviarConfirmacao}>
-              <input type="hidden" name="id" value={inscricao.id} />
-              <button className="rounded border border-azul px-3 py-1.5 text-sm font-medium text-azul hover:bg-azul/5">Reenviar confirmação</button>
-            </form>
+            <BotaoReenviar id={inscricao.id} />
           </div>
         </div>
 
@@ -96,6 +108,7 @@ export default async function FichaEsperaDetalhe({
           <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-azul">Dados da inscrição</h2>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
+              <Item label="Nome do contato" value={inscricao.nome_contato || inscricao.nome_mae || inscricao.nome_pai || inscricao.nome_candidato} />
               <Item label="E-mail" value={inscricao.email} />
               <Item label="Telefone" value={inscricao.telefone} />
               <Item label="Data de nascimento" value={dataBR(inscricao.data_nascimento)} />
@@ -116,14 +129,15 @@ export default async function FichaEsperaDetalhe({
 
           <div className="space-y-4">
             <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-azul">Status</h2>
-              <form action={atualizarStatusInscricao} className="mt-3 space-y-2">
-                <input type="hidden" name="id" value={inscricao.id} />
-                <select name="status" defaultValue={inscricao.status} className="w-full rounded border border-gray-300 px-3 py-2 text-sm">
-                  {STATUS_INSCRICAO.map((s) => <option key={s} value={s}>{ROTULO_STATUS_INSCRICAO[s]}</option>)}
-                </select>
-                <button className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Salvar status</button>
-              </form>
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-azul">Status atual</h2>
+              <div className="mt-3">
+                <span className={`inline-block rounded px-2.5 py-1 text-sm font-medium ${corStatus[inscricao.status] || "bg-gray-100 text-gray-700"}`}>
+                  {ROTULO_STATUS_INSCRICAO[inscricao.status as StatusInscricao] || inscricao.status}
+                </span>
+                <p className="mt-2 text-xs text-gray-500">
+                  O status é atualizado automaticamente pelo registro da chamada, em “Controle de chamadas”.
+                </p>
+              </div>
             </section>
 
             <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
@@ -136,6 +150,7 @@ export default async function FichaEsperaDetalhe({
 
         <section className="mt-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-azul">Controle de chamadas</h2>
+          <p className="mt-1 text-xs text-gray-500">Registre a chamada com status e observação. O status da inscrição acompanha o status registrado aqui.</p>
           <form action={salvarChamada} className="mt-3 grid gap-2 md:grid-cols-4">
             <input type="hidden" name="inscricao_id" value={inscricao.id} />
             <label className="text-sm">Data/hora
@@ -150,7 +165,7 @@ export default async function FichaEsperaDetalhe({
               <input name="observacoes" defaultValue={ultimaChamada?.observacoes || ""} className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm" />
             </label>
             <div className="md:col-span-4">
-              <button className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">{ultimaChamada ? "Salvar nova chamada / atualizar" : "Registrar chamada"}</button>
+              <button className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Registrar chamada</button>
             </div>
           </form>
 

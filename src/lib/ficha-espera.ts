@@ -55,6 +55,7 @@ export type InscricaoFichaEspera = {
   email: string;
   nome_candidato: string;
   data_nascimento: string;
+  nome_contato: string | null;
   nome_mae: string | null;
   nome_pai: string | null;
   cep: string;

@@ -4,7 +4,17 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
-import { STATUS_CHAMADA, STATUS_INSCRICAO } from "@/lib/ficha-espera";
+import { STATUS_CHAMADA, STATUS_INSCRICAO, aplicarTemplate, type StatusChamada, type StatusInscricao } from "@/lib/ficha-espera";
+
+const STATUS_INSCRICAO_POR_CHAMADA: Record<StatusChamada, StatusInscricao> = {
+  agendado: "chamado",
+  convite_enviado: "convite_enviado",
+  confirmou: "confirmou",
+  compareceu: "compareceu",
+  nao_compareceu: "nao_compareceu",
+  remarcado: "remarcado",
+  cancelado: "cancelado",
+};
 
 async function autorizado() {
   const supabase = await createClient();
@@ -69,11 +79,20 @@ export async function salvarChamada(f: FormData) {
     : supabase.from("ficha_espera_chamada").insert(payload);
   const { error } = await query;
   if (error) voltar("erro", error.message || "Não foi possível salvar a chamada.", `/${inscricaoId}`);
+
+  const statusInscricao = STATUS_INSCRICAO_POR_CHAMADA[status as StatusChamada];
+  if (statusInscricao) {
+    await supabase
+      .from("ficha_espera_inscricao")
+      .update({ status: statusInscricao, updated_at: new Date().toISOString() })
+      .eq("id", inscricaoId);
+  }
+
   await supabase.from("ficha_espera_auditoria").insert({
     inscricao_id: inscricaoId,
     acao: id > 0 ? "chamada_atualizada" : "chamada_criada",
     usuario_id: eu.idusuario,
-    detalhes: { status, data_chamada: payload.data_chamada },
+    detalhes: { status, status_inscricao: statusInscricao, data_chamada: payload.data_chamada },
   });
   voltar("ok", id > 0 ? "Chamada atualizada." : "Chamada registrada.", `/${inscricaoId}`);
 }
@@ -127,21 +146,98 @@ export async function excluirMensagem(f: FormData) {
   voltarMensagens("ok", "Mensagem excluída.");
 }
 
-export async function reenviarConfirmacao(f: FormData) {
+export type ResultadoReenvio = { ok: boolean; mensagem: string } | null;
+
+export async function reenviarConfirmacao(
+  _anterior: ResultadoReenvio,
+  f: FormData,
+): Promise<ResultadoReenvio> {
   const { supabase } = await autorizado();
   const id = Number(f.get("id"));
-  if (!Number.isInteger(id) || id <= 0) voltar("erro", "Inscrição inválida.");
+  if (!Number.isInteger(id) || id <= 0) return { ok: false, mensagem: "Inscrição inválida." };
   const { data: insc } = await supabase.from("ficha_espera_inscricao").select("*").eq("id", id).maybeSingle();
-  if (!insc) voltar("erro", "Inscrição não encontrada.");
+  if (!insc) return { ok: false, mensagem: "Inscrição não encontrada." };
 
   const key = String(process.env.RESEND_API_KEY ?? "").trim().replace(/^["']|["']$/g, "").replace(/\s+/g, "");
-  const from = process.env.FICHA_ESPERA_EMAIL_FROM || "Grupo Escoteiro Arara Azul <contato@araraazul.org.br>";
-  if (!key) voltar("erro", "RESEND_API_KEY não configurada no servidor.", `/${id}`);
+  if (!key) return { ok: false, mensagem: "RESEND_API_KEY não configurada no servidor." };
+
+  const { data: parametros } = await supabase
+    .from("ficha_espera_parametro")
+    .select("chave,valor")
+    .in("chave", ["email_confirmacao_assunto", "email_confirmacao_remetente"]);
+  const mapa = new Map(
+    (parametros ?? []).map((p) => [
+      String((p as { chave: unknown }).chave),
+      String((p as { valor: unknown }).valor || ""),
+    ]),
+  );
+
+  const from = (mapa.get("email_confirmacao_remetente") || process.env.FICHA_ESPERA_EMAIL_FROM || "Grupo Escoteiro Arara Azul <contato@araraazul.org.br>").trim();
+  const assunto = aplicarTemplate(
+    mapa.get("email_confirmacao_assunto") || "Confirmação de inscrição na Ficha de Espera — nº {{numero_inscricao}}",
+    { numero_inscricao: String(insc.numero_inscricao) },
+  );
 
   const dataEnvio = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" }).format(new Date());
-  const assunto = `Confirmação de inscrição na Ficha de Espera — nº ${insc.numero_inscricao}`;
-  const corpoTexto = `Inscrição ${insc.numero_inscricao}\nCandidato: ${insc.nome_candidato}\nSeção: ${insc.secao_ingresso}\nE-mail: ${insc.email}\nTelefone: ${insc.telefone}\nEndereço: ${insc.endereco}`;
-  const corpoHtml = `<div style="font-family:Arial,sans-serif"><h2 style="color:#304090">Ficha de Espera — ${insc.numero_inscricao}</h2><p>Confirmação reenviada em ${dataEnvio}.</p><pre style="white-space:pre-wrap">${corpoTexto}</pre></div>`;
+  const dataNasc = String(insc.data_nascimento || "").split("-").reverse().join("/");
+  const diagnosticos = Array.isArray(insc.diagnosticos) ? (insc.diagnosticos as string[]) : [];
+  const nomeContato = insc.nome_contato || insc.nome_mae || insc.nome_pai || insc.nome_candidato;
+
+  const corpoTexto = [
+    "Confirmação de inscrição na Ficha de Espera — Grupo Escoteiro Arara Azul",
+    "",
+    `Número da inscrição: ${insc.numero_inscricao}`,
+    `Data/hora: ${dataEnvio}`,
+    "",
+    "Dados informados:",
+    `- Candidato: ${insc.nome_candidato}`,
+    `- Data de nascimento: ${dataNasc}`,
+    `- Nome do contato: ${nomeContato}`,
+    insc.nome_mae ? `- Nome da mãe: ${insc.nome_mae}` : null,
+    insc.nome_pai ? `- Nome do pai: ${insc.nome_pai}` : null,
+    `- Seção: ${insc.secao_ingresso}`,
+    `- E-mail: ${insc.email}`,
+    `- Telefone: ${insc.telefone}`,
+    `- CEP: ${insc.cep}`,
+    `- Endereço: ${insc.endereco}`,
+    insc.possui_familiar ? `- Familiar no grupo: ${insc.familiar_nome || ""} (${insc.familiar_secao || ""})` : null,
+    insc.possui_amigo ? `- Amigo no grupo: ${insc.amigo_nome || ""} (${insc.amigo_secao || ""})` : null,
+    insc.uso_medicacao ? `- Medicação/orientações: ${insc.medicacao_info || ""}` : null,
+    insc.autismo ? `- Autismo - suporte: ${insc.autismo_suporte || ""}` : null,
+    diagnosticos.length ? `- Diagnósticos/condições: ${diagnosticos.join(", ")}` : null,
+    insc.outra_condicao ? `- Outra condição: ${insc.outra_condicao}` : null,
+    insc.observacoes ? `- Observações: ${insc.observacoes}` : null,
+    "",
+    "Recebemos sua inscrição na lista de espera. Em caso de chamada, entraremos em contato pelos dados informados.",
+    "",
+    "Grupo Escoteiro Arara Azul — 15º GO",
+  ].filter((l) => l !== null).join("\n");
+
+  const esc = (v: unknown) =>
+    String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const linhasHtml: [string, string][] = [
+    ["Candidato", String(insc.nome_candidato)],
+    ["Data de nascimento", dataNasc],
+    ["Nome do contato", String(nomeContato)],
+    ["Nome da mãe", insc.nome_mae || "—"],
+    ["Nome do pai", insc.nome_pai || "—"],
+    ["Seção", String(insc.secao_ingresso)],
+    ["E-mail", String(insc.email)],
+    ["Telefone", String(insc.telefone)],
+    ["CEP", String(insc.cep)],
+    ["Endereço", String(insc.endereco)],
+  ];
+  const corpoHtml = `<div style="font-family:Arial,sans-serif;line-height:1.5;color:#1f2937;max-width:640px">
+  <h2 style="color:#304090;margin:0 0 8px">Ficha de Espera — Grupo Escoteiro Arara Azul</h2>
+  <p>Confirmação reenviada em ${esc(dataEnvio)}. Guarde o número da inscrição para referência.</p>
+  <p><strong>Número da inscrição:</strong> ${esc(insc.numero_inscricao)}</p>
+  <h3 style="color:#304090;margin:20px 0 8px">Dados informados</h3>
+  <table style="border-collapse:collapse;width:100%">
+    ${linhasHtml.map(([k, v]) => `<tr><td style="padding:6px 8px;border:1px solid #e5e7eb;background:#f9fafb;width:180px"><strong>${esc(k)}</strong></td><td style="padding:6px 8px;border:1px solid #e5e7eb">${esc(v)}</td></tr>`).join("")}
+  </table>
+  <p style="margin-top:20px">Em caso de chamada, entraremos em contato pelos dados informados.</p>
+  <p style="color:#6b7280;font-size:12px">Grupo Escoteiro Arara Azul — 15º GO</p>
+</div>`;
 
   let res: Response;
   try {
@@ -152,7 +248,7 @@ export async function reenviarConfirmacao(f: FormData) {
     });
   } catch {
     await supabase.from("ficha_espera_auditoria").insert({ inscricao_id: id, acao: "confirmacao_reenviada", detalhes: { ok: false, erro: "Falha ao conectar ao Resend" } });
-    voltar("erro", "Falha ao conectar ao Resend.", `/${id}`);
+    return { ok: false, mensagem: "Falha ao conectar ao Resend." };
   }
   const json = await res.json().catch(() => ({}));
   const ok = res.ok;
@@ -177,5 +273,8 @@ export async function reenviarConfirmacao(f: FormData) {
     updated_at: new Date().toISOString(),
   }).eq("id", id);
   await supabase.from("ficha_espera_auditoria").insert({ inscricao_id: id, acao: "confirmacao_reenviada", detalhes: { ok, erro } });
-  voltar(ok ? "ok" : "erro", ok ? "Confirmação reenviada." : `Falha ao reenviar: ${erro}`, `/${id}`);
+  revalidatePath(`/ficha-espera/${id}`);
+  return ok
+    ? { ok: true, mensagem: `Confirmação reenviada para ${insc.email}.` }
+    : { ok: false, mensagem: `Falha ao reenviar: ${erro}` };
 }

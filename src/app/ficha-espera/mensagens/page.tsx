@@ -16,7 +16,7 @@ const btn =
 const VARIAVEIS =
   "{{nome_contato}} {{nome_candidato}} {{numero_inscricao}} {{secao}} {{data_chamada}} {{hora_chamada}} {{local_reuniao}} {{nome_gestor}}";
 
-type Mensagem = { id: number; nome: string; ativo: boolean };
+type Mensagem = { id: number; nome: string };
 
 export default async function MensagensPage({
   searchParams,
@@ -31,7 +31,7 @@ export default async function MensagensPage({
   const { ok, erro } = await searchParams;
   const { data } = await supabase
     .from("ficha_espera_mensagem")
-    .select("id,nome,ativo")
+    .select("id,nome")
     .order("nome");
   const mensagens = (data ?? []) as Mensagem[];
 
@@ -83,9 +83,6 @@ export default async function MensagensPage({
           {mensagens.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
               <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900">{m.nome}</span>
-              <span className={`rounded px-2 py-0.5 text-xs font-medium ${m.ativo ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-600"}`}>
-                {m.ativo ? "Ativa" : "Inativa"}
-              </span>
               <Link
                 href={`/ficha-espera/mensagens/${m.id}`}
                 className="rounded border border-azul px-3 py-1.5 text-sm font-medium text-azul hover:bg-azul/5"

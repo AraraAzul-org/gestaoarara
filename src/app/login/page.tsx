@@ -76,9 +76,10 @@ export default function Login() {
         </button>
       </form>
       {msg && <p className="text-sm text-red-700">{msg}</p>}
+      <p className="text-center text-sm text-gray-600">
+        <Link href="/esqueci-senha" className="font-medium text-azul underline">Esqueci minha senha</Link>
+      </p>
       <p className="text-center text-xs text-gray-500">
-        Esqueceu a senha? Peça uma nova à diretoria do grupo.
-        <br />
         <Link href="/privacidade" className="underline">Privacidade</Link> · <Link href="/termos" className="underline">Termos</Link>
       </p>
     </main>

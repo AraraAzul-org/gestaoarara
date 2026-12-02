@@ -26,22 +26,22 @@ export const STATUS_CHAMADA = [
 export type StatusChamada = (typeof STATUS_CHAMADA)[number];
 
 export const ROTULO_STATUS_INSCRICAO: Record<StatusInscricao, string> = {
-  lista_espera: "Lista de espera",
+  lista_espera: "Aguardando",
   chamado: "Chamado",
   convite_enviado: "Convite enviado",
-  confirmou: "Confirmou",
+  confirmou: "Confirmado",
   compareceu: "Compareceu",
   nao_compareceu: "Não compareceu",
   remarcado: "Remarcado",
   cancelado: "Cancelado",
   desistente: "Desistente",
-  matriculado: "Matriculado",
+  matriculado: "Registrado",
 };
 
 export const ROTULO_STATUS_CHAMADA: Record<StatusChamada, string> = {
   agendado: "Agendado",
   convite_enviado: "Convite enviado",
-  confirmou: "Confirmou",
+  confirmou: "Confirmado",
   compareceu: "Compareceu",
   nao_compareceu: "Não compareceu",
   remarcado: "Remarcado",

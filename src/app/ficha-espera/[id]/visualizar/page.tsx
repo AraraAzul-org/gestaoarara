@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Shell } from "@/components/Shell";
 import { Voltar } from "@/components/Voltar";
@@ -31,7 +32,13 @@ function valorDoCampo(chave: string, valor: unknown): string {
   return String(valor);
 }
 
-export default async function FichaEsperaVisualizar({ params }: { params: Promise<{ id: string }> }) {
+export default async function FichaEsperaVisualizar({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ origem?: string }>;
+}) {
   const { id: idTexto } = await params;
   const id = Number(idTexto);
   if (!Number.isInteger(id) || id <= 0) notFound();
@@ -66,11 +73,21 @@ export default async function FichaEsperaVisualizar({ params }: { params: Promis
 
   const secoesList = (secoes ?? []) as SecaoSchema[];
   const camposList = (campos ?? []) as CampoSchema[];
+  const { origem } = await searchParams;
+  const voltarHref = origem === "inscricao" ? `/ficha-espera/${inscricao.id}` : "/ficha-espera";
 
   return (
     <Shell>
       <main className="max-w-4xl p-4 print:max-w-none">
-        <Voltar href={`/ficha-espera/${inscricao.id}`} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Voltar href={voltarHref} />
+          <Link
+            href={`/ficha-espera/${inscricao.id}`}
+            className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro"
+          >
+            Registrar chamada
+          </Link>
+        </div>
 
         <header className="mt-2 border-b border-gray-200 pb-4">
           <h1 className="text-xl font-semibold text-azul">Ficha de Espera — {inscricao.numero_inscricao}</h1>

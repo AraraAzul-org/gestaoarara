@@ -81,7 +81,7 @@ export default async function FichaEsperaDetalhe({
             <p className="text-sm text-gray-600">{inscricao.nome_candidato} · {inscricao.secao_ingresso}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={`/ficha-espera/${inscricao.id}/visualizar`} className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Visualizar</Link>
+            <Link href={`/ficha-espera/${inscricao.id}/visualizar?origem=inscricao`} className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Visualizar</Link>
             <form action={reenviarConfirmacao}>
               <input type="hidden" name="id" value={inscricao.id} />
               <button className="rounded border border-azul px-3 py-1.5 text-sm font-medium text-azul hover:bg-azul/5">Reenviar confirmação</button>

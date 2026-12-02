@@ -1,8 +1,9 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Shell } from "@/components/Shell";
 import { carregarEu } from "@/lib/eu";
 import { createClient } from "@/lib/supabase/server";
-import { excluirMensagem, salvarMensagem } from "../actions";
+import { salvarMensagem } from "../actions";
 
 export const instant = false;
 
@@ -11,13 +12,11 @@ const campo =
 const rotulo = "text-[11px] font-medium uppercase tracking-wide text-gray-600";
 const btn =
   "rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul/40 focus-visible:ring-offset-1";
-const iconBtn =
-  "inline-flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded text-gray-400 hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 [&::-webkit-details-marker]:hidden";
 
 const VARIAVEIS =
   "{{nome_contato}} {{nome_candidato}} {{numero_inscricao}} {{secao}} {{data_chamada}} {{hora_chamada}} {{local_reuniao}} {{nome_gestor}}";
 
-type Mensagem = { id: number; nome: string; corpo: string; ativo: boolean };
+type Mensagem = { id: number; nome: string; ativo: boolean };
 
 export default async function MensagensPage({
   searchParams,
@@ -32,13 +31,13 @@ export default async function MensagensPage({
   const { ok, erro } = await searchParams;
   const { data } = await supabase
     .from("ficha_espera_mensagem")
-    .select("id,nome,corpo,ativo")
+    .select("id,nome,ativo")
     .order("nome");
   const mensagens = (data ?? []) as Mensagem[];
 
   return (
     <Shell>
-      <main className="max-w-4xl p-4">
+      <main className="max-w-3xl p-4">
         <h1 className="text-xl font-semibold text-azul">Mensagens — Ficha de Espera</h1>
         <p className="mt-1 text-sm text-gray-600">
           Cadastre quantos modelos de mensagem precisar. Eles ficam disponíveis na hora de enviar o WhatsApp ao candidato.
@@ -77,60 +76,22 @@ export default async function MensagensPage({
           <button className={btn}>Adicionar mensagem</button>
         </form>
 
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white shadow-sm">
           {!mensagens.length && (
-            <li className="rounded-lg border border-gray-200 bg-white px-4 py-8 text-center text-sm text-gray-500">
-              Nenhuma mensagem cadastrada.
-            </li>
+            <li className="px-4 py-8 text-center text-sm text-gray-500">Nenhuma mensagem cadastrada.</li>
           )}
           {mensagens.map((m) => (
-            <li key={m.id} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="text-sm font-semibold text-gray-900">{m.nome}</h2>
-                <span className={`rounded px-2 py-0.5 text-xs font-medium ${m.ativo ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-600"}`}>
-                  {m.ativo ? "Ativa" : "Inativa"}
-                </span>
-              </div>
-              <form action={salvarMensagem} className="mt-3 space-y-2">
-                <input type="hidden" name="id" value={m.id} />
-                <label className="flex flex-col gap-1">
-                  <span className={rotulo}>Descrição</span>
-                  <input name="nome" required defaultValue={m.nome} className={campo} />
-                </label>
-                <label className="flex flex-col gap-1">
-                  <span className={rotulo}>Corpo da mensagem</span>
-                  <textarea name="corpo" required rows={6} defaultValue={m.corpo} className={`${campo} font-mono`} />
-                </label>
-                <div className="flex flex-wrap items-center gap-3">
-                  <label className="flex items-center gap-2 text-sm text-gray-700">
-                    <input type="checkbox" name="ativo" defaultChecked={m.ativo} className="size-4 rounded border-gray-300 accent-azul" />
-                    <span>Mensagem ativa</span>
-                  </label>
-                  <button className={btn}>Salvar</button>
-                </div>
-              </form>
-              <details className="relative mt-2">
-                <summary className={iconBtn} aria-label={`Excluir ${m.nome}`} title="Excluir (clique novamente para cancelar)">
-                  <svg
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    className="size-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.7]"
-                  >
-                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5" />
-                  </svg>
-                </summary>
-                <form action={excluirMensagem} className="absolute right-0 z-20 mt-1 w-64 rounded-lg border border-gray-200 bg-white p-3 shadow-lg">
-                  <input type="hidden" name="id" value={m.id} />
-                  <p className="text-xs leading-snug text-gray-600">
-                    Excluir <strong className="text-gray-900">“{m.nome}”</strong>? Não é possível desfazer.
-                  </p>
-                  <div className="mt-2.5 flex justify-end">
-                    <button className="rounded bg-red-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">
-                      Confirmar exclusão
-                    </button>
-                  </div>
-                </form>
-              </details>
+            <li key={m.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
+              <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900">{m.nome}</span>
+              <span className={`rounded px-2 py-0.5 text-xs font-medium ${m.ativo ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-600"}`}>
+                {m.ativo ? "Ativa" : "Inativa"}
+              </span>
+              <Link
+                href={`/ficha-espera/mensagens/${m.id}`}
+                className="rounded border border-azul px-3 py-1.5 text-sm font-medium text-azul hover:bg-azul/5"
+              >
+                Editar
+              </Link>
             </li>
           ))}
         </ul>

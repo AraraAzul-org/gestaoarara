@@ -3,6 +3,7 @@ import { Shell } from "@/components/Shell";
 import { carregarEu } from "@/lib/eu";
 import { createClient } from "@/lib/supabase/server";
 import { salvarParametroFichaEspera } from "../actions";
+import { LinkPublicoQr } from "./LinkPublicoQr";
 
 export const instant = false;
 
@@ -34,7 +35,7 @@ export default async function FichaEsperaConfig({
 
         <section className="mt-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-azul">Link público</h2>
-          <p className="mt-2 rounded border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-mono text-gray-800 break-all">{linkPublico}</p>
+          <LinkPublicoQr link={linkPublico} />
           <p className="mt-2 text-xs text-gray-500">Compartilhe este link no site/redes. O formulário grava no mesmo banco do sistema de gestão.</p>
         </section>
 

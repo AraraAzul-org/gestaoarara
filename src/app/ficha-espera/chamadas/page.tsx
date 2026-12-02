@@ -2,11 +2,24 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Shell } from "@/components/Shell";
 import { carregarEu } from "@/lib/eu";
-import { dataHoraBR } from "@/lib/data";
+import { dataBR, dataHoraBR } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
-import { ROTULO_STATUS_CHAMADA, ROTULO_STATUS_INSCRICAO } from "@/lib/ficha-espera";
+import { ROTULO_STATUS_CHAMADA, ROTULO_STATUS_INSCRICAO, type StatusChamada, type StatusInscricao } from "@/lib/ficha-espera";
 
 export const instant = false;
+
+type ChamadaResumo = { data_chamada: string | null; status: string; created_at: string };
+
+type Linha = {
+  id: number;
+  numero_inscricao: string;
+  nome_candidato: string;
+  secao_ingresso: string;
+  telefone: string;
+  status: string;
+  created_at: string;
+  chamadas: ChamadaResumo[] | ChamadaResumo | null;
+};
 
 export default async function FichaEsperaChamadas() {
   const supabase = await createClient();
@@ -15,21 +28,18 @@ export default async function FichaEsperaChamadas() {
   if (!eu.acessos.has("fichaespera")) redirect("/");
 
   const { data } = await supabase
-    .from("ficha_espera_chamada")
-    .select("id,inscricao_id,data_chamada,status,observacoes,created_at,inscricao:ficha_espera_inscricao(numero_inscricao,nome_candidato,secao_ingresso,status,telefone)")
-    .order("data_chamada", { ascending: false, nullsFirst: false })
-    .order("created_at", { ascending: false })
-    .limit(300);
+    .from("ficha_espera_inscricao")
+    .select("id,numero_inscricao,nome_candidato,secao_ingresso,telefone,status,created_at,chamadas:ficha_espera_chamada(data_chamada,status,created_at)")
+    .order("created_at", { ascending: true })
+    .limit(500);
 
-  type ChamadaRow = {
-    id: number;
-    inscricao_id: number;
-    data_chamada: string | null;
-    status: string;
-    observacoes: string | null;
-    inscricao: { numero_inscricao: string; nome_candidato: string; secao_ingresso: string; status: string; telefone: string } | { numero_inscricao: string; nome_candidato: string; secao_ingresso: string; status: string; telefone: string }[] | null;
-  };
-  const chamadas = (data ?? []) as unknown as ChamadaRow[];
+  const linhas = ((data ?? []) as unknown as Linha[]).map((item) => {
+    const lista = Array.isArray(item.chamadas) ? item.chamadas : item.chamadas ? [item.chamadas] : [];
+    const ultima = [...lista].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())[0] ?? null;
+    return { ...item, ultima };
+  });
+
+  const comChamada = linhas.filter((l) => l.ultima).length;
 
   return (
     <Shell>
@@ -37,42 +47,66 @@ export default async function FichaEsperaChamadas() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="text-xl font-semibold text-azul">Chamadas — Ficha de Espera</h1>
-            <p className="text-sm text-gray-600">Controle de quem foi chamado, data e status.</p>
+            <p className="text-sm text-gray-600">Inscrições na ordem da fila, com o registro da última chamada.</p>
           </div>
           <Link href="/ficha-espera" className="rounded border border-azul px-3 py-1.5 text-sm font-medium text-azul hover:bg-azul/5">Voltar às inscrições</Link>
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white shadow-sm">
+        <p className="mt-3 text-sm text-gray-600">
+          {linhas.length} inscrição(ões) · {comChamada} com chamada registrada · {linhas.length - comChamada} sem chamada
+        </p>
+
+        <div className="mt-2 overflow-hidden rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
-                  <th className="px-4 py-2 font-medium">Data da chamada</th>
                   <th className="px-4 py-2 font-medium">Inscrição</th>
                   <th className="px-4 py-2 font-medium">Candidato / seção</th>
-                  <th className="px-4 py-2 font-medium">Status chamada</th>
+                  <th className="px-4 py-2 font-medium">Contato</th>
                   <th className="px-4 py-2 font-medium">Status inscrição</th>
-                  <th className="px-4 py-2 font-medium">Observações</th>
+                  <th className="px-4 py-2 font-medium">Última chamada</th>
+                  <th className="px-4 py-2 font-medium">Ações</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {chamadas.map((c) => {
-                  const insc = Array.isArray(c.inscricao) ? c.inscricao[0] : c.inscricao;
-                  return (
-                    <tr key={c.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-2 whitespace-nowrap">{c.data_chamada ? dataHoraBR(c.data_chamada) : "—"}</td>
-                      <td className="px-4 py-2 font-medium text-azul"><Link href={`/ficha-espera/${c.inscricao_id}`} className="hover:underline">{insc?.numero_inscricao || `#${c.inscricao_id}`}</Link></td>
-                      <td className="px-4 py-2">
-                        <div className="font-medium text-gray-900">{insc?.nome_candidato || "—"}</div>
-                        <div className="text-xs text-gray-500">{insc?.secao_ingresso || ""} {insc?.telefone ? `· ${insc.telefone}` : ""}</div>
-                      </td>
-                      <td className="px-4 py-2">{ROTULO_STATUS_CHAMADA[c.status as keyof typeof ROTULO_STATUS_CHAMADA] || c.status}</td>
-                      <td className="px-4 py-2">{ROTULO_STATUS_INSCRICAO[insc?.status as keyof typeof ROTULO_STATUS_INSCRICAO] || insc?.status || "—"}</td>
-                      <td className="px-4 py-2 text-gray-600">{c.observacoes || "—"}</td>
-                    </tr>
-                  );
-                })}
-                {!chamadas.length && <tr><td colSpan={6} className="px-4 py-8 text-center text-sm text-gray-500">Nenhuma chamada registrada.</td></tr>}
+                {linhas.map((l) => (
+                  <tr key={l.id} className="hover:bg-gray-50">
+                    <td className="px-4 py-2">
+                      <Link href={`/ficha-espera/${l.id}`} className="font-medium text-azul hover:underline">{l.numero_inscricao}</Link>
+                      <div className="text-xs text-gray-500">Inscrita em {dataBR(l.created_at)}</div>
+                    </td>
+                    <td className="px-4 py-2">
+                      <div className="font-medium text-gray-900">{l.nome_candidato}</div>
+                      <div className="text-xs text-gray-500">{l.secao_ingresso}</div>
+                    </td>
+                    <td className="px-4 py-2 text-gray-700">{l.telefone || "—"}</td>
+                    <td className="px-4 py-2">
+                      <span className="rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
+                        {ROTULO_STATUS_INSCRICAO[l.status as StatusInscricao] || l.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2">
+                      {l.ultima ? (
+                        <>
+                          <div className="text-gray-800">{l.ultima.data_chamada ? dataHoraBR(l.ultima.data_chamada) : "Sem data"}</div>
+                          <div className="text-xs text-gray-500">{ROTULO_STATUS_CHAMADA[l.ultima.status as StatusChamada] || l.ultima.status}</div>
+                        </>
+                      ) : (
+                        <span className="text-xs text-gray-500">Sem chamada</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-2 whitespace-nowrap">
+                      <div className="flex flex-wrap gap-2">
+                        <Link href={`/ficha-espera/${l.id}`} className="rounded bg-azul px-2.5 py-1 text-xs font-medium text-white hover:bg-azul-escuro">Chamada</Link>
+                        <Link href={`/ficha-espera/${l.id}/visualizar`} className="rounded border border-azul px-2.5 py-1 text-xs font-medium text-azul hover:bg-azul/5">Visualizar</Link>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {!linhas.length && (
+                  <tr><td colSpan={6} className="px-4 py-8 text-center text-sm text-gray-500">Nenhuma inscrição na lista de espera.</td></tr>
+                )}
               </tbody>
             </table>
           </div>

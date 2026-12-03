@@ -84,8 +84,8 @@ export default function Privacidade() {
       <p>
         Os dados são armazenados em serviços de nuvem contratados pelo grupo (Supabase, para o banco de dados e a
         autenticação, e Vercel, para a hospedagem do aplicativo), cujos servidores podem estar fora do Brasil. O e-mail
-        de recuperação de senha e os e-mails da Ficha de Espera são enviados pelo serviço Resend. Usamos apenas cookies
-        essenciais para manter a sessão de login.
+        de recuperação de senha é enviado pelo serviço de autenticação do Supabase; os e-mails de confirmação da Ficha
+        de Espera são enviados pelo Resend. Usamos apenas cookies essenciais para manter a sessão de login.
       </p>
 
       <h2>Por quanto tempo</h2>

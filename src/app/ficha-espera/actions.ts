@@ -295,17 +295,129 @@ export async function reenviarConfirmacao(
     ["CEP", String(insc.cep)],
     ["Endereço", String(insc.endereco)],
   ];
-  const corpoHtml = `<div style="font-family:Arial,sans-serif;line-height:1.5;color:#1f2937;max-width:640px">
-  <h2 style="color:#304090;margin:0 0 8px">Ficha de Espera — Grupo Escoteiro Arara Azul</h2>
-  <p>Confirmação reenviada em ${esc(dataEnvio)}. Guarde o número da inscrição para referência.</p>
-  <p><strong>Número da inscrição:</strong> ${esc(insc.numero_inscricao)}</p>
-  <h3 style="color:#304090;margin:20px 0 8px">Dados informados</h3>
-  <table style="border-collapse:collapse;width:100%">
-    ${linhasHtml.map(([k, v]) => `<tr><td style="padding:6px 8px;border:1px solid #e5e7eb;background:#f9fafb;width:180px"><strong>${esc(k)}</strong></td><td style="padding:6px 8px;border:1px solid #e5e7eb">${esc(v)}</td></tr>`).join("")}
+  const corpoHtml = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6fb;font-family:Arial,Helvetica,sans-serif;">
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f6fb;padding:24px 12px;">
+    <tr>
+      <td align="center">
+
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0"
+               style="width:600px;max-width:600px;background-color:#ffffff;border-radius:12px;overflow:hidden;">
+
+          <!-- Cabeçalho -->
+          <tr>
+            <td style="background-color:#304090;padding:18px 28px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td valign="middle" width="52" style="padding-right:12px;">
+                    <img src="https://gestaoarara.araraazul.org.br/logo.png"
+                         alt="Grupo Escoteiro Arara Azul"
+                         width="46" height="53"
+                         style="display:block;border:0;outline:none;text-decoration:none;background:#ffffff;padding:4px;border-radius:8px;" />
+                  </td>
+                  <td valign="middle" style="color:#ffffff;font-size:17px;font-weight:bold;line-height:1.3;">
+                    Grupo Escoteiro Arara Azul<br />
+                    <span style="font-size:13px;font-weight:normal;color:#DBE4FF;">15º GO</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Acento amarelo -->
+          <tr>
+            <td style="height:6px;background-color:#f4d137;font-size:0;line-height:0;">&nbsp;</td>
+          </tr>
+
+          <!-- Corpo -->
+          <tr>
+            <td style="padding:32px 28px 8px 28px;">
+              <h1 style="margin:0 0 16px 0;font-size:22px;line-height:1.3;color:#304090;font-weight:bold;">
+                Nova inscrição na Ficha de Espera
+              </h1>
+
+              <p style="margin:0 0 14px 0;font-size:15px;line-height:1.6;color:#374151;">
+                Recebemos sua inscrição. Guarde o número para referência.
+              </p>
+
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                     style="background-color:#F8FAFF;border-left:4px solid #f4d137;border-radius:6px;">
+                <tr>
+                  <td style="padding:14px 16px;font-size:13px;line-height:1.6;color:#4B5563;">
+                    <strong>Número da inscrição:</strong> ${esc(insc.numero_inscricao)}<br />
+                    <strong>Data/hora:</strong> ${esc(dataEnvio)}<br />
+                    <strong>Candidato:</strong> ${esc(insc.nome_candidato)}<br />
+                    <strong>Data de nascimento:</strong> ${esc(dataNasc)}<br />
+                    ${esc(insc.nome_contato || insc.nome_mae || insc.nome_pai || insc.nome_candidato) ? `<strong>Nome do contato:</strong> ${esc(insc.nome_contato || insc.nome_mae || insc.nome_pai || insc.nome_candidato)}<br />` : ``}
+                    ${insc.nome_mae ? `<strong>Nome da mãe:</strong> ${esc(insc.nome_mae)}<br />` : ``}
+                    ${insc.nome_pai ? `<strong>Nome do pai:</strong> ${esc(insc.nome_pai)}<br />` : ``}
+                    <strong>Seção:</strong> ${esc(insc.secao_ingresso)}<br />
+                    <strong>E-mail:</strong> ${esc(insc.email)}<br />
+                    <strong>Telefone:</strong> ${esc(insc.telefone)}<br />
+                    <strong>CEP:</strong> ${esc(insc.cep)}<br />
+                    <strong>Endereço:</strong> ${esc(insc.endereco)}<br />
+                    ${insc.outra_condicao ? `<strong>Informações adicionais:</strong> ${esc(insc.outra_condicao)}<br />` : ``}
+                    ${insc.observacoes ? `<strong>Observações:</strong> ${esc(insc.observacoes)}<br />` : ``}
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:0 0 22px 0;font-size:15px;line-height:1.6;color:#374151;">
+                Em caso de chamada, entraremos em contato pelos dados informados.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Assinatura -->
+          <tr>
+            <td style="padding:20px 28px 32px 28px;">
+              <p style="margin:0;font-size:15px;line-height:1.6;color:#374151;">
+                Atenciosamente,<br />
+                <strong>Direção do Grupo Escoteiro Arara Azul</strong>
+              </p>
+            </td>
+          </tr>
+
+          <!-- Rodapé -->
+          <tr>
+            <td style="background-color:#24316E;padding:22px 28px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="font-size:12px;line-height:1.7;color:#DBE4FF;">
+                    Grupo Escoteiro Arara Azul · 15º GO<br />
+                    Vila Ambiental do Parque Areião — Goiânia, GO<br />
+                    <a href="mailto:15go@escoteiros.org.br" style="color:#f4d137;text-decoration:underline;">15go@escoteiros.org.br</a>
+                  </td>
+                  <td align="right" valign="top">
+                    <img src="https://gestaoarara.araraazul.org.br/logo.png"
+                         alt=""
+                         width="40" height="46"
+                         style="display:block;border:0;background:#ffffff;padding:3px;border-radius:6px;" />
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="padding-top:14px;font-size:11px;color:#9FB0E0;">
+                    Este é um e-mail automático do sistema Gestão do Grupo. Por favor, não responda esta mensagem.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
   </table>
-  <p style="margin-top:20px">Em caso de chamada, entraremos em contato pelos dados informados.</p>
-  <p style="color:#6b7280;font-size:12px">Grupo Escoteiro Arara Azul — 15º GO</p>
-</div>`;
+
+</body>
+</html>`;
 
   let res: Response;
   try {

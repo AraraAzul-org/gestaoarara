@@ -75,7 +75,15 @@ export default async function FichaEsperaPage({
     );
   }
 
-  const secoes = Array.from(new Set(inscricoes.map((i) => i.secao_ingresso).filter(Boolean)));
+  const SECOES_ORDEM = [
+    "Filhotes (5 – 6 anos)",
+    "Alcateia (6,5 – 10 anos)",
+    "Tropa Escoteira (11 – 14 anos)",
+    "Tropa Sênior (15 – 17 anos)",
+    "Pioneiros (18 – 22 anos)",
+  ];
+  const secoesSet = new Set(inscricoes.map((i) => i.secao_ingresso).filter(Boolean));
+  const secoes = SECOES_ORDEM.filter((s) => secoesSet.has(s));
 
   // Ordenar chamadas para pegar a última de cada inscrição
   const linhas = inscricoes.map((i) => {

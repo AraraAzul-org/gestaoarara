@@ -242,7 +242,7 @@ export async function reenviarConfirmacao(
 
   const from = (mapa.get("email_confirmacao_remetente") || process.env.FICHA_ESPERA_EMAIL_FROM || "Grupo Escoteiro Arara Azul <contato@araraazul.org.br>").trim();
   const assunto = aplicarTemplate(
-    mapa.get("email_confirmacao_assunto") || "Confirmação de inscrição na Ficha de Espera — nº {{numero_inscricao}}",
+    mapa.get("email_confirmacao_assunto") || "Confirmação de inscrição na Lista de Espera — nº {{numero_inscricao}}",
     { numero_inscricao: String(insc.numero_inscricao) },
   );
 
@@ -252,7 +252,7 @@ export async function reenviarConfirmacao(
   const nomeContato = insc.nome_contato || insc.nome_mae || insc.nome_pai || insc.nome_candidato;
 
   const corpoTexto = [
-    "Confirmação de inscrição na Ficha de Espera — Grupo Escoteiro Arara Azul",
+    "Confirmação de inscrição na Lista de Espera — Grupo Escoteiro Arara Azul",
     "",
     `Número da inscrição: ${insc.numero_inscricao}`,
     `Data/hora: ${dataEnvio}`,
@@ -339,7 +339,7 @@ export async function reenviarConfirmacao(
           <tr>
             <td style="padding:32px 28px 8px 28px;">
               <h1 style="margin:0 0 16px 0;font-size:22px;line-height:1.3;color:#304090;font-weight:bold;">
-                Nova inscrição na Ficha de Espera
+                Nova inscrição na Lista de Espera
               </h1>
 
               <p style="margin:0 0 14px 0;font-size:15px;line-height:1.6;color:#374151;">

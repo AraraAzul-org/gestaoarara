@@ -1,16 +1,16 @@
-// Lista canônica dos itens de menu. A chave é o que fica gravada em
-// public.usuario_menu e é usada tanto no menu quanto nos guards das rotas.
-// Ordem dos grupos na tela de liberações. Na barra lateral o Dashboard vem
-// primeiro e os grupos recolhíveis seguem em Avaliação, Cadastros e Log.
-export const MENU_GRUPOS = ["Avaliação", "Cadastros", "Lista de Espera", "Log", "Geral"] as const;
+// Lista can?nica dos itens de menu. A chave ? o que fica gravada em
+// public.usuario_menu e ? usada tanto no menu quanto nos guards das rotas.
+// Ordem dos grupos na tela de libera??es. Na barra lateral o Dashboard vem
+// primeiro e os grupos recolh?veis seguem em Avalia??o, Cadastros, Lista de Espera, Assinaturas e Log.
+export const MENU_GRUPOS = ["Avalia??o", "Cadastros", "Lista de Espera", "Assinaturas", "Log", "Geral"] as const;
 
 export type ItemMenu = {
   chave: string;
   rotulo: string;
   href: string;
   grupo: (typeof MENU_GRUPOS)[number];
-  // A chave continua existindo para permissão e rota, mas não aparece no menu:
-  // a entrega é acessada de dentro da tela de campanhas.
+  // A chave continua existindo para permiss?o e rota, mas n?o aparece no menu:
+  // a entrega ? acessada de dentro da tela de campanhas.
   ocultoNoMenu?: boolean;
 };
 
@@ -18,7 +18,7 @@ export const ITENS_MENU: ItemMenu[] = [
   { chave: "inicio", rotulo: "Dashboard", href: "/", grupo: "Geral" },
   { chave: "jovens", rotulo: "Jovens", href: "/jovens", grupo: "Cadastros" },
   { chave: "promessas", rotulo: "Promessas", href: "/promessas", grupo: "Geral" },
-  { chave: "lencos", rotulo: "Lenços", href: "/lencos", grupo: "Geral" },
+  { chave: "lencos", rotulo: "Len?os", href: "/lencos", grupo: "Geral" },
   { chave: "campanhas", rotulo: "Campanhas", href: "/campanhas", grupo: "Geral" },
   { chave: "fichaespera", rotulo: "Ficha de Espera", href: "/ficha-espera", grupo: "Lista de Espera" },
   {
@@ -29,9 +29,17 @@ export const ITENS_MENU: ItemMenu[] = [
   },
   {
     chave: "fichaespera_config",
-    rotulo: "Configuração",
+    rotulo: "Configura??o",
     href: "/ficha-espera/configuracao",
     grupo: "Lista de Espera",
+  },
+  { chave: "assinatura_pessoas", rotulo: "Pessoas", href: "/assinatura/pessoas", grupo: "Assinaturas" },
+  { chave: "assinatura_funcoes", rotulo: "Fun??es", href: "/assinatura/funcoes", grupo: "Assinaturas" },
+  {
+    chave: "assinatura_tipos_pessoa",
+    rotulo: "Tipos de pessoa",
+    href: "/assinatura/tipos-pessoa",
+    grupo: "Assinaturas",
   },
   {
     chave: "entregablocos",
@@ -48,8 +56,8 @@ export const ITENS_MENU: ItemMenu[] = [
   },
   { chave: "usuarios", rotulo: "Associados", href: "/usuarios", grupo: "Cadastros" },
   { chave: "ramos", rotulo: "Ramos", href: "/ramos", grupo: "Cadastros" },
-  { chave: "funcoes", rotulo: "Funções", href: "/funcoes", grupo: "Cadastros" },
-  { chave: "situacoes", rotulo: "Situações", href: "/situacoes", grupo: "Cadastros" },
+  { chave: "funcoes", rotulo: "Fun??es", href: "/funcoes", grupo: "Cadastros" },
+  { chave: "situacoes", rotulo: "Situa??es", href: "/situacoes", grupo: "Cadastros" },
   { chave: "fornecedores", rotulo: "Fornecedores", href: "/fornecedores", grupo: "Cadastros" },
   {
     chave: "campanha",
@@ -57,30 +65,30 @@ export const ITENS_MENU: ItemMenu[] = [
     href: "/campanha",
     grupo: "Cadastros",
   },
-  { chave: "avaliacoes", rotulo: "Avaliações", href: "/avaliacoes", grupo: "Cadastros" },
-  { chave: "perguntas", rotulo: "Questionários", href: "/perguntas", grupo: "Cadastros" },
-  { chave: "lencoscadastro", rotulo: "Lenços", href: "/lencos/cadastro", grupo: "Cadastros" },
+  { chave: "avaliacoes", rotulo: "Avalia??es", href: "/avaliacoes", grupo: "Cadastros" },
+  { chave: "perguntas", rotulo: "Question?rios", href: "/perguntas", grupo: "Cadastros" },
+  { chave: "lencoscadastro", rotulo: "Len?os", href: "/lencos/cadastro", grupo: "Cadastros" },
   {
     chave: "minhas-avaliacoes",
-    rotulo: "Minhas Avaliações",
+    rotulo: "Minhas Avalia??es",
     href: "/minhas-avaliacoes",
-    grupo: "Avaliação",
+    grupo: "Avalia??o",
   },
-  { chave: "meu-ppf", rotulo: "Meu PPF", href: "/meu-ppf", grupo: "Avaliação" },
+  { chave: "meu-ppf", rotulo: "Meu PPF", href: "/meu-ppf", grupo: "Avalia??o" },
   {
     chave: "meus-assessorados",
     rotulo: "Meus Assessorados",
     href: "/meus-assessorados",
-    grupo: "Avaliação",
+    grupo: "Avalia??o",
   },
-  { chave: "parecer", rotulo: "Parecer", href: "/parecer", grupo: "Avaliação" },
-  { chave: "resultados", rotulo: "Resultados", href: "/resultados", grupo: "Avaliação" },
+  { chave: "parecer", rotulo: "Parecer", href: "/parecer", grupo: "Avalia??o" },
+  { chave: "resultados", rotulo: "Resultados", href: "/resultados", grupo: "Avalia??o" },
   { chave: "acessolog", rotulo: "Log de Acesso", href: "/acessolog", grupo: "Log" },
   { chave: "logbackup", rotulo: "Log de Backup", href: "/log-backup", grupo: "Log" },
 ];
 
-// Ordem de exibição: alfabética por rótulo dentro de cada grupo. Os grupos
-// Avaliação e Log são exibidos no topo pelo MenuItens; Dashboard vem em seguida.
+// Ordem de exibi??o: alfab?tica por r?tulo dentro de cada grupo. Os grupos
+// Avalia??o e Log s?o exibidos no topo pelo MenuItens; Dashboard vem em seguida.
 export function itensMenuOrdenados(itens: ItemMenu[] = ITENS_MENU): ItemMenu[] {
   return [...itens].sort((a, b) => {
     if (a.chave === "inicio" || b.chave === "inicio") {
@@ -102,8 +110,8 @@ export function primeiraRota(acessos: Set<string>) {
 // As chaves de cadastro que passaram a existir como itens separados na tela de acessos.
 export const CHAVES_CADASTRO = ITENS_MENU.filter((item) => item.grupo === "Cadastros").map((item) => item.chave);
 
-// Chaves básicas usadas quando um associado é criado. A tela de acessos abre
-// em seguida para que a direção ajuste antes de usar o cadastro.
+// Chaves b?sicas usadas quando um associado ? criado. A tela de acessos abre
+// em seguida para que a dire??o ajuste antes de usar o cadastro.
 export const CHAVES_PADRAO = [
   "inicio",
   "jovens",
@@ -115,8 +123,8 @@ export const CHAVES_PADRAO = [
   "meus-assessorados",
 ];
 
-// Liberação inicial de um associado recém-criado: equivale às regras antigas.
-// A tela de acessos abre logo depois para que a direção ajuste se precisar.
+// Libera??o inicial de um associado rec?m-criado: equivale ?s regras antigas.
+// A tela de acessos abre logo depois para que a dire??o ajuste se precisar.
 export function acessosIniciais(d: {
   membrogrupo: boolean;
   cargoAvalia: boolean;

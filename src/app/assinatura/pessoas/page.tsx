@@ -1,0 +1,204 @@
+﻿import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { carregarEu } from "@/lib/eu";
+import { Shell } from "@/components/Shell";
+import { FormPessoaAssinatura } from "@/components/FormPessoaAssinatura";
+import { excluirPessoa, salvarPessoa } from "./actions";
+import type {
+  AssinaturaFuncao,
+  AssinaturaPessoa,
+  AssinaturaPessoaFuncao,
+  AssinaturaPessoaTipo,
+  AssinaturaTipoPessoa,
+} from "@/lib/assinatura";
+import { mascaraCpf } from "@/lib/assinatura";
+
+export const instant = false;
+
+export default async function PessoasAssinaturaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; ok?: string; erro?: string; editar?: string }>;
+}) {
+  const supabase = await createClient();
+  const eu = await carregarEu(supabase);
+  if (!eu) redirect("/login");
+  if (!eu.acessos.has("assinatura_pessoas")) redirect("/");
+
+  const params = await searchParams;
+  const termo = (params.q ?? "").trim().slice(0, 120);
+  const editarId = Number(params.editar ?? 0);
+
+  let pessoasQuery = supabase
+    .from("assinatura_pessoa")
+    .select(
+      "id, cpf, nome, parentesco, data_nascimento, sexo, naturalidade, estado_civil, contato, endereco_completo, escolaridade, profissao, local_trabalho, numero_registro, idusuario, ativo",
+    )
+    .order("nome");
+  if (termo) pessoasQuery = pessoasQuery.ilike("nome", `%${termo}%`);
+
+  const [
+    { data: pessoasData },
+    { data: tiposData },
+    { data: funcoesData },
+    { data: vincTipos },
+    { data: vincFuncoes },
+    { data: usuariosData },
+  ] = await Promise.all([
+    pessoasQuery,
+    supabase.from("assinatura_tipo_pessoa").select("id, nome, ativo").order("nome"),
+    supabase.from("assinatura_funcao").select("id, nome, ativo").order("nome"),
+    supabase.from("assinatura_pessoa_tipo").select("pessoa_id, tipo_pessoa_id"),
+    supabase.from("assinatura_pessoa_funcao").select("pessoa_id, funcao_id"),
+    supabase.from("usuario").select("idusuario, nome").eq("ativo", true).order("nome"),
+  ]);
+
+  const pessoas = (pessoasData ?? []) as AssinaturaPessoa[];
+  const tipos = (tiposData ?? []) as AssinaturaTipoPessoa[];
+  const funcoes = (funcoesData ?? []) as AssinaturaFuncao[];
+
+  const tiposPorPessoa = new Map<number, number[]>();
+  for (const v of (vincTipos ?? []) as AssinaturaPessoaTipo[]) {
+    const arr = tiposPorPessoa.get(v.pessoa_id) ?? [];
+    arr.push(v.tipo_pessoa_id);
+    tiposPorPessoa.set(v.pessoa_id, arr);
+  }
+  const funcoesPorPessoa = new Map<number, number[]>();
+  for (const v of (vincFuncoes ?? []) as AssinaturaPessoaFuncao[]) {
+    const arr = funcoesPorPessoa.get(v.pessoa_id) ?? [];
+    arr.push(v.funcao_id);
+    funcoesPorPessoa.set(v.pessoa_id, arr);
+  }
+
+  const tipoNome = new Map(tipos.map((t) => [t.id, t.nome]));
+  const funcaoNome = new Map(funcoes.map((f) => [f.id, f.nome]));
+  const usuarioNome = new Map((usuariosData ?? []).map((u) => [Number(u.idusuario), String(u.nome)]));
+  const usuarios = (usuariosData ?? []).map((u) => ({ id: Number(u.idusuario), nome: String(u.nome) }));
+
+  const pessoaEditar = editarId > 0 ? pessoas.find((p) => p.id === editarId) : undefined;
+
+  return (
+    <Shell>
+      <main className="p-4">
+        <h1 className="text-xl font-semibold text-azul">Pessoas (Assinatura)</h1>
+        <p className="mt-1 text-sm text-gray-600">
+          Cadastro isolado do módulo de assinatura. Sem vínculo com Ficha de Espera ou cadastros existentes.
+        </p>
+
+        {params.erro && <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{params.erro}</p>}
+        {params.ok && <p className="mt-3 rounded bg-green-50 p-2 text-sm text-green-800">{params.ok}</p>}
+
+        <details className="mt-4 rounded-lg border border-azul/20 bg-white shadow-sm" open={!!pessoaEditar}>
+          <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-azul [&::-webkit-details-marker]:hidden">
+            {pessoaEditar ? `Editar pessoa #${pessoaEditar.id}` : "Nova pessoa"}
+          </summary>
+          <div className="border-t border-gray-200 px-4 pb-4">
+            {pessoaEditar && (
+              <p className="mt-3 text-xs text-gray-600">
+                Editando <strong>{pessoaEditar.nome}</strong>.{" "}
+                <Link href="/assinatura/pessoas" className="text-azul underline">Cancelar edição</Link>
+              </p>
+            )}
+            <FormPessoaAssinatura
+              action={salvarPessoa}
+              rotuloBotao={pessoaEditar ? "Salvar alterações" : "Adicionar pessoa"}
+              tipos={tipos}
+              funcoes={funcoes}
+              usuarios={usuarios}
+              valores={
+                pessoaEditar
+                  ? {
+                      ...pessoaEditar,
+                      tipos: tiposPorPessoa.get(pessoaEditar.id) ?? [],
+                      funcoes: funcoesPorPessoa.get(pessoaEditar.id) ?? [],
+                    }
+                  : undefined
+              }
+            />
+          </div>
+        </details>
+
+        <form className="mt-4 flex flex-wrap items-end gap-2">
+          <label className="flex flex-col gap-1">
+            <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Buscar por nome</span>
+            <input
+              name="q"
+              defaultValue={termo}
+              className="w-72 rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm"
+              placeholder="Nome..."
+            />
+          </label>
+          <button className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+            Buscar
+          </button>
+          {termo && <Link href="/assinatura/pessoas" className="px-2 py-1.5 text-sm text-azul underline">Limpar</Link>}
+        </form>
+
+        <p className="mt-4 text-xs text-gray-600">{pessoas.length} pessoa(s).</p>
+        <div className="mt-2 overflow-x-auto rounded border border-gray-200 bg-white">
+          <table className="min-w-full text-sm">
+            <thead className="bg-gray-50 text-left text-gray-700">
+              <tr>
+                <th className="px-3 py-2">Nome</th>
+                <th className="px-3 py-2">CPF</th>
+                <th className="px-3 py-2">Contato</th>
+                <th className="px-3 py-2">Tipos</th>
+                <th className="px-3 py-2">Funções</th>
+                <th className="px-3 py-2">Usuário</th>
+                <th className="px-3 py-2">Ativo</th>
+                <th className="px-3 py-2">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pessoas.map((p) => (
+                <tr key={p.id} className="border-t align-top">
+                  <td className="px-3 py-2 font-medium text-gray-900">{p.nome}</td>
+                  <td className="px-3 py-2 whitespace-nowrap">{p.cpf ? mascaraCpf(p.cpf) : "—"}</td>
+                  <td className="px-3 py-2">{p.contato || "—"}</td>
+                  <td className="px-3 py-2">
+                    {(tiposPorPessoa.get(p.id) ?? []).map((id) => tipoNome.get(id)).filter(Boolean).join(", ") || "—"}
+                  </td>
+                  <td className="px-3 py-2">
+                    {(funcoesPorPessoa.get(p.id) ?? []).map((id) => funcaoNome.get(id)).filter(Boolean).join(", ") || "—"}
+                  </td>
+                  <td className="px-3 py-2">{p.idusuario ? (usuarioNome.get(p.idusuario) ?? `#${p.idusuario}`) : "—"}</td>
+                  <td className="px-3 py-2">{p.ativo ? "Sim" : "Não"}</td>
+                  <td className="px-3 py-2">
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/assinatura/pessoas?editar=${p.id}`}
+                        className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50"
+                      >
+                        Editar
+                      </Link>
+                      <details className="relative">
+                        <summary className="inline-flex cursor-pointer list-none items-center justify-center rounded px-2 py-1 text-xs text-red-700 hover:bg-red-50 [&::-webkit-details-marker]:hidden">
+                          Excluir
+                        </summary>
+                        <div className="absolute right-0 z-10 mt-1 w-56 rounded border border-gray-200 bg-white p-3 text-xs text-gray-700 shadow-lg">
+                          <p>Excluir <strong>{p.nome}</strong>?</p>
+                          <form action={excluirPessoa} className="mt-2">
+                            <input type="hidden" name="id" value={p.id} />
+                            <button className="rounded bg-red-600 px-2 py-1 font-medium text-white hover:bg-red-700">
+                              Excluir
+                            </button>
+                          </form>
+                        </div>
+                      </details>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {!pessoas.length && (
+                <tr>
+                  <td className="px-3 py-4 text-gray-500" colSpan={8}>Nenhuma pessoa encontrada.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </Shell>
+  );
+}

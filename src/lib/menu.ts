@@ -41,6 +41,7 @@ export const ITENS_MENU: ItemMenu[] = [
     href: "/assinatura/tipos-pessoa",
     grupo: "Assinaturas",
   },
+  { chave: "assinatura_templates", rotulo: "Templates", href: "/assinatura/templates", grupo: "Assinaturas" },
   {
     chave: "entregablocos",
     rotulo: "Entrega de blocos",

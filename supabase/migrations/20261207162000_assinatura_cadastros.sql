@@ -1,6 +1,6 @@
--- M?dulo Assinatura de Documentos (isolado): cadastros base.
--- Tabelas pr?prias (prefixo assinatura_*), sem FK/refer?ncia a m?dulos existentes.
--- ?nico v?nculo permitido: idusuario (controle de acesso do sistema), opcional.
+-- Módulo Assinatura de Documentos (isolado): cadastros base.
+-- Tabelas próprias (prefixo assinatura_*), sem FK/referência a módulos existentes.
+-- Único vínculo permitido: idusuario (controle de acesso do sistema), opcional.
 
 create table if not exists public.assinatura_tipo_pessoa (
   id bigserial primary key,
@@ -92,7 +92,7 @@ create policy assinatura_tipo_pessoa_write on public.assinatura_tipo_pessoa
   using (private.pode_acesso('assinatura_tipos_pessoa'))
   with check (private.pode_acesso('assinatura_tipos_pessoa'));
 
--- Fun??es
+-- Funções
 drop policy if exists assinatura_funcao_select on public.assinatura_funcao;
 create policy assinatura_funcao_select on public.assinatura_funcao
   for select to authenticated
@@ -116,7 +116,7 @@ create policy assinatura_pessoa_write on public.assinatura_pessoa
   using (private.pode_acesso('assinatura_pessoas'))
   with check (private.pode_acesso('assinatura_pessoas'));
 
--- V?nculos pessoa <-> tipo
+-- Vínculos pessoa <-> tipo
 drop policy if exists assinatura_pessoa_tipo_select on public.assinatura_pessoa_tipo;
 create policy assinatura_pessoa_tipo_select on public.assinatura_pessoa_tipo
   for select to authenticated
@@ -128,7 +128,7 @@ create policy assinatura_pessoa_tipo_write on public.assinatura_pessoa_tipo
   using (private.pode_acesso('assinatura_pessoas'))
   with check (private.pode_acesso('assinatura_pessoas'));
 
--- V?nculos pessoa <-> fun??o
+-- Vínculos pessoa <-> função
 drop policy if exists assinatura_pessoa_funcao_select on public.assinatura_pessoa_funcao;
 create policy assinatura_pessoa_funcao_select on public.assinatura_pessoa_funcao
   for select to authenticated
@@ -150,7 +150,7 @@ grant usage, select on sequence public.assinatura_tipo_pessoa_id_seq to authenti
 grant usage, select on sequence public.assinatura_funcao_id_seq to authenticated;
 grant usage, select on sequence public.assinatura_pessoa_id_seq to authenticated;
 
--- Semeia chaves de menu para usu?rios existentes (desmarcadas); admin libera na tela de acessos.
+-- Semeia chaves de menu para usuários existentes (desmarcadas); admin libera na tela de acessos.
 insert into public.usuario_menu (idusuario, chave, liberado)
 select u.idusuario, c.chave, false
 from public.usuario u

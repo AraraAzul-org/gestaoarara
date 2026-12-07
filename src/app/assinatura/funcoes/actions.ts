@@ -26,29 +26,29 @@ export async function salvarFuncao(formData: FormData) {
   const nome = normalizarTexto(formData.get("nome"));
   const ativo = formData.get("ativo") === "on";
   const id = Number(formData.get("id") ?? 0);
-  if (!nome) voltar("erro", "Informe o nome da fun??o.");
+  if (!nome) voltar("erro", "Informe o nome da função.");
 
   const { error } = Number.isInteger(id) && id > 0
     ? await supabase.from("assinatura_funcao").update({ nome, ativo }).eq("id", id)
     : await supabase.from("assinatura_funcao").insert({ nome, ativo });
 
   if (error) {
-    const msg = error.code === "23505" ? "J? existe uma fun??o com esse nome." : "N?o foi poss?vel salvar a fun??o.";
+    const msg = error.code === "23505" ? "Já existe uma função com esse nome." : "Não foi possível salvar a função.";
     voltar("erro", msg);
   }
-  voltar("ok", "Fun??o salva.");
+  voltar("ok", "Função salva.");
 }
 
 export async function excluirFuncao(formData: FormData) {
   const supabase = await autorizado();
   const id = Number(formData.get("id") ?? 0);
-  if (!Number.isInteger(id) || id <= 0) voltar("erro", "Pedido inv?lido.");
+  if (!Number.isInteger(id) || id <= 0) voltar("erro", "Pedido inválido.");
   const { error } = await supabase.from("assinatura_funcao").delete().eq("id", id);
   if (error) {
     const msg = error.code === "23503"
-      ? "N?o ? poss?vel excluir: h? pessoas vinculadas a esta fun??o."
-      : "N?o foi poss?vel excluir a fun??o.";
+      ? "Não é possível excluir: há pessoas vinculadas a esta função."
+      : "Não foi possível excluir a função.";
     voltar("erro", msg);
   }
-  voltar("ok", "Fun??o exclu?da.");
+  voltar("ok", "Função excluída.");
 }

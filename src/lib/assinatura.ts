@@ -32,13 +32,13 @@ export type AssinaturaPessoa = {
 export type AssinaturaPessoaTipo = { pessoa_id: number; tipo_pessoa_id: number };
 export type AssinaturaPessoaFuncao = { pessoa_id: number; funcao_id: number };
 
-export const SEXOS = ["Feminino", "Masculino", "Outro", "Prefere n?o informar"] as const;
+export const SEXOS = ["Feminino", "Masculino", "Outro", "Prefere não informar"] as const;
 export const ESTADOS_CIVIS = [
   "Solteiro(a)",
   "Casado(a)",
-  "Uni?o est?vel",
+  "União estável",
   "Divorciado(a)",
-  "Vi?vo(a)",
+  "Viúvo(a)",
   "Outro",
 ] as const;
 

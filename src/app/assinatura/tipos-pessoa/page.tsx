@@ -36,7 +36,7 @@ export default async function TiposPessoaAssinaturaPage({
       <main className="p-4">
         <h1 className="text-xl font-semibold text-azul">Tipos de pessoa (Assinatura)</h1>
         <p className="mt-1 text-sm text-gray-600">
-          Cadastro isolado do m?dulo de assinatura. Uma pessoa pode ter v?rios tipos.
+          Cadastro isolado do módulo de assinatura. Uma pessoa pode ter vários tipos.
         </p>
         {params.erro && <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{params.erro}</p>}
         {params.ok && <p className="mt-3 rounded bg-green-50 p-2 text-sm text-green-800">{params.ok}</p>}
@@ -44,7 +44,7 @@ export default async function TiposPessoaAssinaturaPage({
         <form action={salvarTipoPessoa} className="mt-4 flex max-w-xl flex-col gap-3">
           <label className="flex flex-col gap-1">
             <span className={rotulo}>Nome do tipo *</span>
-            <input name="nome" required className={campo} placeholder="Ex.: Adulto volunt?rio" />
+            <input name="nome" required className={campo} placeholder="Ex.: Adulto voluntário" />
           </label>
           <label className="inline-flex items-center gap-2 text-sm text-gray-700">
             <input type="checkbox" name="ativo" defaultChecked className="h-4 w-4 accent-azul" />
@@ -61,7 +61,7 @@ export default async function TiposPessoaAssinaturaPage({
               <tr>
                 <th className="px-3 py-2">Nome</th>
                 <th className="px-3 py-2">Ativo</th>
-                <th className="px-3 py-2">A??es</th>
+                <th className="px-3 py-2">Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -86,7 +86,7 @@ export default async function TiposPessoaAssinaturaPage({
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4"><path d="M8 7V5h8v2M6 7h12l-1 12H7L6 7Z" /></svg>
                         </summary>
                         <div className="absolute right-0 z-10 mt-1 w-64 rounded border border-gray-200 bg-white p-3 text-xs text-gray-700 shadow-lg">
-                          <p>Excluir este tipo? Pessoas vinculadas bloqueiam a exclus?o.</p>
+                          <p>Excluir este tipo? Pessoas vinculadas bloqueiam a exclusão.</p>
                           <form action={excluirTipoPessoa} className="mt-2 flex gap-2">
                             <input type="hidden" name="id" value={item.id} />
                             <button className="rounded bg-red-600 px-2 py-1 font-medium text-white hover:bg-red-700">Excluir</button>

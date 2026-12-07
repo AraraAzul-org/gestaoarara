@@ -76,7 +76,7 @@ export function FormPessoaAssinatura({
         <label className="flex flex-col gap-1">
           <span className={rotulo}>Sexo</span>
           <select name="sexo" defaultValue={valores?.sexo ?? ""} className={campo}>
-            <option value="">(n?o informado)</option>
+            <option value="">(não informado)</option>
             {SEXOS.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>
@@ -87,7 +87,7 @@ export function FormPessoaAssinatura({
         <label className="flex flex-col gap-1">
           <span className={rotulo}>Estado civil</span>
           <select name="estado_civil" defaultValue={valores?.estado_civil ?? ""} className={campo}>
-            <option value="">(n?o informado)</option>
+            <option value="">(não informado)</option>
             {ESTADOS_CIVIS.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>
@@ -96,11 +96,11 @@ export function FormPessoaAssinatura({
           <input name="contato" defaultValue={valores?.contato ?? ""} className={campo} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className={rotulo}>N?mero de registro</span>
+          <span className={rotulo}>Número de registro</span>
           <input name="numero_registro" defaultValue={valores?.numero_registro ?? ""} className={campo} />
         </label>
         <label className="flex flex-col gap-1 md:col-span-2 xl:col-span-3">
-          <span className={rotulo}>Endere?o completo</span>
+          <span className={rotulo}>Endereço completo</span>
           <input name="endereco_completo" defaultValue={valores?.endereco_completo ?? ""} className={campo} />
         </label>
         <label className="flex flex-col gap-1">
@@ -108,7 +108,7 @@ export function FormPessoaAssinatura({
           <input name="escolaridade" defaultValue={valores?.escolaridade ?? ""} className={campo} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className={rotulo}>Profiss?o</span>
+          <span className={rotulo}>Profissão</span>
           <input name="profissao" defaultValue={valores?.profissao ?? ""} className={campo} />
         </label>
         <label className="flex flex-col gap-1">
@@ -116,9 +116,9 @@ export function FormPessoaAssinatura({
           <input name="local_trabalho" defaultValue={valores?.local_trabalho ?? ""} className={campo} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className={rotulo}>V?nculo com usu?rio do sistema (opcional)</span>
+          <span className={rotulo}>Vínculo com usuário do sistema (opcional)</span>
           <select name="idusuario" defaultValue={valores?.idusuario ?? ""} className={campo}>
-            <option value="">Sem v?nculo</option>
+            <option value="">Sem vínculo</option>
             {usuarios.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
           </select>
         </label>
@@ -130,7 +130,7 @@ export function FormPessoaAssinatura({
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <fieldset className="rounded border border-gray-200 p-3">
-          <legend className={rotulo}>Tipos de pessoa (pode marcar v?rios)</legend>
+          <legend className={rotulo}>Tipos de pessoa (pode marcar vários)</legend>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
             {tipos.map((t) => (
               <label key={t.id} className="inline-flex items-center gap-2 text-sm text-gray-800">
@@ -142,7 +142,7 @@ export function FormPessoaAssinatura({
           </div>
         </fieldset>
         <fieldset className="rounded border border-gray-200 p-3">
-          <legend className={rotulo}>Fun??es (opcional, pode marcar v?rias)</legend>
+          <legend className={rotulo}>Funções (opcional, pode marcar várias)</legend>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
             {funcoes.map((f) => (
               <label key={f.id} className="inline-flex items-center gap-2 text-sm text-gray-800">
@@ -150,13 +150,13 @@ export function FormPessoaAssinatura({
                 <span>{f.nome}{!f.ativo ? " (inativo)" : ""}</span>
               </label>
             ))}
-            {!funcoes.length && <span className="text-sm text-gray-500">Nenhuma fun??o cadastrada.</span>}
+            {!funcoes.length && <span className="text-sm text-gray-500">Nenhuma função cadastrada.</span>}
           </div>
         </fieldset>
       </div>
 
       <p className="mt-2 text-xs text-gray-600">
-        * Nome obrigat?rio. CPF opcional (quando informado, deve ser v?lido em formato). V?nculo com usu?rio ? opcional e ? o ?nico ponto de contato com o controle de acesso do sistema.
+        * Nome obrigatório. CPF opcional (quando informado, deve ser válido em formato). Vínculo com usuário é opcional e é o único ponto de contato com o controle de acesso do sistema.
       </p>
       <button className={`${btn} mt-3`}>{rotuloBotao}</button>
     </form>

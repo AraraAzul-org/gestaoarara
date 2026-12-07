@@ -32,12 +32,12 @@ export async function salvarPessoa(formData: FormData) {
   if (!nome) voltar("erro", "Informe o nome.");
 
   const cpf = normalizarCpf(formData.get("cpf"));
-  if (cpf && cpf.length !== 11) voltar("erro", "CPF deve ter 11 d?gitos.");
+  if (cpf && cpf.length !== 11) voltar("erro", "CPF deve ter 11 dígitos.");
 
   const idusuarioRaw = String(formData.get("idusuario") ?? "").trim();
   const idusuario = idusuarioRaw ? Number(idusuarioRaw) : null;
   if (idusuarioRaw && (!Number.isInteger(idusuario) || (idusuario ?? 0) <= 0)) {
-    voltar("erro", "Usu?rio vinculado inv?lido.");
+    voltar("erro", "Usuário vinculado inválido.");
   }
 
   const dados = {
@@ -72,42 +72,42 @@ export async function salvarPessoa(formData: FormData) {
   }
 
   const { error: delTipos } = await supabase.from("assinatura_pessoa_tipo").delete().eq("pessoa_id", pessoaId);
-  if (delTipos) return voltar("erro", "Pessoa salva, mas n?o foi poss?vel atualizar os tipos.");
+  if (delTipos) return voltar("erro", "Pessoa salva, mas não foi possível atualizar os tipos.");
   if (tipoIds.length) {
     const { error } = await supabase.from("assinatura_pessoa_tipo").insert(
       tipoIds.map((tipo_pessoa_id) => ({ pessoa_id: pessoaId, tipo_pessoa_id })),
     );
-    if (error) return voltar("erro", "Pessoa salva, mas n?o foi poss?vel salvar os tipos.");
+    if (error) return voltar("erro", "Pessoa salva, mas não foi possível salvar os tipos.");
   }
 
   const { error: delFuncoes } = await supabase.from("assinatura_pessoa_funcao").delete().eq("pessoa_id", pessoaId);
-  if (delFuncoes) return voltar("erro", "Pessoa salva, mas n?o foi poss?vel atualizar as fun??es.");
+  if (delFuncoes) return voltar("erro", "Pessoa salva, mas não foi possível atualizar as funções.");
   if (funcaoIds.length) {
     const { error } = await supabase.from("assinatura_pessoa_funcao").insert(
       funcaoIds.map((funcao_id) => ({ pessoa_id: pessoaId, funcao_id })),
     );
-    if (error) return voltar("erro", "Pessoa salva, mas n?o foi poss?vel salvar as fun??es.");
+    if (error) return voltar("erro", "Pessoa salva, mas não foi possível salvar as funções.");
   }
 
   voltar("ok", "Pessoa salva.");
 }
 
 function erroPessoa(error: { code?: string; message?: string } | null) {
-  if (error?.code === "23505") return "J? existe uma pessoa com este CPF.";
-  if (error?.code === "23503") return "Usu?rio vinculado inv?lido.";
-  return "N?o foi poss?vel salvar a pessoa. Confira os dados.";
+  if (error?.code === "23505") return "Já existe uma pessoa com este CPF.";
+  if (error?.code === "23503") return "Usuário vinculado inválido.";
+  return "Não foi possível salvar a pessoa. Confira os dados.";
 }
 
 export async function excluirPessoa(formData: FormData) {
   const supabase = await autorizado();
   const id = Number(formData.get("id") ?? 0);
-  if (!Number.isInteger(id) || id <= 0) voltar("erro", "Pedido inv?lido.");
+  if (!Number.isInteger(id) || id <= 0) voltar("erro", "Pedido inválido.");
   const { error } = await supabase.from("assinatura_pessoa").delete().eq("id", id);
   if (error) {
     const msg = error.code === "23503"
-      ? "N?o ? poss?vel excluir: h? registros vinculados a esta pessoa."
-      : "N?o foi poss?vel excluir a pessoa.";
+      ? "Não é possível excluir: há registros vinculados a esta pessoa."
+      : "Não foi possível excluir a pessoa.";
     voltar("erro", msg);
   }
-  voltar("ok", "Pessoa exclu?da.");
+  voltar("ok", "Pessoa excluída.");
 }

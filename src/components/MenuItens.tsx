@@ -7,9 +7,9 @@ import { ITENS_MENU, itensMenuOrdenados, type ItemMenu } from "@/lib/menu";
 
 // Grupos recolhíveis, na ordem fixa pedida pelo usuário. O Dashboard fica
 // como primeiro item isolado e os demais itens de "Geral" vêm depois dos grupos.
-const GRUPOS_RECOLHEIS = ["Avalia??o", "Cadastros", "Lista de Espera", "Assinaturas", "Log"] as const;
+const GRUPOS_RECOLHEIS = ["Avaliação", "Cadastros", "Lista de Espera", "Assinaturas", "Log"] as const;
 const IDS_GRUPO: Record<string, string> = {
-  "Avalia??o": "avaliacao",
+  "Avaliação": "avaliacao",
   Log: "log",
   Cadastros: "cadastros",
   "Lista de Espera": "lista-espera",

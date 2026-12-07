@@ -33,7 +33,7 @@ export async function salvarTipoPessoa(formData: FormData) {
     : await supabase.from("assinatura_tipo_pessoa").insert({ nome, ativo });
 
   if (error) {
-    const msg = error.code === "23505" ? "J? existe um tipo de pessoa com esse nome." : "N?o foi poss?vel salvar o tipo de pessoa.";
+    const msg = error.code === "23505" ? "Já existe um tipo de pessoa com esse nome." : "Não foi possível salvar o tipo de pessoa.";
     voltar("erro", msg);
   }
   voltar("ok", "Tipo de pessoa salvo.");
@@ -42,13 +42,13 @@ export async function salvarTipoPessoa(formData: FormData) {
 export async function excluirTipoPessoa(formData: FormData) {
   const supabase = await autorizado();
   const id = Number(formData.get("id") ?? 0);
-  if (!Number.isInteger(id) || id <= 0) voltar("erro", "Pedido inv?lido.");
+  if (!Number.isInteger(id) || id <= 0) voltar("erro", "Pedido inválido.");
   const { error } = await supabase.from("assinatura_tipo_pessoa").delete().eq("id", id);
   if (error) {
     const msg = error.code === "23503"
-      ? "N?o ? poss?vel excluir: h? pessoas vinculadas a este tipo."
-      : "N?o foi poss?vel excluir o tipo de pessoa.";
+      ? "Não é possível excluir: há pessoas vinculadas a este tipo."
+      : "Não foi possível excluir o tipo de pessoa.";
     voltar("erro", msg);
   }
-  voltar("ok", "Tipo de pessoa exclu?do.");
+  voltar("ok", "Tipo de pessoa excluído.");
 }

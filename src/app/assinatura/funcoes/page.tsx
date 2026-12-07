@@ -34,16 +34,16 @@ export default async function FuncoesAssinaturaPage({
   return (
     <Shell>
       <main className="p-4">
-        <h1 className="text-xl font-semibold text-azul">Fun??es (Assinatura)</h1>
+        <h1 className="text-xl font-semibold text-azul">Funções (Assinatura)</h1>
         <p className="mt-1 text-sm text-gray-600">
-          Cadastro isolado do m?dulo de assinatura. Usado para vincular fun??es ?s pessoas.
+          Cadastro isolado do módulo de assinatura. Usado para vincular funções às pessoas.
         </p>
         {params.erro && <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{params.erro}</p>}
         {params.ok && <p className="mt-3 rounded bg-green-50 p-2 text-sm text-green-800">{params.ok}</p>}
 
         <form action={salvarFuncao} className="mt-4 flex max-w-xl flex-col gap-3">
           <label className="flex flex-col gap-1">
-            <span className={rotulo}>Nome da fun??o *</span>
+            <span className={rotulo}>Nome da função *</span>
             <input name="nome" required className={campo} placeholder="Ex.: Diretor Presidente" />
           </label>
           <label className="inline-flex items-center gap-2 text-sm text-gray-700">
@@ -51,7 +51,7 @@ export default async function FuncoesAssinaturaPage({
             Ativo
           </label>
           <div>
-            <button className={btn}>Adicionar fun??o</button>
+            <button className={btn}>Adicionar função</button>
           </div>
         </form>
 
@@ -61,7 +61,7 @@ export default async function FuncoesAssinaturaPage({
               <tr>
                 <th className="px-3 py-2">Nome</th>
                 <th className="px-3 py-2">Ativo</th>
-                <th className="px-3 py-2">A??es</th>
+                <th className="px-3 py-2">Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -86,7 +86,7 @@ export default async function FuncoesAssinaturaPage({
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4"><path d="M8 7V5h8v2M6 7h12l-1 12H7L6 7Z" /></svg>
                         </summary>
                         <div className="absolute right-0 z-10 mt-1 w-64 rounded border border-gray-200 bg-white p-3 text-xs text-gray-700 shadow-lg">
-                          <p>Excluir esta fun??o? Pessoas vinculadas bloqueiam a exclus?o.</p>
+                          <p>Excluir esta função? Pessoas vinculadas bloqueiam a exclusão.</p>
                           <form action={excluirFuncao} className="mt-2 flex gap-2">
                             <input type="hidden" name="id" value={item.id} />
                             <button className="rounded bg-red-600 px-2 py-1 font-medium text-white hover:bg-red-700">Excluir</button>
@@ -98,7 +98,7 @@ export default async function FuncoesAssinaturaPage({
                 </tr>
               ))}
               {!itens.length && (
-                <tr><td className="px-3 py-4 text-gray-500" colSpan={3}>Nenhuma fun??o cadastrada.</td></tr>
+                <tr><td className="px-3 py-4 text-gray-500" colSpan={3}>Nenhuma função cadastrada.</td></tr>
               )}
             </tbody>
           </table>

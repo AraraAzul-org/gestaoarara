@@ -17,6 +17,8 @@ type Valores = {
   id?: number;
   nome?: string;
   conteudo?: string;
+  cabecalho?: string | null;
+  rodape?: string | null;
   ativo?: boolean;
 };
 
@@ -99,6 +101,31 @@ export function FormTemplateAssinatura({
         <p className="mt-2 text-xs text-amber-800">
           <code>{"{{data_documento}}"}</code>, <code>{"{{data_final}}"}</code> e <code>{"{{data_encerramento}}"}</code> são preenchidos na geração do lote. <code>{"{{funcoes}}"}</code> usa as funções da pessoa.
         </p>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <label className="flex flex-col gap-1">
+          <span className={rotulo}>Cabeçalho (opcional)</span>
+          <textarea
+            name="cabecalho"
+            rows={3}
+            defaultValue={valores?.cabecalho ?? ""}
+            className={campo}
+            placeholder="Ex.: 15º Grupo de Escoteiros Arara Azul - Documento"
+          />
+          <span className="text-[11px] text-gray-500">Texto simples exibido no topo do PDF. Placeholders também são aceitos.</span>
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className={rotulo}>Rodapé (opcional)</span>
+          <textarea
+            name="rodape"
+            rows={3}
+            defaultValue={valores?.rodape ?? ""}
+            className={campo}
+            placeholder="Ex.: Documento gerado pelo sistema - {{data_documento}}"
+          />
+          <span className="text-[11px] text-gray-500">Texto simples exibido no rodapé do PDF. Placeholders também são aceitos.</span>
+        </label>
       </div>
 
       <div className="flex flex-col gap-1">
@@ -190,8 +217,18 @@ export function FormTemplateAssinatura({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button className={btn}>{rotuloBotao}</button>
+        <button
+          type="submit"
+          formAction="/api/assinatura/templates/preview"
+          formMethod="post"
+          formTarget="_blank"
+          className={btnSec}
+        >
+          Visualizar / Gerar PDF
+        </button>
+        <span className="text-xs text-gray-500">A visualização usa dados de exemplo nos placeholders.</span>
       </div>
     </form>
   );

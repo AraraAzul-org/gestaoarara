@@ -88,6 +88,8 @@ async function upsertTemplate(formData: FormData) {
   const id = Number(formData.get("id") ?? 0);
   const nome = normalizarTexto(formData.get("nome"));
   const conteudo = String(formData.get("conteudo") ?? "").trim();
+  const cabecalho = normalizarTexto(formData.get("cabecalho"));
+  const rodape = normalizarTexto(formData.get("rodape"));
   const ativo = formData.get("ativo") === "on";
 
   if (!nome) return { erro: "Informe o nome do template." as const };
@@ -105,13 +107,13 @@ async function upsertTemplate(formData: FormData) {
   if (Number.isInteger(id) && id > 0) {
     const { error } = await supabase
       .from("assinatura_template")
-      .update({ nome, conteudo, ativo, updated_by: eu.idusuario })
+      .update({ nome, conteudo, cabecalho, rodape, ativo, updated_by: eu.idusuario })
       .eq("id", id);
     if (error) return { erro: erro("Não foi possível salvar o template.", error) };
   } else {
     const { data, error } = await supabase
       .from("assinatura_template")
-      .insert({ nome, conteudo, ativo, created_by: eu.idusuario, updated_by: eu.idusuario })
+      .insert({ nome, conteudo, cabecalho, rodape, ativo, created_by: eu.idusuario, updated_by: eu.idusuario })
       .select("id")
       .single();
     if (error || !data) return { erro: erro("Não foi possível salvar o template.", error) };

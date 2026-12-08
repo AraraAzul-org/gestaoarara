@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PLACEHOLDERS_TEMPLATE, type AssinaturaTemplateSignatario } from "@/lib/assinatura-templates";
 import type { AssinaturaPessoa, AssinaturaTipoPessoa } from "@/lib/assinatura";
+import { EditorRichTexto } from "@/components/EditorRichTexto";
 
 const campo =
   "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20";
@@ -89,7 +90,7 @@ export function FormTemplateAssinatura({
       </div>
 
       <div className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-        <p className="font-medium">Placeholders disponíveis (copie e cole no texto):</p>
+        <p className="font-medium">Placeholders disponíveis (clique para inserir no texto, ou copie/cole):</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {PLACEHOLDERS_TEMPLATE.map((p) => (
             <code key={p} className="rounded bg-white px-2 py-0.5 text-xs text-amber-900 ring-1 ring-amber-200">{p}</code>
@@ -100,17 +101,14 @@ export function FormTemplateAssinatura({
         </p>
       </div>
 
-      <label className="flex flex-col gap-1">
-        <span className={rotulo}>Conteúdo do documento (texto) *</span>
-        <textarea
+      <div className="flex flex-col gap-1">
+        <span className={rotulo}>Conteúdo do documento *</span>
+        <EditorRichTexto
           name="conteudo"
-          required
           defaultValue={valores?.conteudo ?? ""}
-          rows={18}
-          className={`${campo} min-h-[320px] font-mono text-[13px] leading-6`}
-          placeholder="Cole ou escreva o texto do documento usando os placeholders..."
+          placeholder="Escreva o texto do documento e use os placeholders..."
         />
-      </label>
+      </div>
 
       <div className="rounded-lg border border-gray-200 bg-white">
         <div className="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">

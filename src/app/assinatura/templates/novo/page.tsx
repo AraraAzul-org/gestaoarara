@@ -28,7 +28,7 @@ export default async function NovoTemplateAssinaturaPage({
     <Shell>
       <main className="p-4">
         <div className="mb-4 flex items-center gap-3">
-          <Link href="/assinatura/templates" className="text-sm text-azul underline">? Voltar</Link>
+          <Link href="/assinatura/templates" className="text-sm text-azul underline">← Voltar</Link>
           <h1 className="text-xl font-semibold text-azul">Novo template</h1>
         </div>
         {params.erro && <p className="mb-4 rounded bg-red-50 p-2 text-sm text-red-700">{params.erro}</p>}

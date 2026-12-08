@@ -91,7 +91,12 @@ async function upsertTemplate(formData: FormData) {
   const ativo = formData.get("ativo") === "on";
 
   if (!nome) return { erro: "Informe o nome do template." as const };
-  if (!conteudo) return { erro: "Informe o conteúdo do template." as const };
+  const conteudoTexto = conteudo
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|\u00a0/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!conteudoTexto) return { erro: "Informe o conteúdo do template." as const };
 
   const signatarios = lerSignatarios(formData);
   if (typeof signatarios === "string") return { erro: signatarios as string };

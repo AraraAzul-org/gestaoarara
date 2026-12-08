@@ -101,6 +101,7 @@ export default async function PessoasAssinaturaPage({
               </p>
             )}
             <FormPessoaAssinatura
+              key={pessoaEditar?.id ?? "nova"}
               action={salvarPessoa}
               rotuloBotao={pessoaEditar ? "Salvar alterações" : "Adicionar pessoa"}
               tipos={tipos}

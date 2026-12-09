@@ -13,6 +13,7 @@ function ler(f: FormData) {
     registro: String(f.get("registro") ?? "").trim(),
     nome: tituloInteligente(String(f.get("nome") ?? "")),
     idramo: num("idramo"),
+    idpessoa: num("idpessoa"),
     dataregistro: data("dataregistro"),
     datanascimento: data("datanascimento"),
     dataacolhida: data("dataacolhida"),

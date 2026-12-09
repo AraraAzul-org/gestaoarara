@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { ChangeEvent } from "react";
 import { PLACEHOLDERS_TEMPLATE } from "@/lib/assinatura-templates";
 
 const btn =
@@ -14,19 +15,28 @@ export function EditorRichTexto({
   name,
   defaultValue,
   placeholder,
+  minHeightClass = "min-h-[320px]",
+  showPlaceholders = true,
 }: {
   name: string;
   defaultValue?: string;
   placeholder?: string;
+  minHeightClass?: string;
+  showPlaceholders?: boolean;
 }) {
   const editorRef = useRef<HTMLDivElement | null>(null);
   const hiddenRef = useRef<HTMLInputElement | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
 
   function sync() {
     if (hiddenRef.current && editorRef.current) {
       const html = editorRef.current.innerHTML;
       // Trata conteúdo "vazio" do contentEditable.
-      const vazio = html === "<br>" || html === "<div><br></div>" || html === "<p><br></p>";
+      const vazio =
+        html === "<br>" ||
+        html === "<div><br></div>" ||
+        html === "<p><br></p>" ||
+        html.trim() === "";
       hiddenRef.current.value = vazio ? "" : html;
     }
   }
@@ -36,7 +46,13 @@ export function EditorRichTexto({
       const v = defaultValue ?? "";
       // Se vier texto puro (sem tag), preserva quebras de linha.
       const pareceHtml = /<\/?[a-z][\s\S]*>/i.test(v);
-      editorRef.current.innerHTML = pareceHtml ? v : v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+      editorRef.current.innerHTML = pareceHtml
+        ? v
+        : v
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/\n/g, "<br>");
       sync();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -54,9 +70,35 @@ export function EditorRichTexto({
 
   function inserirPlaceholder(token: string) {
     editorRef.current?.focus();
-    // insertText mant?m o placeholder intacto.
     document.execCommand("insertText", false, token);
     sync();
+  }
+
+  function inserirImagemPorUrl() {
+    const url = window.prompt("Cole a URL da imagem (https://...):");
+    if (!url) return;
+    editorRef.current?.focus();
+    cmd("insertImage", url);
+    sync();
+  }
+
+  function onArquivoImagem(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      window.alert("Selecione um arquivo de imagem.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const src = String(reader.result ?? "");
+      if (!src) return;
+      editorRef.current?.focus();
+      cmd("insertImage", src);
+      sync();
+    };
+    reader.readAsDataURL(file);
   }
 
   return (
@@ -82,19 +124,25 @@ export function EditorRichTexto({
         <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("justifyCenter"); sync(); }}>Centro</button>
         <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("justifyRight"); sync(); }}>Dir.</button>
         <span className="mx-1 h-5 w-px bg-gray-300" />
-        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("insertUnorderedList"); sync(); }}>? Lista</button>
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("insertUnorderedList"); sync(); }}>• Lista</button>
         <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("insertOrderedList"); sync(); }}>1. Lista</button>
         <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("removeFormat"); sync(); }}>Limpar</button>
+        <span className="mx-1 h-5 w-px bg-gray-300" />
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={inserirImagemPorUrl}>Imagem (URL)</button>
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => fileRef.current?.click()}>Imagem (arquivo)</button>
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onArquivoImagem} />
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Inserir placeholder:</span>
-        {PLACEHOLDERS_TEMPLATE.map((p) => (
-          <button key={p} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => inserirPlaceholder(p)} className="rounded bg-amber-50 px-2 py-0.5 text-[11px] text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100">
-            {p}
-          </button>
-        ))}
-      </div>
+      {showPlaceholders && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Inserir placeholder:</span>
+          {PLACEHOLDERS_TEMPLATE.map((p) => (
+            <button key={p} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => inserirPlaceholder(p)} className="rounded bg-amber-50 px-2 py-0.5 text-[11px] text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100">
+              {p}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div
         ref={editorRef}
@@ -102,10 +150,10 @@ export function EditorRichTexto({
         suppressContentEditableWarning
         onInput={sync}
         onBlur={sync}
-        className="min-h-[320px] w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm leading-6 text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6"
+        className={`${minHeightClass} w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm leading-6 text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_img]:max-h-24 [&_img]:max-w-full`}
         data-placeholder={placeholder ?? ""}
       />
-      <p className="text-xs text-gray-500">O conte?do ? salvo com formata??o (rich text). Cabe?alho/rodap? padr?o ser?o aplicados na gera??o do PDF.</p>
+      <p className="text-xs text-gray-500">O conteúdo é salvo com formatação (rich text). Cabeçalho padrão será aplicado na geração do PDF.</p>
     </div>
   );
 }

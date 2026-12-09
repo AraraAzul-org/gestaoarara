@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ESTADOS_CIVIS, SEXOS, mascaraCpf, type AssinaturaFuncao, type AssinaturaTipoPessoa } from "@/lib/assinatura";
+import { SEXOS, mascaraCpf, type AssinaturaFuncao, type AssinaturaTipoPessoa } from "@/lib/assinatura";
 
 const campo =
   "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20";
@@ -13,16 +13,12 @@ export type PessoaFormValores = {
   id?: number;
   cpf?: string | null;
   nome?: string | null;
-  parentesco?: string | null;
   data_nascimento?: string | null;
   sexo?: string | null;
   naturalidade?: string | null;
-  estado_civil?: string | null;
-  contato?: string | null;
+  fone?: string | null;
   endereco_completo?: string | null;
-  escolaridade?: string | null;
   profissao?: string | null;
-  local_trabalho?: string | null;
   numero_registro?: string | null;
   idusuario?: number | null;
   ativo?: boolean;
@@ -66,10 +62,6 @@ export function FormPessoaAssinatura({
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className={rotulo}>Parentesco</span>
-          <input name="parentesco" defaultValue={valores?.parentesco ?? ""} className={campo} />
-        </label>
-        <label className="flex flex-col gap-1">
           <span className={rotulo}>Data de nascimento</span>
           <input type="date" name="data_nascimento" defaultValue={valores?.data_nascimento ?? ""} className={campo} />
         </label>
@@ -85,35 +77,20 @@ export function FormPessoaAssinatura({
           <input name="naturalidade" defaultValue={valores?.naturalidade ?? ""} className={campo} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className={rotulo}>Estado civil</span>
-          <select name="estado_civil" defaultValue={valores?.estado_civil ?? ""} className={campo}>
-            <option value="">(não informado)</option>
-            {ESTADOS_CIVIS.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className={rotulo}>Contato (telefone/e-mail)</span>
-          <input name="contato" defaultValue={valores?.contato ?? ""} className={campo} />
+          <span className={rotulo}>Fone</span>
+          <input name="fone" defaultValue={valores?.fone ?? ""} className={campo} placeholder="(00) 00000-0000" />
         </label>
         <label className="flex flex-col gap-1">
           <span className={rotulo}>Número de registro</span>
           <input name="numero_registro" defaultValue={valores?.numero_registro ?? ""} className={campo} />
         </label>
-        <label className="flex flex-col gap-1 md:col-span-2 xl:col-span-3">
+        <label className="flex flex-col gap-1 md:col-span-2 xl:col-span-2">
           <span className={rotulo}>Endereço completo</span>
           <input name="endereco_completo" defaultValue={valores?.endereco_completo ?? ""} className={campo} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className={rotulo}>Escolaridade</span>
-          <input name="escolaridade" defaultValue={valores?.escolaridade ?? ""} className={campo} />
-        </label>
-        <label className="flex flex-col gap-1">
           <span className={rotulo}>Profissão</span>
           <input name="profissao" defaultValue={valores?.profissao ?? ""} className={campo} />
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className={rotulo}>Local de trabalho</span>
-          <input name="local_trabalho" defaultValue={valores?.local_trabalho ?? ""} className={campo} />
         </label>
         <label className="flex flex-col gap-1">
           <span className={rotulo}>Vínculo com usuário do sistema (opcional)</span>
@@ -156,7 +133,7 @@ export function FormPessoaAssinatura({
       </div>
 
       <p className="mt-2 text-xs text-gray-600">
-        * Nome obrigatório. CPF opcional (quando informado, deve ser válido em formato). Vínculo com usuário é opcional e é o único ponto de contato com o controle de acesso do sistema.
+        * Nome obrigatório. CPF opcional (quando informado, deve ter 11 dígitos). Vínculo com usuário é opcional e é o único ponto de contato com o controle de acesso do sistema.
       </p>
       <button className={`${btn} mt-3`}>{rotuloBotao}</button>
     </form>

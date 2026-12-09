@@ -14,16 +14,12 @@ export type AssinaturaPessoa = {
   id: number;
   cpf: string | null;
   nome: string;
-  parentesco: string | null;
   data_nascimento: string | null;
   sexo: string | null;
   naturalidade: string | null;
-  estado_civil: string | null;
-  contato: string | null;
+  fone: string | null;
   endereco_completo: string | null;
-  escolaridade: string | null;
   profissao: string | null;
-  local_trabalho: string | null;
   numero_registro: string | null;
   idusuario: number | null;
   ativo: boolean;
@@ -32,15 +28,7 @@ export type AssinaturaPessoa = {
 export type AssinaturaPessoaTipo = { pessoa_id: number; tipo_pessoa_id: number };
 export type AssinaturaPessoaFuncao = { pessoa_id: number; funcao_id: number };
 
-export const SEXOS = ["Feminino", "Masculino", "Outro", "Prefere não informar"] as const;
-export const ESTADOS_CIVIS = [
-  "Solteiro(a)",
-  "Casado(a)",
-  "União estável",
-  "Divorciado(a)",
-  "Viúvo(a)",
-  "Outro",
-] as const;
+export const SEXOS = ["Feminino", "Masculino", "Outro", "Prefere n?o informar"] as const;
 
 export function somenteDigitos(valor: string) {
   return (valor ?? "").replace(/\D/g, "");

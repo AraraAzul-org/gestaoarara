@@ -3,7 +3,6 @@ export type AssinaturaTemplate = {
   nome: string;
   conteudo: string;
   cabecalho?: string | null;
-  rodape?: string | null;
   ativo: boolean;
   created_at?: string;
   updated_at?: string;
@@ -26,10 +25,9 @@ export const PLACEHOLDERS_TEMPLATE = [
   "{{cpf}}",
   "{{data_nascimento}}",
   "{{endereco_completo}}",
-  "{{contato}}",
+  "{{fone}}",
   "{{numero_registro}}",
   "{{profissao}}",
-  "{{local_trabalho}}",
   "{{data_documento}}",
   "{{data_final}}",
   "{{data_encerramento}}",
@@ -41,14 +39,16 @@ export const PLACEHOLDERS_EXEMPLO: Record<string, string> = {
   "{{cpf}}": "000.000.000-00",
   "{{data_nascimento}}": "01/01/2000",
   "{{endereco_completo}}": "Rua Exemplo, 123 - Bairro - Cidade/UF",
-  "{{contato}}": "(61) 99999-9999",
+  "{{fone}}": "(61) 99999-9999",
   "{{numero_registro}}": "123456",
   "{{profissao}}": "Profiss?o",
-  "{{local_trabalho}}": "Local de trabalho",
-  "{{data_documento}}": "08/12/2026",
+  "{{data_documento}}": "09/12/2026",
   "{{data_final}}": "31/12/2026",
   "{{data_encerramento}}": "31/12/2026",
   "{{funcoes}}": "Fun??o 1, Fun??o 2",
+  // compatibilidade com templates antigos
+  "{{contato}}": "(61) 99999-9999",
+  "{{local_trabalho}}": "Local de trabalho",
 };
 
 export function normalizarTexto(valor: FormDataEntryValue | null) {
@@ -69,6 +69,6 @@ export function escaparHtml(valor: string) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
+    .replace(/\"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }

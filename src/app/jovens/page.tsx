@@ -53,8 +53,12 @@ export default async function Jovens({
   // A lista só aparece depois que a pessoa clica em Pesquisar.
   const pesquisou = "buscar" in params;
 
-  const r = await supabase.from("ramo").select("idramo, nome").order("nome");
+  const [r, pRes] = await Promise.all([
+    supabase.from("ramo").select("idramo, nome").order("nome"),
+    supabase.from("assinatura_pessoa").select("id, nome").eq("ativo", true).order("nome"),
+  ]);
   const ramos = (r.data ?? []) as Array<{ idramo: number; nome: string }>;
+  const pessoas = ((pRes.data ?? []) as Array<{ id: number; nome: string }>).map((p) => ({ id: p.id, nome: p.nome }));
   const nomeRamo = new Map(ramos.map((x) => [x.idramo, x.nome]));
 
   let jovens: Jovem[] = [];
@@ -84,6 +88,7 @@ export default async function Jovens({
           action={criarJovem}
           botao="Cadastrar"
           ramos={ramos.map((x) => ({ id: x.idramo, rotulo: x.nome }))}
+          pessoas={pessoas}
         />
 
         <form method="get" className="mt-6 flex flex-wrap items-end gap-3 rounded border border-gray-200 bg-white p-3">

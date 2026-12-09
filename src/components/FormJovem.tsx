@@ -4,11 +4,13 @@ import { useMemo, useState } from "react";
 import { calcularJovem, RAMO_JOVEM } from "@/lib/jovem";
 
 type Opcao = { id: number; rotulo: string };
+type PessoaOpcao = { id: number; nome: string };
 
 export type ValoresJovem = {
   registro?: string | null;
   nome?: string | null;
   idramo?: number | null;
+  idpessoa?: number | null;
   dataregistro?: string | null;
   datanascimento?: string | null;
   dataacolhida?: string | null;
@@ -66,6 +68,7 @@ function RamoBloco({
 export function FormJovem(props: {
   action: (formData: FormData) => Promise<void>;
   ramos: Opcao[];
+  pessoas?: PessoaOpcao[];
   valores?: ValoresJovem;
   botao: string;
 }) {
@@ -145,6 +148,18 @@ export function FormJovem(props: {
             <option value="" disabled>Selecione</option>
             {props.ramos.map((o) => (
               <option key={o.id} value={o.id}>{o.rotulo}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm">Pessoa vinculada (opcional)
+          <select
+            name="idpessoa"
+            defaultValue={v.idpessoa ?? ""}
+            className={campo}
+          >
+            <option value="">Sem v?nculo</option>
+            {(props.pessoas ?? []).map((p) => (
+              <option key={p.id} value={p.id}>{p.nome}</option>
             ))}
           </select>
         </label>

@@ -33,7 +33,7 @@ export default async function PessoasAssinaturaPage({
   let pessoasQuery = supabase
     .from("assinatura_pessoa")
     .select(
-      "id, cpf, nome, parentesco, data_nascimento, sexo, naturalidade, estado_civil, contato, endereco_completo, escolaridade, profissao, local_trabalho, numero_registro, idusuario, ativo",
+      "id, cpf, nome, data_nascimento, sexo, naturalidade, fone, endereco_completo, profissao, numero_registro, idusuario, ativo",
     )
     .order("nome");
   if (termo) pessoasQuery = pessoasQuery.ilike("nome", `%${termo}%`);
@@ -143,7 +143,7 @@ export default async function PessoasAssinaturaPage({
               <tr>
                 <th className="px-3 py-2">Nome</th>
                 <th className="px-3 py-2">CPF</th>
-                <th className="px-3 py-2">Contato</th>
+                <th className="px-3 py-2">Fone</th>
                 <th className="px-3 py-2">Tipos</th>
                 <th className="px-3 py-2">Funções</th>
                 <th className="px-3 py-2">Usuário</th>
@@ -156,7 +156,7 @@ export default async function PessoasAssinaturaPage({
                 <tr key={p.id} className="border-t align-top">
                   <td className="px-3 py-2 font-medium text-gray-900">{p.nome}</td>
                   <td className="px-3 py-2 whitespace-nowrap">{p.cpf ? mascaraCpf(p.cpf) : "—"}</td>
-                  <td className="px-3 py-2">{p.contato || "—"}</td>
+                  <td className="px-3 py-2">{p.fone || "—"}</td>
                   <td className="px-3 py-2">
                     {(tiposPorPessoa.get(p.id) ?? []).map((id) => tipoNome.get(id)).filter(Boolean).join(", ") || "—"}
                   </td>

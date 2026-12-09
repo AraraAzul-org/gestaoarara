@@ -24,9 +24,10 @@ export default async function EditarJovem({
   if (!eu) redirect("/login");
   if (!eu.acessos.has("jovens")) redirect("/");
 
-  const [alvo, r] = await Promise.all([
+  const [alvo, r, pRes] = await Promise.all([
     supabase.from("jovem").select("*").eq("idjovem", id).maybeSingle(),
     supabase.from("ramo").select("idramo, nome").order("nome"),
+    supabase.from("assinatura_pessoa").select("id, nome").eq("ativo", true).order("nome"),
   ]);
   if (!alvo.data) notFound();
   const { erro, ok } = await searchParams;
@@ -43,6 +44,7 @@ export default async function EditarJovem({
           botao="Salvar alterações"
           valores={alvo.data}
           ramos={(r.data ?? []).map((x) => ({ id: x.idramo, rotulo: x.nome }))}
+          pessoas={((pRes.data ?? []) as Array<{ id: number; nome: string }>).map((p) => ({ id: p.id, nome: p.nome }))}
         />
       </main>
     </Shell>

@@ -28,7 +28,7 @@ export default async function EditarTemplateAssinaturaPage({
   const sp = await searchParams;
 
   const [{ data: tpl }, { data: sigs }, { data: pessoas }, { data: tipos }] = await Promise.all([
-    supabase.from("assinatura_template").select("id, nome, conteudo, cabecalho, rodape, ativo, updated_at").eq("id", id).maybeSingle(),
+    supabase.from("assinatura_template").select("id, nome, conteudo, cabecalho, ativo, updated_at").eq("id", id).maybeSingle(),
     supabase
       .from("assinatura_template_signatario")
       .select("id, template_id, ordem, tipo, pessoa_id, tipo_pessoa_id, quantidade, rotulo, obrigatorio")
@@ -54,7 +54,7 @@ export default async function EditarTemplateAssinaturaPage({
           key={`${tpl.id}-${tpl.updated_at ?? ""}`}
           action={salvarTemplate}
           rotuloBotao="Salvar template"
-          valores={{ id: tpl.id, nome: tpl.nome, conteudo: tpl.conteudo, cabecalho: tpl.cabecalho, rodape: tpl.rodape, ativo: tpl.ativo }}
+          valores={{ id: tpl.id, nome: tpl.nome, conteudo: tpl.conteudo, cabecalho: tpl.cabecalho, ativo: tpl.ativo }}
           signatarios={(sigs ?? []) as AssinaturaTemplateSignatario[]}
           pessoas={(pessoas ?? []) as { id: number; nome: string; cpf: string | null }[]}
           tiposPessoa={(tipos ?? []) as { id: number; nome: string; ativo: boolean }[]}

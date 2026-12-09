@@ -523,13 +523,13 @@ jobs:
         if: ${{ always() }}
         env:
           STATUS_LOG: ${{ job.status }}
-          CORPO_LOG: ${{ runner.temp }}/corpo_log_backup.json
+          SQL_LOG: ${{ runner.temp }}/log_backup.sql
         run: |
           set -uo pipefail
           # Dá tempo ao tee da captura de erro descarregar o buffer.
           sleep 1
           python3 - <<'PY'
-          import json, os
+          import os
 
           status = "sucesso" if os.environ.get("STATUS_LOG") == "success" else "erro"
           erro = None
@@ -563,15 +563,63 @@ jobs:
                   texto = "... (recortado) ...\n" + texto[-8000:]
               erro = texto or "Falha na execução do backup; consulte os logs do GitHub Actions."
 
-          with open(os.environ["CORPO_LOG"], "w", encoding="utf-8") as arquivo:
-              json.dump({"p_status": status, "p_erro": erro}, arquivo, ensure_ascii=False)
+          def q(valor):
+              if valor is None:
+                  return "NULL"
+              return "'" + str(valor).replace("'", "''") + "'"
+
+          sql = f"select public.registrar_log_backup({q(status)}::text, {q(erro)}::text);"
+          with open(os.environ["SQL_LOG"], "w", encoding="utf-8") as arquivo:
+              arquivo.write(sql + "\n")
+          print(f"status={status} erro={'sim' if erro else 'nao'}")
           PY
 
-          if ! curl --fail --silent --show-error --request POST \
-            --header "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
-            --header "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
-            --header "Content-Type: application/json" \
-            --data-binary "@$CORPO_LOG" \
-            "$SUPABASE_URL/rest/v1/rpc/registrar_log_backup"; then
-            echo "::warning::Não foi possível registrar o log de backup."
+          # Registra via conexão direta do banco (DB_URL já disponível após o passo 4),
+          # evitando depender da service role key/REST para gravar o log de falha/sucesso.
+          REGISTROU=0
+          if [ -n "${DB_URL:-}" ]; then
+            if psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$SQL_LOG"; then
+              REGISTROU=1
+            else
+              echo "::warning::Falha ao registrar log via psql; tentando REST."
+            fi
+          else
+            echo "::warning::DB_URL indisponível; tentando REST."
+          fi
+
+          if [ "$REGISTROU" -ne 1 ]; then
+            # fallback REST (service role)
+            python3 - <<'PY' > "${RUNNER_TEMP}/corpo_log_backup.json"
+          import json, os
+          status = "sucesso" if os.environ.get("STATUS_LOG") == "success" else "erro"
+          erro = None
+          if status == "erro":
+              caminho = os.environ.get("CAPTURAR_ERRO", "")
+              texto = ""
+              if caminho and os.path.isfile(caminho):
+                  with open(caminho, "r", encoding="utf-8", errors="replace") as arquivo:
+                      texto = arquivo.read()
+              segredos = [os.environ.get(k,"") for k in ("SUPABASE_DB_URL","SUPABASE_DB_PASSWORD","BACKUP_PASSPHRASE","SUPABASE_SERVICE_ROLE_KEY","SUPABASE_ACCESS_TOKEN","DROPBOX_REFRESH_TOKEN","DROPBOX_APP_KEY","DROPBOX_APP_SECRET","DB_URL")]
+              for secreto in segredos:
+                  if secreto: texto = texto.replace(secreto, "***")
+              linhas = texto.splitlines()
+              if len(linhas) > 60: texto = "... (recortado) ...\n" + "\n".join(linhas[-60:])
+              texto = texto.strip()
+              if len(texto) > 8000: texto = "... (recortado) ...\n" + texto[-8000:]
+              erro = texto or "Falha na execução do backup; consulte os logs do GitHub Actions."
+          print(json.dumps({"p_status": status, "p_erro": erro}, ensure_ascii=False))
+          PY
+            if curl --fail --silent --show-error --request POST \
+              --header "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+              --header "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+              --header "Content-Type: application/json" \
+              --data-binary "@${RUNNER_TEMP}/corpo_log_backup.json" \
+              "$SUPABASE_URL/rest/v1/rpc/registrar_log_backup"; then
+              REGISTROU=1
+            fi
+          fi
+
+          if [ "$REGISTROU" -ne 1 ]; then
+            echo "::error::Não foi possível registrar o log de backup (psql e REST falharam)."
+            exit 1
           fi

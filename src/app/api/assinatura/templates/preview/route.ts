@@ -34,13 +34,11 @@ export async function POST(request: Request) {
     .page { max-width: 210mm; min-height: 297mm; margin: 16px auto; background: #fff; padding: 20mm 15mm; box-shadow: 0 1px 4px rgba(0,0,0,.15); box-sizing: border-box; }
     .cabecalho { border-bottom: 1px solid #d1d5db; padding-bottom: 10px; margin-bottom: 18px; font-size: 13px; color: #1f2937; }
     .cabecalho img { max-height: 90px; max-width: 100%; height: auto; }
-    .titulo { font-size: 18px; font-weight: 700; color: #0d3552; margin: 0 0 14px 0; }
     .conteudo { font-size: 14px; line-height: 1.7; }
     .conteudo p { margin: 0 0 10px 0; }
     .conteudo ul { margin: 0 0 10px 20px; }
     .conteudo ol { margin: 0 0 10px 20px; }
     .conteudo img { max-width: 100%; height: auto; }
-    .marca { margin-top: 24px; font-size: 10px; color: #9ca3af; text-align: right; }
     @media print {
       body { background: #fff; }
       .toolbar { display: none !important; }
@@ -51,13 +49,11 @@ export async function POST(request: Request) {
 <body>
   <div class="toolbar">
     <button onclick="window.print()">Salvar / Imprimir PDF</button>
-    <span>Visualização do template com dados de exemplo (placeholders preenchidos).</span>
+    <span>Visualização com dados de exemplo (placeholders preenchidos).</span>
   </div>
   <div class="page">
     ${cabecalhoHtml ? `<div class="cabecalho">${cabecalhoHtml}</div>` : ""}
-    <h1 class="titulo">${escaparHtml(nome)}</h1>
     <div class="conteudo">${conteudoHtml || "<p><em>(Sem conteúdo)</em></p>"}</div>
-    <div class="marca">Documento de visualização — cabeçalho configurado no template.</div>
   </div>
 </body>
 </html>`;

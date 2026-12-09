@@ -44,14 +44,14 @@ export const PLACEHOLDERS_EXEMPLO: Record<string, string> = {
   "{{endereco_completo}}": "Rua Exemplo, 123 - Bairro - Cidade/UF",
   "{{fone}}": "(61) 99999-9999",
   "{{numero_registro}}": "123456",
-  "{{profissao}}": "Profiss?o",
+  "{{profissao}}": "Profissão",
   "{{jovem_nome}}": "Nome do Jovem",
   "{{jovem_cpf}}": "000.000.000-00",
   "{{jovem_data_nascimento}}": "01/01/2012",
   "{{data_documento}}": "09/12/2026",
   "{{data_final}}": "31/12/2026",
   "{{data_encerramento}}": "31/12/2026",
-  "{{funcoes}}": "Fun??o 1, Fun??o 2",
+  "{{funcoes}}": "Função 1, Função 2",
   // compatibilidade com templates antigos
   "{{contato}}": "(61) 99999-9999",
   "{{local_trabalho}}": "Local de trabalho",
@@ -77,4 +77,27 @@ export function escaparHtml(valor: string) {
     .replace(/>/g, "&gt;")
     .replace(/\"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+export function templateUsaJovem(conteudo?: string | null, cabecalho?: string | null) {
+  const txt = `${cabecalho ?? ""} ${conteudo ?? ""}`;
+  return txt.includes("{{jovem_");
+}
+
+export function formatarDataBr(valor?: string | null) {
+  if (!valor) return "";
+  const m = String(valor).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return String(valor);
+  return `${m[3]}/${m[2]}/${m[1]}`;
+}
+
+export function aplicarPlaceholders(
+  html: string,
+  valores: Record<string, string | null | undefined>,
+) {
+  let out = html ?? "";
+  for (const [k, v] of Object.entries(valores)) {
+    out = out.split(`{{${k}}}`).join(v ?? "");
+  }
+  return out;
 }

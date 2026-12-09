@@ -9,9 +9,11 @@ import { tituloInteligente } from "@/lib/nome";
 function ler(f: FormData) {
   const data = (k: string) => (f.get(k) ? String(f.get(k)) : null);
   const num = (k: string) => (f.get(k) ? Number(f.get(k)) : null);
+  const cpfDig = String(f.get("cpf") ?? "").replace(/\D/g, "");
   return {
     registro: String(f.get("registro") ?? "").trim(),
     nome: tituloInteligente(String(f.get("nome") ?? "")),
+    cpf: cpfDig || null,
     idramo: num("idramo"),
     idpessoa: num("idpessoa"),
     dataregistro: data("dataregistro"),
@@ -41,16 +43,21 @@ async function exigirCadastro() {
   return { supabase, eu };
 }
 
-type ErroBanco = { code?: string; message?: string } | null;
+type ErroBanco = { code?: string; message?: string; details?: string } | null;
 
-const msgErro = (error?: ErroBanco) =>
-  error?.code === "23505"
-    ? "Este registro já está cadastrado para outro jovem."
-    : "Não foi possível salvar. Confira os dados.";
+const msgErro = (error?: ErroBanco) => {
+  if (error?.code === "23505") {
+    const texto = `${error.message ?? ""} ${error.details ?? ""}`.toLowerCase();
+    if (texto.includes("cpf")) return "Este CPF já está cadastrado para outro jovem.";
+    return "Este registro já está cadastrado para outro jovem.";
+  }
+  return "Não foi possível salvar. Confira os dados.";
+};
 
 function validar(d: ReturnType<typeof ler>): string | null {
   if (!d.registro) return "Informe o registro.";
   if (!d.nome) return "Informe o nome.";
+  if (d.cpf && d.cpf.length !== 11) return "CPF deve ter 11 dígitos.";
   if (!d.idramo) return "Informe o ramo.";
   if (!d.datanascimento) return "Informe a data de nascimento.";
   const deducoes = [d.deducaolobinho, d.deducaoescoteiro, d.deducaosenior, d.deducaopioneiro];

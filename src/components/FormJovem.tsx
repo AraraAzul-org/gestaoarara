@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { calcularJovem, RAMO_JOVEM } from "@/lib/jovem";
+import { mascaraCpf } from "@/lib/assinatura";
 
 type Opcao = { id: number; rotulo: string };
 type PessoaOpcao = { id: number; nome: string };
@@ -9,6 +10,7 @@ type PessoaOpcao = { id: number; nome: string };
 export type ValoresJovem = {
   registro?: string | null;
   nome?: string | null;
+  cpf?: string | null;
   idramo?: number | null;
   idpessoa?: number | null;
   dataregistro?: string | null;
@@ -74,6 +76,7 @@ export function FormJovem(props: {
 }) {
   const v = props.valores ?? {};
   const [idramo, setIdramo] = useState(String(v.idramo ?? ""));
+  const [cpf, setCpf] = useState(mascaraCpf(v.cpf ?? ""));
   const [datas, setDatas] = useState<Record<string, string>>({
     dataacolhida: v.dataacolhida?.slice(0, 10) ?? "",
     datapassagemlobinho: v.datapassagemlobinho?.slice(0, 10) ?? "",
@@ -136,6 +139,15 @@ export function FormJovem(props: {
         </label>
         <label className="text-sm">Nome *
           <input name="nome" required defaultValue={v.nome ?? ""} className={campo} />
+        </label>
+        <label className="text-sm">CPF
+          <input
+            name="cpf"
+            value={cpf}
+            onChange={(e) => setCpf(mascaraCpf(e.target.value))}
+            placeholder="000.000.000-00"
+            className={campo}
+          />
         </label>
         <label className="text-sm">Ramo *
           <select

@@ -186,6 +186,13 @@ jobs:
           set -euo pipefail
           mkdir -p backup/storage backup/functions
 
+          # Lista buckets/objetos via SQL (conexão direta já validada) para não depender
+          # da API REST do Storage na enumeração.
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -At -F $'\t' -c \
+            "select id from storage.buckets order by id;" > "${RUNNER_TEMP}/buckets.tsv"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -At -F $'\t' -c \
+            "select bucket_id, name from storage.objects order by bucket_id, name;" > "${RUNNER_TEMP}/objects.tsv"
+
           python3 - <<'PY'
           import hashlib
           import json
@@ -214,7 +221,7 @@ jobs:
                   with urllib.request.urlopen(req, timeout=timeout) as resp:
                       return resp.read(), resp.headers.get("Content-Type", "")
               except urllib.error.HTTPError as exc:
-                  detalhe = exc.read().decode("utf-8", "replace")[:300]
+                  detalhe = exc.read().decode("utf-8", "replace")[:400]
                   raise SystemExit(f"HTTP {exc.code} em {url.split('?')[0]}: {detalhe}")
 
           def sha(conteudo):
@@ -262,62 +269,105 @@ jobs:
                            texto(f.get("content", ""))) for i, f in enumerate(dado)]
               return [("index.ts", conteudo)]
 
-          # --- Storage: todos os buckets e todos os objetos ---
-          cabecalho_storage = {"apikey": SERVICO, "Authorization": "Bearer " + SERVICO}
-          bruto, _ = http(BASE + "/storage/v1/bucket", cabecalho_storage)
-          buckets = json.loads(bruto)
-          if not isinstance(buckets, list):
-              raise SystemExit("Resposta inesperada ao listar buckets")
+          # --- Storage: objetos listados via SQL; bytes baixados pela API REST ---
+          # A chave sb_secret_* pode não ser aceita como JWT pelo gateway do Storage;
+          # tentamos descobrir a service_role key (JWT) pela Management API.
+          cabecalho_api = {"Authorization": "Bearer " + TOKEN, "Accept": "application/json"}
+          base_api = "https://api.supabase.com/v1/projects/" + REF
+
+          def resolver_storage_key():
+              candidatos = []
+              try:
+                  bruto_keys, _ = http(base_api + "/api-keys?reveal=true", cabecalho_api)
+                  chaves = json.loads(bruto_keys)
+                  if isinstance(chaves, list):
+                      for k in chaves:
+                          nome = str(k.get("name") or k.get("type") or "").lower()
+                          valor = k.get("api_key") or k.get("key") or ""
+                          if not isinstance(valor, str) or not valor:
+                              continue
+                          # prioriza service_role JWT (legada), depois qualquer JWT service_role
+                          if "service_role" in nome and valor.count(".") == 2:
+                              candidatos.insert(0, valor)
+                          elif "service_role" in nome:
+                              candidatos.append(valor)
+              except SystemExit:
+                  pass
+              # chave configurada por último/como fallback
+              candidatos.append(SERVICO)
+              # dedup preservando ordem
+              vistos = set()
+              out = []
+              for c in candidatos:
+                  if c not in vistos:
+                      vistos.add(c)
+                      out.append(c)
+              return out
+
+          storage_keys = resolver_storage_key()
+          print(f"storage: {len(storage_keys)} chave(s) candidata(s) para download")
+
+          def baixar_storage_obj(bucket_id, caminho, keys):
+              rota = ("/storage/v1/object/" + urllib.parse.quote(bucket_id, safe="") + "/" +
+                      urllib.parse.quote(caminho, safe="/"))
+              ultimo = None
+              for i, key in enumerate(keys):
+                  # tenta formatos compatíveis (JWT legado e chave sb_secret nova)
+                  variantes = [
+                      {"apikey": key, "Authorization": "Bearer " + key},
+                      {"apikey": key},
+                      {"Authorization": "Bearer " + key},
+                  ]
+                  for cab in variantes:
+                      try:
+                          blob, _ = http(BASE + rota, cab)
+                          if i > 0 or cab != variantes[0]:
+                              print(f"storage: download ok (chave #{i+1})")
+                          return blob
+                      except SystemExit as e:
+                          ultimo = e
+                          msg = str(e)
+                          if "HTTP 401" in msg or "HTTP 403" in msg or "HTTP 400" in msg:
+                              continue
+                          raise
+                  print(f"storage: chave #{i+1} sem acesso, tentando próxima")
+              raise ultimo if ultimo else SystemExit(f"Falha ao baixar storage {bucket_id}/{caminho}")
+          tmp = os.environ.get("RUNNER_TEMP", ".")
+          buckets = []
+          with open(os.path.join(tmp, "buckets.tsv"), "r", encoding="utf-8") as f:
+              for linha in f:
+                  nome = linha.rstrip("\n")
+                  if nome:
+                      buckets.append(nome)
 
           storage = {}
-          for bucket in buckets:
-              nome_bucket = seguro(bucket["name"])
+          for nome_bucket in buckets:
+              nome_bucket = seguro(nome_bucket)
               (STORAGE / nome_bucket).mkdir(parents=True, exist_ok=True)
-              rota_lista = "/storage/v1/object/list/" + urllib.parse.quote(nome_bucket, safe="")
 
-              def listar(prefixo):
-                  """Percorre pastas: a API devolve 'prefix' no lugar dos arquivos filhos."""
-                  offset = 0
-                  while True:
-                      corpo = json.dumps({
-                          "prefix": prefixo, "limit": 100, "offset": offset,
-                          "sortBy": {"column": "name", "order": "asc"},
-                      }).encode()
-                      lista, _ = http(BASE + rota_lista,
-                                      {**cabecalho_storage, "Content-Type": "application/json"}, corpo, "POST")
-                      pagina = json.loads(lista)
-                      if not isinstance(pagina, list):
-                          raise SystemExit(f"Lista de objetos inesperada no bucket {nome_bucket}")
-                      for objeto in pagina:
-                          nome = seguro(objeto.get("name", ""))
-                          caminho = prefixo + nome
-                          if objeto.get("type") == "prefix" or objeto.get("id") is None:
-                              if "/" in nome or not nome:
-                                  raise SystemExit(f"Prefixo inseguro: {nome!r}")
-                              yield from listar(caminho + "/")
-                              continue
-                          destino = STORAGE / nome_bucket / caminho
-                          destino.parent.mkdir(parents=True, exist_ok=True)
-                          rota = ("/storage/v1/object/" + urllib.parse.quote(nome_bucket, safe="") + "/" +
-                                  urllib.parse.quote(caminho, safe="/"))
-                          blob, _ = http(BASE + rota, cabecalho_storage)
-                          destino.write_bytes(blob)
-                          yield caminho, blob
-                      if len(pagina) < 100:
-                          break
-                      offset += 100
-
-              for caminho, blob in listar(""):
-                  storage[f"{nome_bucket}/{caminho}"] = {
-                      "bucket": nome_bucket,
+          with open(os.path.join(tmp, "objects.tsv"), "r", encoding="utf-8") as f:
+              for linha in f:
+                  linha = linha.rstrip("\n")
+                  if not linha:
+                      continue
+                  partes = linha.split("\t", 1)
+                  if len(partes) != 2:
+                      raise SystemExit(f"Linha de objeto inesperada: {linha!r}")
+                  bucket_id, caminho = partes
+                  bucket_id = seguro(bucket_id)
+                  caminho = seguro(caminho)
+                  destino = STORAGE / bucket_id / caminho
+                  destino.parent.mkdir(parents=True, exist_ok=True)
+                  blob = baixar_storage_obj(bucket_id, caminho, storage_keys)
+                  destino.write_bytes(blob)
+                  storage[f"{bucket_id}/{caminho}"] = {
+                      "bucket": bucket_id,
                       "name": caminho,
                       "sha256": sha(blob),
                       "size": len(blob),
                   }
 
           # --- Edge Functions: codigo + metadados ---
-          cabecalho_api = {"Authorization": "Bearer " + TOKEN, "Accept": "application/json"}
-          base_api = "https://api.supabase.com/v1/projects/" + REF
           bruto, _ = http(base_api + "/functions", cabecalho_api)
           funcoes = json.loads(bruto)
           if not isinstance(funcoes, list):

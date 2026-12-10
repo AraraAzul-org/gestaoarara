@@ -77,6 +77,11 @@ export function FormTemplateAssinatura({
     conteudoHtml,
   );
 
+  // Opções de inserção: apenas os signatários que ainda não têm local no documento.
+  const opcoesAssinatura = linhas
+    .map((l, i) => ({ numero: i + 1, rotulo: l.rotulo?.trim() || `Signatário ${i + 1}` }))
+    .filter((o) => !marcadores.includes(o.numero));
+
   function addLinha() {
     setLinhas((prev) => [
       ...prev,
@@ -126,6 +131,8 @@ export function FormTemplateAssinatura({
           minHeightClass="min-h-[140px]"
           showPlaceholders={true}
           onTextoChange={setCabecalhoHtml}
+          opcoesAssinatura={opcoesAssinatura}
+          totalSignatarios={linhas.length}
         />
         <span className="text-[11px] text-gray-500">O cabeçalho aparece no topo do PDF. Pode conter imagem, texto formatado e placeholders.</span>
       </div>
@@ -137,9 +144,11 @@ export function FormTemplateAssinatura({
           defaultValue={valores?.conteudo ?? ""}
           placeholder="Escreva o texto do documento e use os placeholders..."
           onTextoChange={setConteudoHtml}
+          opcoesAssinatura={opcoesAssinatura}
+          totalSignatarios={linhas.length}
         />
         <p className="text-xs text-amber-800">
-          Para cada signatário, clique em <strong>“+ Local de assinatura”</strong> na barra do editor para inserir o marcador numerado (<strong>Assinatura 1</strong>, <strong>Assinatura 2</strong>, ...). O marcador não tem linha nem texto: a assinatura eletrônica substituirá esse espaço no PDF. <strong>É obrigatório indicar o local de todos os signatários para poder salvar.</strong>
+          Para cada signatário, clique em <strong>“+ Local de assinatura”</strong> na barra do editor e escolha o signatário na lista (Assinatura 1, Assinatura 2, ...). O marcador não tem linha nem texto: a assinatura eletrônica substituirá esse espaço no PDF. <strong>É obrigatório indicar o local de todos os signatários para poder salvar.</strong>
         </p>
         {linhas.length > 0 && (
           <ul className="flex flex-wrap gap-2 text-xs">

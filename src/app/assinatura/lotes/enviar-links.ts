@@ -7,8 +7,6 @@ import { carregarEu } from "@/lib/eu";
 
 const ROTA = "/assinatura/lotes";
 const BASE_LINK = "https://sitearara.vercel.app/assinatura/assinar";
-const EMAIL_FROM =
-  "Grupo Escoteiro Arara Azul <contato@araraazul.org.br>";
 
 function voltar(tipo: "ok" | "erro", msg: string): never {
   revalidatePath(ROTA);
@@ -23,17 +21,26 @@ async function autorizado() {
   return supabase;
 }
 
-async function enviarViaResend(to: string, subject: string, texto: string) {
+function esc(v: unknown) {
+  return String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function enviarViaResend(to: string, subject: string, texto: string, html: string) {
   const key = String(process.env.RESEND_API_KEY ?? "").trim().replace(/^["']|["']$/g, "").replace(/\s+/g, "");
   if (!key) {
     console.error("RESEND_API_KEY não configurada: não foi possível enviar o link de assinatura.");
     return false;
   }
+  const from = (process.env.FICHA_ESPERA_EMAIL_FROM || "Grupo Escoteiro Arara Azul <contato@araraazul.org.br>").trim();
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: EMAIL_FROM, to: [to], subject, text: texto }),
+      body: JSON.stringify({ from, to: [to], subject, text: texto, html }),
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -49,6 +56,9 @@ async function enviarViaResend(to: string, subject: string, texto: string) {
 
 type SignatarioRow = {
   id: number;
+  documento_id: number;
+  ordem: number;
+  rotulo: string | null;
   token: string | null;
   status: string;
   tipo_origem: string;
@@ -56,34 +66,211 @@ type SignatarioRow = {
   tipo_pessoa_id: number | null;
 };
 
+type AssinaturaItem = { ordem: number; rotulo: string | null; link: string };
+type DocumentoItem = { id: number; nome: string; assinaturas: AssinaturaItem[] };
+
+// Corpo HTML no mesmo padrão visual dos e-mails existentes (ficha de espera).
+function montarHtml(destinatario: string, documentos: DocumentoItem[]) {
+  const blocos = documentos
+    .map((d) => {
+      const linhas = d.assinaturas
+        .map(
+          (a) => `
+              <tr>
+                <td style="padding:10px 16px;border-top:1px solid #E5E7EB;font-size:13px;line-height:1.6;color:#4B5563;">
+                  <strong>Assinatura ${a.ordem}</strong>${a.rotulo ? ` — ${esc(a.rotulo)}` : ""}
+                </td>
+                <td style="padding:10px 16px;border-top:1px solid #E5E7EB;text-align:right;">
+                  <a href="${esc(a.link)}"
+                     style="display:inline-block;background-color:#304090;color:#ffffff;text-decoration:none;font-size:13px;font-weight:bold;padding:8px 16px;border-radius:6px;">
+                    Assinar
+                  </a>
+                </td>
+              </tr>`,
+        )
+        .join("");
+      return `
+              <tr>
+                <td colspan="2" style="padding:18px 16px 4px 16px;font-size:14px;font-weight:bold;color:#304090;">
+                  ${esc(d.nome)}
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2" style="padding:0 16px 10px 16px;font-size:12px;color:#6B7280;">
+                  Documento nº ${d.id}
+                </td>
+              </tr>
+              ${linhas}`;
+    })
+    .join("");
+
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+<body style="margin:0;padding:0;background-color:#f4f6fb;font-family:Arial,Helvetica,sans-serif;">
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f6fb;padding:24px 12px;">
+    <tr>
+      <td align="center">
+
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0"
+               style="width:600px;max-width:600px;background-color:#ffffff;border-radius:12px;overflow:hidden;">
+
+          <!-- Cabeçalho -->
+          <tr>
+            <td style="background-color:#304090;padding:18px 28px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td valign="middle" width="52" style="padding-right:12px;">
+                    <img src="https://gestaoarara.araraazul.org.br/logo.png"
+                         alt="Grupo Escoteiro Arara Azul"
+                         width="46" height="53"
+                         style="display:block;border:0;outline:none;text-decoration:none;background:#ffffff;padding:4px;border-radius:8px;" />
+                  </td>
+                  <td valign="middle" style="color:#ffffff;font-size:17px;font-weight:bold;line-height:1.3;">
+                    Grupo Escoteiro Arara Azul<br />
+                    <span style="font-size:13px;font-weight:normal;color:#DBE4FF;">15º GO</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Acento amarelo -->
+          <tr>
+            <td style="height:6px;background-color:#f4d137;font-size:0;line-height:0;">&nbsp;</td>
+          </tr>
+
+          <!-- Corpo -->
+          <tr>
+            <td style="padding:32px 28px 8px 28px;">
+              <h1 style="margin:0 0 16px 0;font-size:22px;line-height:1.3;color:#304090;font-weight:bold;">
+                Documentos para assinatura
+              </h1>
+
+              <p style="margin:0 0 14px 0;font-size:15px;line-height:1.6;color:#374151;">
+                Olá, <strong>${esc(destinatario)}</strong>. Você tem documento(s) aguardando a sua assinatura.
+                Use os botões abaixo para abrir o documento e assinar.
+              </p>
+
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+                     style="background-color:#F8FAFF;border-left:4px solid #f4d137;border-radius:6px;overflow:hidden;">
+                ${blocos}
+              </table>
+
+              <p style="margin:16px 0 22px 0;font-size:13px;line-height:1.6;color:#6B7280;">
+                Cada link é pessoal e dá acesso apenas à sua assinatura. Se você recebeu esta mensagem por engano, ignore-a.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Assinatura -->
+          <tr>
+            <td style="padding:20px 28px 32px 28px;">
+              <p style="margin:0;font-size:15px;line-height:1.6;color:#374151;">
+                Atenciosamente,<br />
+                <strong>Direção do Grupo Escoteiro Arara Azul</strong>
+              </p>
+            </td>
+          </tr>
+
+          <!-- Rodapé -->
+          <tr>
+            <td style="background-color:#24316E;padding:22px 28px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="font-size:12px;line-height:1.7;color:#DBE4FF;">
+                    Grupo Escoteiro Arara Azul · 15º GO<br />
+                    Vila Ambiental do Parque Areião — Goiânia, GO<br />
+                    <a href="mailto:15go@escoteiros.org.br" style="color:#f4d137;text-decoration:underline;">15go@escoteiros.org.br</a>
+                  </td>
+                  <td align="right" valign="top">
+                    <img src="https://gestaoarara.araraazul.org.br/logo.png"
+                         alt=""
+                         width="40" height="46"
+                         style="display:block;border:0;background:#ffffff;padding:3px;border-radius:6px;" />
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="padding-top:14px;font-size:11px;color:#9FB0E0;">
+                    Este é um e-mail automático do sistema Gestão do Grupo. Por favor, não responda esta mensagem.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>`;
+}
+
+function montarTexto(destinatario: string, documentos: DocumentoItem[]) {
+  const linhas: string[] = [
+    "Documentos para assinatura — Grupo Escoteiro Arara Azul",
+    "",
+    `Olá, ${destinatario}. Você tem documento(s) aguardando a sua assinatura.`,
+    "",
+  ];
+  for (const d of documentos) {
+    linhas.push(`Documento ${d.id}: ${d.nome}`);
+    for (const a of d.assinaturas) {
+      linhas.push(`- Assinatura ${a.ordem}${a.rotulo ? ` (${a.rotulo})` : ""}: ${a.link}`);
+    }
+    linhas.push("");
+  }
+  linhas.push("Cada link é pessoal e dá acesso apenas à sua assinatura.");
+  linhas.push("", "Grupo Escoteiro Arara Azul");
+  return linhas.join("\n");
+}
+
 export async function enviarLinksAssinatura(formData: FormData) {
   const supabase = await autorizado();
   const loteId = Number(formData.get("lote_id") ?? 0);
   if (!Number.isInteger(loteId) || loteId <= 0) voltar("erro", "Lote inválido.");
 
-  // Documentos do lote
   const { data: docs } = await supabase
     .from("assinatura_documento")
     .select("id, nome_snapshot")
-    .eq("lote_id", loteId);
+    .eq("lote_id", loteId)
+    .order("id");
   if (!docs || !docs.length) voltar("erro", "Lote sem documentos.");
 
-  const docIds = (docs as { id: number }[]).map((d) => d.id);
+  const docIds = (docs as { id: number; nome_snapshot: string }[]).map((d) => d.id);
+  const docNome = new Map((docs as { id: number; nome_snapshot: string }[]).map((d) => [d.id, d.nome_snapshot]));
 
-  // Signatários dos documentos (apenas pendentes/parcial/recusados/expirados: ainda sem assinatura)
   const { data: sigs } = await supabase
     .from("assinatura_documento_signatario")
-    .select("id, token, status, tipo_origem, pessoa_id, tipo_pessoa_id")
-    .in("documento_id", docIds);
+    .select("id, documento_id, ordem, rotulo, token, status, tipo_origem, pessoa_id, tipo_pessoa_id")
+    .in("documento_id", docIds)
+    .order("ordem");
 
-  // email -> links
-  const porEmail = new Map<string, string[]>();
-  const enviados = new Set<string>(); // "email|token"
+  // e-mail -> documento -> assinaturas (um único link por documento × assinatura)
+  const porEmail = new Map<string, Map<number, AssinaturaItem[]>>();
+
+  function adicionar(email: string, documentoId: number, item: AssinaturaItem) {
+    let docsMap = porEmail.get(email);
+    if (!docsMap) {
+      docsMap = new Map();
+      porEmail.set(email, docsMap);
+    }
+    const lista = docsMap.get(documentoId) ?? [];
+    if (lista.some((a) => a.ordem === item.ordem)) return; // já enviado para este documento/assinatura
+    lista.push(item);
+    docsMap.set(documentoId, lista);
+  }
 
   for (const s of (sigs ?? []) as SignatarioRow[]) {
     if (!s.token || s.status === "assinado") continue;
 
-    // Destinatários do signatário
     let emails: string[] = [];
     if (s.tipo_origem === "pessoa" && s.pessoa_id) {
       const { data: p } = await supabase
@@ -104,41 +291,35 @@ export async function enviarLinksAssinatura(formData: FormData) {
           .select("email")
           .in("id", ids)
           .eq("ativo", true);
-        emails = (ps ?? []).map((p: { email: string }) => p.email).filter(Boolean) as string[];
+        emails = (ps ?? []).map((p: { email: string | null }) => p.email).filter(Boolean) as string[];
       }
     }
 
-    const link = `${BASE_LINK}?token=${s.token}`;
-    for (const email of emails) {
-      const chave = `${email}|${s.id}`;
-      if (enviados.has(chave)) continue;
-      enviados.add(chave);
-      const lista = porEmail.get(email) ?? [];
-      lista.push(link);
-      porEmail.set(email, lista);
-    }
+    const item = { ordem: s.ordem, rotulo: s.rotulo, link: `${BASE_LINK}?token=${s.token}` };
+    for (const email of emails) adicionar(email, s.documento_id, item);
   }
 
   if (!porEmail.size) {
     voltar("ok", "Nenhum link de assinatura para enviar (todos os signatários já estão assinados ou não têm token).");
   }
 
-  // Enviar e-mails
+  const subject = "Documentos para assinatura — Grupo Escoteiro Arara Azul";
   let enviadosComSucesso = 0;
-  for (const [email, links] of porEmail) {
-    const subject = "Link de assinatura — Grupo Escoteiro Arara Azul";
-    const texto = [
-      "Olá,",
-      "",
-      "Um link para acessar a página de assinatura do seu documento está abaixo.",
-      "",
-      ...links.map((l) => `Link: ${l}`),
-      "",
-      "Acesse o link para visualizar o documento e assinar onde for necessário.",
-      "",
-      "Grupo Escoteiro Arara Azul",
-    ].join("\n");
-    if (await enviarViaResend(email, subject, texto)) enviadosComSucesso += 1;
+  for (const [email, docsMap] of porEmail) {
+    const documentos: DocumentoItem[] = [...docsMap.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([id, assinaturas]) => ({
+        id,
+        nome: docNome.get(id) ?? `Documento ${id}`,
+        assinaturas: assinaturas.sort((a, b) => a.ordem - b.ordem),
+      }));
+    const ok = await enviarViaResend(
+      email,
+      subject,
+      montarTexto(email, documentos),
+      montarHtml(email, documentos),
+    );
+    if (ok) enviadosComSucesso += 1;
   }
 
   voltar("ok", `Links de assinatura enviados para ${porEmail.size} destinatário(s) (${enviadosComSucesso} e-mail(s) entregue(s)).`);

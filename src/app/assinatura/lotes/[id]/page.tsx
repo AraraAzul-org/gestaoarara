@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
-import { enviarLinksAssinatura } from "../enviar-links";
+import { enviarLinkDocumento, enviarLinksAssinatura } from "../enviar-links";
 
 export const instant = false;
 
@@ -110,14 +110,22 @@ export default async function LoteDetalhePage({
                     <td className="px-3 py-2">{sigAssinados.get(d.id) ?? 0}/{sigCount.get(d.id) ?? 0} assinados</td>
                     <td className="px-3 py-2">{d.status}</td>
                     <td className="px-3 py-2">
-                      <a
-                        href={`/api/assinatura/documentos/${d.id}/preview`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50"
-                      >
-                        Ver / PDF
-                      </a>
+                      <div className="flex items-center gap-2">
+                        <form action={enviarLinkDocumento}>
+                          <input type="hidden" name="documento_id" value={d.id} />
+                          <button className="rounded border border-azul px-2 py-1 text-xs font-medium text-azul hover:bg-blue-50">
+                            Enviar link
+                          </button>
+                        </form>
+                        <a
+                          href={`/api/assinatura/documentos/${d.id}/preview`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50"
+                        >
+                          Ver / PDF
+                        </a>
+                      </div>
                     </td>
                   </tr>
                 );

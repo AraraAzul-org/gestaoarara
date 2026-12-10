@@ -232,6 +232,48 @@ function montarTexto(destinatario: string, documentos: DocumentoItem[]) {
   return linhas.join("\n");
 }
 
+type SupabaseSrv = Awaited<ReturnType<typeof createClient>>;
+
+// Destinatários de um signatário: pessoa fixa usa o e-mail da pessoa;
+// tipo de pessoa usa todos os vínculos ativos.
+async function resolverEmails(supabase: SupabaseSrv, s: SignatarioRow): Promise<string[]> {
+  if (s.tipo_origem === "pessoa" && s.pessoa_id) {
+    const { data: p } = await supabase
+      .from("assinatura_pessoa")
+      .select("email")
+      .eq("id", s.pessoa_id)
+      .maybeSingle();
+    return p?.email ? [p.email] : [];
+  }
+  if (s.tipo_origem === "tipo_pessoa" && s.tipo_pessoa_id) {
+    const { data: vinc } = await supabase
+      .from("assinatura_pessoa_tipo")
+      .select("pessoa_id")
+      .eq("tipo_pessoa_id", s.tipo_pessoa_id);
+    const ids = (vinc ?? []).map((v: { pessoa_id: number }) => v.pessoa_id);
+    if (!ids.length) return [];
+    const { data: ps } = await supabase
+      .from("assinatura_pessoa")
+      .select("email")
+      .in("id", ids)
+      .eq("ativo", true);
+    return (ps ?? []).map((p: { email: string | null }) => p.email).filter(Boolean) as string[];
+  }
+  return [];
+}
+
+async function enviarEmail(
+  email: string,
+  documentos: DocumentoItem[],
+): Promise<boolean> {
+  return enviarViaResend(
+    email,
+    "Documentos para assinatura — Grupo Escoteiro Arara Azul",
+    montarTexto(email, documentos),
+    montarHtml(email, documentos),
+  );
+}
+
 export async function enviarLinksAssinatura(formData: FormData) {
   const supabase = await autorizado();
   const loteId = Number(formData.get("lote_id") ?? 0);
@@ -282,30 +324,7 @@ export async function enviarLinksAssinatura(formData: FormData) {
       .sort((a, b) => a.ordem - b.ordem)[0];
     if (!proximo || !proximo.token) continue;
 
-    let emails: string[] = [];
-    if (proximo.tipo_origem === "pessoa" && proximo.pessoa_id) {
-      const { data: p } = await supabase
-        .from("assinatura_pessoa")
-        .select("email")
-        .eq("id", proximo.pessoa_id)
-        .maybeSingle();
-      if (p?.email) emails = [p.email];
-    } else if (proximo.tipo_origem === "tipo_pessoa" && proximo.tipo_pessoa_id) {
-      const { data: vinc } = await supabase
-        .from("assinatura_pessoa_tipo")
-        .select("pessoa_id")
-        .eq("tipo_pessoa_id", proximo.tipo_pessoa_id);
-      const ids = (vinc ?? []).map((v: { pessoa_id: number }) => v.pessoa_id);
-      if (ids.length) {
-        const { data: ps } = await supabase
-          .from("assinatura_pessoa")
-          .select("email")
-          .in("id", ids)
-          .eq("ativo", true);
-        emails = (ps ?? []).map((p: { email: string | null }) => p.email).filter(Boolean) as string[];
-      }
-    }
-
+    const emails = await resolverEmails(supabase, proximo);
     const item = { ordem: proximo.ordem, rotulo: proximo.rotulo, link: `${BASE_LINK}?token=${proximo.token}` };
     for (const email of emails) adicionar(email, documentoId, item);
   }
@@ -314,7 +333,6 @@ export async function enviarLinksAssinatura(formData: FormData) {
     voltar("ok", "Nenhum link de assinatura para enviar (todos os signatários já estão assinados ou não têm token).");
   }
 
-  const subject = "Documentos para assinatura — Grupo Escoteiro Arara Azul";
   let enviadosComSucesso = 0;
   for (const [email, docsMap] of porEmail) {
     const documentos: DocumentoItem[] = [...docsMap.entries()]
@@ -324,14 +342,52 @@ export async function enviarLinksAssinatura(formData: FormData) {
         nome: docNome.get(id) ?? `Documento ${id}`,
         assinaturas: assinaturas.sort((a, b) => a.ordem - b.ordem),
       }));
-    const ok = await enviarViaResend(
-      email,
-      subject,
-      montarTexto(email, documentos),
-      montarHtml(email, documentos),
-    );
-    if (ok) enviadosComSucesso += 1;
+    if (await enviarEmail(email, documentos)) enviadosComSucesso += 1;
   }
 
   voltar("ok", `Links de assinatura enviados para ${porEmail.size} destinatário(s) (${enviadosComSucesso} e-mail(s) entregue(s)).`);
+}
+
+// Envia o link apenas para o próximo signatário pendente de UM documento.
+export async function enviarLinkDocumento(formData: FormData) {
+  const supabase = await autorizado();
+  const documentoId = Number(formData.get("documento_id") ?? 0);
+  if (!Number.isInteger(documentoId) || documentoId <= 0) voltar("erro", "Documento inválido.");
+
+  const { data: doc } = await supabase
+    .from("assinatura_documento")
+    .select("id, nome_snapshot, status")
+    .eq("id", documentoId)
+    .maybeSingle();
+  if (!doc) voltar("erro", "Documento não encontrado.");
+  if (doc.status === "assinado") voltar("erro", "Este documento já está concluído.");
+
+  const { data: sigs } = await supabase
+    .from("assinatura_documento_signatario")
+    .select("id, documento_id, ordem, rotulo, token, status, tipo_origem, pessoa_id, tipo_pessoa_id")
+    .eq("documento_id", documentoId)
+    .order("ordem");
+
+  const proximo = ((sigs ?? []) as SignatarioRow[])
+    .filter((s) => s.token && s.status !== "assinado")
+    .sort((a, b) => a.ordem - b.ordem)[0];
+  if (!proximo || !proximo.token) voltar("erro", "Não há próximo signatário pendente neste documento.");
+
+  const emails = await resolverEmails(supabase, proximo);
+  if (!emails.length) voltar("erro", "O próximo signatário não tem e-mail cadastrado.");
+
+  const item = { ordem: proximo.ordem, rotulo: proximo.rotulo, link: `${BASE_LINK}?token=${proximo.token}` };
+  const documentos: DocumentoItem[] = [{ id: documentoId, nome: doc.nome_snapshot, assinaturas: [item] }];
+
+  let enviados = 0;
+  for (const email of emails) {
+    if (await enviarEmail(email, documentos)) enviados += 1;
+  }
+
+  voltar(
+    "ok",
+    enviados
+      ? `Link de assinatura enviado para ${emails.join(", ")}.`
+      : "Não foi possível enviar o e-mail. Verifique a configuração do Resend.",
+  );
 }

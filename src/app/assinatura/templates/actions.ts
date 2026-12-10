@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
-import { normalizarTexto, validarMarcadoresAssinatura } from "@/lib/assinatura-templates";
+import { normalizarTexto } from "@/lib/assinatura-templates";
 
 const ROTA = "/assinatura/templates";
 
@@ -103,10 +103,6 @@ async function upsertTemplate(formData: FormData) {
 
   const signatarios = lerSignatarios(formData);
   if (typeof signatarios === "string") return { erro: signatarios as string };
-
-  // Cada signatário precisa do marcador de local de assinatura no documento.
-  const erroMarcadores = validarMarcadoresAssinatura(signatarios.length, cabecalho, conteudo);
-  if (erroMarcadores) return { erro: erroMarcadores };
 
   let templateId = id;
   if (Number.isInteger(id) && id > 0) {

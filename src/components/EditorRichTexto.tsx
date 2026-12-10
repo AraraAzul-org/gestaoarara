@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { ChangeEvent } from "react";
 import { PLACEHOLDERS_TEMPLATE } from "@/lib/assinatura-templates";
-
-type OpcaoAssinatura = { numero: number; rotulo: string };
 
 const btn =
   "rounded border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 hover:bg-gray-50";
@@ -21,8 +19,6 @@ export function EditorRichTexto({
   showPlaceholders = true,
   extraPlaceholders = [],
   onTextoChange,
-  opcoesAssinatura,
-  totalSignatarios,
 }: {
   name: string;
   defaultValue?: string;
@@ -32,16 +28,10 @@ export function EditorRichTexto({
   extraPlaceholders?: string[];
   /** Chamado a cada alteração com o HTML atual do editor. */
   onTextoChange?: (html: string) => void;
-  /** Signatários que ainda NÃO têm local indicado (para o menu de inserção). */
-  opcoesAssinatura?: OpcaoAssinatura[];
-  /** Total de signatários do template (para validar a inserção). */
-  totalSignatarios?: number;
 }) {
   const editorRef = useRef<HTMLDivElement | null>(null);
   const hiddenRef = useRef<HTMLInputElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
-  const menuRef = useRef<HTMLDivElement | null>(null);
-  const [menuAssinatura, setMenuAssinatura] = useState(false);
 
   function sync() {
     if (hiddenRef.current && editorRef.current) {
@@ -117,73 +107,6 @@ export function EditorRichTexto({
     reader.readAsDataURL(file);
   }
 
-  // Fecha o menu de local de assinatura ao clicar fora dele.
-  useEffect(() => {
-    if (!menuAssinatura) return;
-    function aoClicarFora(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuAssinatura(false);
-      }
-    }
-    document.addEventListener("mousedown", aoClicarFora);
-    return () => document.removeEventListener("mousedown", aoClicarFora);
-  }, [menuAssinatura]);
-
-  // Abre o menu com os signatários que ainda não têm local indicado.
-  // Não insere nada automaticamente: o usuário escolhe qual signatário.
-  function abrirMenuAssinatura() {
-    const total = totalSignatarios ?? 0;
-    if (total <= 0) {
-      window.alert("Adicione os signatários do template antes de indicar o local de assinatura.");
-      return;
-    }
-    const ops = opcoesAssinatura ?? [];
-    if (!ops.length) {
-      window.alert(
-        `Todos os locais de assinatura já foram indicados para os ${total} signatário(s) deste documento.`,
-      );
-      return;
-    }
-    setMenuAssinatura((v) => !v);
-  }
-
-  // Insere o marcador do signatário escolhido (sem campo de texto e sem linha:
-  // a assinatura eletrônica substituirá o marcador no PDF).
-  function inserirMarcadorAssinatura(numero: number) {
-    const editor = editorRef.current;
-    if (!editor) return;
-    setMenuAssinatura(false);
-
-    if (editor.querySelector(`[data-assinatura="${numero}"]`)) {
-      window.alert(`O local da assinatura ${numero} já está indicado neste documento.`);
-      return;
-    }
-
-    const span = document.createElement("span");
-    span.setAttribute("data-assinatura", String(numero));
-    span.setAttribute("contenteditable", "false");
-    span.textContent = `Assinatura ${numero}`;
-    span.style.cssText =
-      "display:inline-block;border:1px dashed #2563eb;background:#eff6ff;color:#1d4ed8;" +
-      "font-size:11px;font-weight:600;padding:1px 8px;border-radius:4px;" +
-      "margin:0 3px;white-space:nowrap;user-select:none;";
-
-    editor.focus();
-    const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0 && sel.anchorNode && editor.contains(sel.anchorNode)) {
-      const range = sel.getRangeAt(0);
-      range.deleteContents();
-      range.insertNode(span);
-      range.setStartAfter(span);
-      range.collapse(true);
-      sel.removeAllRanges();
-      sel.addRange(range);
-    } else {
-      editor.appendChild(span);
-    }
-    sync();
-  }
-
   const todosPlaceholders = [...PLACEHOLDERS_TEMPLATE, ...extraPlaceholders];
 
   return (
@@ -217,25 +140,6 @@ export function EditorRichTexto({
         <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={inserirImagemPorUrl}>Imagem (URL)</button>
         <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => fileRef.current?.click()}>Imagem (arquivo)</button>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onArquivoImagem} />
-        <span className="mx-1 h-5 w-px bg-gray-300" />
-        <div className="relative" ref={menuRef}>
-        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={abrirMenuAssinatura}>+ Local de assinatura</button>
-        {menuAssinatura && (opcoesAssinatura ?? []).length > 0 && (
-          <div className="absolute left-0 top-full z-20 mt-1 min-w-[220px] rounded border border-gray-200 bg-white p-1 shadow-lg">
-            {(opcoesAssinatura ?? []).map((o) => (
-              <button
-                key={o.numero}
-                type="button"
-                className="block w-full rounded px-2 py-1 text-left text-sm text-gray-700 hover:bg-gray-50"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => inserirMarcadorAssinatura(o.numero)}
-              >
-                {o.rotulo}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
       </div>
 
       {showPlaceholders && (
@@ -258,7 +162,7 @@ export function EditorRichTexto({
         className={`${minHeightClass} w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm leading-6 text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_img]:max-h-24 [&_img]:max-w-full`}
         data-placeholder={placeholder ?? ""}
       />
-      <p className="text-xs text-gray-500">O conteúdo é salvo com formatação (rich text). Use “+ Local de assinatura” para escolher o local de assinatura de cada signatário; a assinatura eletrônica substituirá o marcador no PDF.</p>
+      <p className="text-xs text-gray-500">O conteúdo é salvo com formatação (rich text).</p>
     </div>
   );
 }

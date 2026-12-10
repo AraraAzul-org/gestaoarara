@@ -1,12 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  PLACEHOLDERS_TEMPLATE,
-  extrairMarcadoresAssinatura,
-  validarMarcadoresAssinatura,
-  type AssinaturaTemplateSignatario,
-} from "@/lib/assinatura-templates";
+import { PLACEHOLDERS_TEMPLATE, type AssinaturaTemplateSignatario } from "@/lib/assinatura-templates";
 import type { AssinaturaPessoa, AssinaturaTipoPessoa } from "@/lib/assinatura";
 import { EditorRichTexto } from "@/components/EditorRichTexto";
 
@@ -66,21 +61,6 @@ export function FormTemplateAssinatura({
   const [linhas, setLinhas] = useState<SigLinha[]>(
     signatarios.length ? signatarios.map(toLinha) : [],
   );
-  const [cabecalhoHtml, setCabecalhoHtml] = useState(valores?.cabecalho ?? "");
-  const [conteudoHtml, setConteudoHtml] = useState(valores?.conteudo ?? "");
-
-  // Validação dos marcadores: cada signatário precisa do local indicado no documento.
-  const marcadores = extrairMarcadoresAssinatura(cabecalhoHtml, conteudoHtml);
-  const erroMarcadores = validarMarcadoresAssinatura(
-    linhas.length,
-    cabecalhoHtml,
-    conteudoHtml,
-  );
-
-  // Opções de inserção: apenas os signatários que ainda não têm local no documento.
-  const opcoesAssinatura = linhas
-    .map((l, i) => ({ numero: i + 1, rotulo: l.rotulo?.trim() || `Signatário ${i + 1}` }))
-    .filter((o) => !marcadores.includes(o.numero));
 
   function addLinha() {
     setLinhas((prev) => [
@@ -130,9 +110,6 @@ export function FormTemplateAssinatura({
           placeholder="Cabeçalho do documento (pode incluir logo/imagem, texto formatado...)"
           minHeightClass="min-h-[140px]"
           showPlaceholders={true}
-          onTextoChange={setCabecalhoHtml}
-          opcoesAssinatura={opcoesAssinatura}
-          totalSignatarios={linhas.length}
         />
         <span className="text-[11px] text-gray-500">O cabeçalho aparece no topo do PDF. Pode conter imagem, texto formatado e placeholders.</span>
       </div>
@@ -143,45 +120,14 @@ export function FormTemplateAssinatura({
           name="conteudo"
           defaultValue={valores?.conteudo ?? ""}
           placeholder="Escreva o texto do documento e use os placeholders..."
-          onTextoChange={setConteudoHtml}
-          opcoesAssinatura={opcoesAssinatura}
-          totalSignatarios={linhas.length}
         />
-        <p className="text-xs text-amber-800">
-          Para cada signatário, clique em <strong>“+ Local de assinatura”</strong> na barra do editor e escolha o signatário na lista (Assinatura 1, Assinatura 2, ...). O marcador não tem linha nem texto: a assinatura eletrônica substituirá esse espaço no PDF. <strong>É obrigatório indicar o local de todos os signatários para poder salvar.</strong>
-        </p>
-        {linhas.length > 0 && (
-          <ul className="flex flex-wrap gap-2 text-xs">
-            {linhas.map((l, i) => {
-              const presente = marcadores.includes(i + 1);
-              return (
-                <li
-                  key={i}
-                  className={`inline-flex items-center gap-1 rounded px-2 py-0.5 ring-1 ${
-                    presente
-                      ? "bg-green-50 text-green-800 ring-green-200"
-                      : "bg-red-50 text-red-700 ring-red-200"
-                  }`}
-                >
-                  {presente ? "✓" : "✗"} Assinatura {i + 1}
-                  {l.rotulo ? ` (${l.rotulo})` : ""}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {erroMarcadores && (
-          <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-            {erroMarcadores}
-          </p>
-        )}
       </div>
 
       <div className="rounded-lg border border-gray-200 bg-white">
         <div className="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
           <div>
             <h2 className="text-sm font-semibold text-gray-900">Signatários do template</h2>
-            <p className="text-xs text-gray-600">Defina quem assina: pessoa fixa ou por tipo de pessoa (quantidade). A numeração da coluna “Local” corresponde ao número do marcador “+ Local de assinatura” no documento (Assinatura 1, 2, ...).</p>
+            <p className="text-xs text-gray-600">Defina quem assina: pessoa fixa ou por tipo de pessoa (quantidade). A ordem define a sequência das assinaturas no documento.</p>
           </div>
           <button type="button" onClick={addLinha} className={btnSec}>+ Adicionar signatário</button>
         </div>
@@ -191,7 +137,6 @@ export function FormTemplateAssinatura({
             <thead className="bg-gray-50 text-left text-gray-700">
               <tr>
                 <th className="px-3 py-2">Ordem</th>
-                <th className="px-3 py-2">Local</th>
                 <th className="px-3 py-2">Tipo</th>
                 <th className="px-3 py-2">Pessoa / Tipo de pessoa</th>
                 <th className="px-3 py-2">Qtd.</th>
@@ -205,23 +150,6 @@ export function FormTemplateAssinatura({
                 <tr key={i} className="border-t align-top">
                   <td className="px-3 py-2 w-20">
                     <input name="sig_ordem" type="number" min={1} value={l.ordem} onChange={(e) => mudar(i, { ordem: Number(e.target.value) })} className={`${campo} w-20`} />
-                  </td>
-                  <td className="px-3 py-2">
-                    {marcadores.includes(i + 1) ? (
-                      <span
-                        title={`Marcador “Assinatura ${i + 1}” presente no documento.`}
-                        className="inline-flex items-center gap-1 rounded bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700 ring-1 ring-green-200"
-                      >
-                        ✓ marcado
-                      </span>
-                    ) : (
-                      <span
-                        title={`Clique em “+ Local de assinatura” no editor para inserir o marcador ${i + 1}.`}
-                        className="inline-flex items-center gap-1 rounded bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 ring-1 ring-red-200"
-                      >
-                        ✗ falta
-                      </span>
-                    )}
                   </td>
                   <td className="px-3 py-2 w-44">
                     <select name="sig_tipo" value={l.tipo} onChange={(e) => mudar(i, { tipo: e.target.value as SigLinha["tipo"], pessoa_id: "", tipo_pessoa_id: "" })} className={campo}>
@@ -265,7 +193,7 @@ export function FormTemplateAssinatura({
               ))}
               {!linhas.length && (
                 <tr>
-                  <td className="px-3 py-4 text-gray-500" colSpan={8}>
+                  <td className="px-3 py-4 text-gray-500" colSpan={7}>
                     Nenhum signatário definido. Você pode salvar o template sem signatários e definir depois.
                   </td>
                 </tr>
@@ -276,13 +204,7 @@ export function FormTemplateAssinatura({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          className={`${btn} disabled:cursor-not-allowed disabled:opacity-50`}
-          disabled={!!erroMarcadores}
-          title={erroMarcadores ?? "Salvar template"}
-        >
-          {rotuloBotao}
-        </button>
+        <button className={btn}>{rotuloBotao}</button>
         <button
           type="submit"
           formAction="/api/assinatura/templates/preview"
@@ -292,11 +214,7 @@ export function FormTemplateAssinatura({
         >
           Visualizar / Gerar PDF
         </button>
-        <span className="text-xs text-gray-500">
-          {erroMarcadores
-            ? "Para salvar, indique o local de assinatura de todos os signatários (botão “+ Local de assinatura”)."
-            : "A visualização usa dados de exemplo nos placeholders."}
-        </span>
+        <span className="text-xs text-gray-500">A visualização usa dados de exemplo nos placeholders.</span>
       </div>
     </form>
   );

@@ -45,11 +45,13 @@ export default async function LoteDetalhePage({
 
   const { data: sigs } = await supabase
     .from("assinatura_documento_signatario")
-    .select("documento_id")
+    .select("documento_id, status")
     .in("documento_id", docList.length ? docList.map((d) => d.id) : [-1]);
   const sigCount = new Map<number, number>();
-  for (const s of (sigs ?? []) as { documento_id: number }[]) {
+  const sigAssinados = new Map<number, number>();
+  for (const s of (sigs ?? []) as { documento_id: number; status: string }[]) {
     sigCount.set(s.documento_id, (sigCount.get(s.documento_id) ?? 0) + 1);
+    if (s.status === "assinado") sigAssinados.set(s.documento_id, (sigAssinados.get(s.documento_id) ?? 0) + 1);
   }
 
   const tplRaw = (lote as { template: { nome: string } | { nome: string }[] | null }).template;
@@ -90,7 +92,7 @@ export default async function LoteDetalhePage({
                 <th className="px-3 py-2">Pessoa</th>
                 <th className="px-3 py-2">Jovem</th>
                 <th className="px-3 py-2">Documento</th>
-                <th className="px-3 py-2">Signatários</th>
+                <th className="px-3 py-2">Assinaturas</th>
                 <th className="px-3 py-2">Status</th>
                 <th className="px-3 py-2">Ação</th>
               </tr>
@@ -105,7 +107,7 @@ export default async function LoteDetalhePage({
                     <td className="px-3 py-2">{pessoaNome ?? "—"}</td>
                     <td className="px-3 py-2">{jovemNome ?? "—"}</td>
                     <td className="px-3 py-2">{d.nome_snapshot}</td>
-                    <td className="px-3 py-2">{sigCount.get(d.id) ?? 0}</td>
+                    <td className="px-3 py-2">{sigAssinados.get(d.id) ?? 0}/{sigCount.get(d.id) ?? 0} assinados</td>
                     <td className="px-3 py-2">{d.status}</td>
                     <td className="px-3 py-2">
                       <a

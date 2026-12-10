@@ -268,22 +268,33 @@ export async function enviarLinksAssinatura(formData: FormData) {
     docsMap.set(documentoId, lista);
   }
 
+  // Agrupa por documento e envia apenas ao PRÓXIMO signatário pendente (menor ordem).
+  const porDocumento = new Map<number, SignatarioRow[]>();
   for (const s of (sigs ?? []) as SignatarioRow[]) {
-    if (!s.token || s.status === "assinado") continue;
+    const lista = porDocumento.get(s.documento_id) ?? [];
+    lista.push(s);
+    porDocumento.set(s.documento_id, lista);
+  }
+
+  for (const [documentoId, lista] of porDocumento) {
+    const proximo = lista
+      .filter((s) => s.token && s.status !== "assinado")
+      .sort((a, b) => a.ordem - b.ordem)[0];
+    if (!proximo || !proximo.token) continue;
 
     let emails: string[] = [];
-    if (s.tipo_origem === "pessoa" && s.pessoa_id) {
+    if (proximo.tipo_origem === "pessoa" && proximo.pessoa_id) {
       const { data: p } = await supabase
         .from("assinatura_pessoa")
         .select("email")
-        .eq("id", s.pessoa_id)
+        .eq("id", proximo.pessoa_id)
         .maybeSingle();
       if (p?.email) emails = [p.email];
-    } else if (s.tipo_origem === "tipo_pessoa" && s.tipo_pessoa_id) {
+    } else if (proximo.tipo_origem === "tipo_pessoa" && proximo.tipo_pessoa_id) {
       const { data: vinc } = await supabase
         .from("assinatura_pessoa_tipo")
         .select("pessoa_id")
-        .eq("tipo_pessoa_id", s.tipo_pessoa_id);
+        .eq("tipo_pessoa_id", proximo.tipo_pessoa_id);
       const ids = (vinc ?? []).map((v: { pessoa_id: number }) => v.pessoa_id);
       if (ids.length) {
         const { data: ps } = await supabase
@@ -295,8 +306,8 @@ export async function enviarLinksAssinatura(formData: FormData) {
       }
     }
 
-    const item = { ordem: s.ordem, rotulo: s.rotulo, link: `${BASE_LINK}?token=${s.token}` };
-    for (const email of emails) adicionar(email, s.documento_id, item);
+    const item = { ordem: proximo.ordem, rotulo: proximo.rotulo, link: `${BASE_LINK}?token=${proximo.token}` };
+    for (const email of emails) adicionar(email, documentoId, item);
   }
 
   if (!porEmail.size) {

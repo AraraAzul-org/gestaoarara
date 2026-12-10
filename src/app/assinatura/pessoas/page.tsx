@@ -148,7 +148,7 @@ export default async function PessoasAssinaturaPage({
                 <th className="px-3 py-2">Tipos</th>
                 <th className="px-3 py-2">Funções</th>
                 <th className="px-3 py-2">Usuário</th>
-                <th className="px-3 py-2">Ativo</th>
+                <th className="px-3 py-2">Status</th>
                 <th className="px-3 py-2">Ações</th>
               </tr>
             </thead>
@@ -166,7 +166,7 @@ export default async function PessoasAssinaturaPage({
                     {(funcoesPorPessoa.get(p.id) ?? []).map((id) => funcaoNome.get(id)).filter(Boolean).join(", ") || "—"}
                   </td>
                   <td className="px-3 py-2">{p.idusuario ? (usuarioNome.get(p.idusuario) ?? `#${p.idusuario}`) : "—"}</td>
-                  <td className="px-3 py-2">{p.ativo ? "Sim" : "Não"}</td>
+                  <td className="px-3 py-2">{p.ativo ? "Ativo" : "Inativo"}</td>
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-2">
                       <Link

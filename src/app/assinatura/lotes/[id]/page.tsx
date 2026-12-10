@@ -26,7 +26,7 @@ export default async function LoteDetalhePage({
 
   const { data: lote } = await supabase
     .from("assinatura_lote")
-    .select("id, descricao, data_documento, data_final, created_at, template:template_id(nome)")
+    .select("id, numero, descricao, data_documento, data_final, created_at, template:template_id(nome)")
     .eq("id", id)
     .maybeSingle();
   if (!lote) notFound();
@@ -56,13 +56,15 @@ export default async function LoteDetalhePage({
 
   const tplRaw = (lote as { template: { nome: string } | { nome: string }[] | null }).template;
   const tplNome = Array.isArray(tplRaw) ? tplRaw[0]?.nome : tplRaw?.nome;
+  const loteNumero = (lote as { numero: string | null }).numero;
+  const todosAssinados = docList.length > 0 && docList.every((d) => d.status === "assinado");
 
   return (
     <Shell>
       <main className="p-4">
         <div className="mb-4 flex items-center gap-3">
           <Link href="/assinatura/lotes" className="text-sm text-azul underline">← Voltar</Link>
-          <h1 className="text-xl font-semibold text-azul">Lote #{id}</h1>
+          <h1 className="text-xl font-semibold text-azul">Lote {loteNumero ?? `#${id}`}</h1>
         </div>
         {sp.erro && <p className="mb-3 rounded bg-red-50 p-2 text-sm text-red-700">{sp.erro}</p>}
         {sp.ok && <p className="mb-3 rounded bg-green-50 p-2 text-sm text-green-800">{sp.ok}</p>}
@@ -78,9 +80,14 @@ export default async function LoteDetalhePage({
 
         <form action={enviarLinksAssinatura} className="mt-4">
           <input type="hidden" name="lote_id" value={id} />
-          <button className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+          <button
+            disabled={todosAssinados}
+            title={todosAssinados ? "Todos os documentos do lote já estão assinados." : "Enviar os links ao próximo signatário de cada documento."}
+            className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro disabled:cursor-not-allowed disabled:opacity-40"
+          >
             Enviar links de assinatura
           </button>
+          {todosAssinados && <span className="ml-3 text-xs text-gray-600">Todos os documentos já estão assinados.</span>}
         </form>
 
         <p className="mt-5 text-xs text-gray-600">{docList.length} documento(s) gerado(s) (PDFs/processos).</p>

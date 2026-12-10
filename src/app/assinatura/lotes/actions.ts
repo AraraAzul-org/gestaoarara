@@ -145,10 +145,21 @@ export async function gerarLote(formData: FormData) {
     return out;
   }
 
-  // cria lote
+  // cria lote com numeração ano-sequência (ex.: 2026-001)
+  const ano = new Intl.DateTimeFormat("pt-BR", { year: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date());
+  const { data: ultimoLote } = await supabase
+    .from("assinatura_lote")
+    .select("numero")
+    .like("numero", `${ano}-%`)
+    .order("numero", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const sequencia = ultimoLote?.numero ? Number(String(ultimoLote.numero).split("-")[1]) + 1 : 1;
+  const numero = `${ano}-${String(sequencia).padStart(3, "0")}`;
+
   const { data: lote, error: loteErr } = await supabase
     .from("assinatura_lote")
-    .insert({ template_id: templateId, descricao, data_documento: dataDocumento, data_final: dataFinal, created_by: eu.idusuario })
+    .insert({ numero, template_id: templateId, descricao, data_documento: dataDocumento, data_final: dataFinal, created_by: eu.idusuario })
     .select("id")
     .single();
   if (loteErr || !lote) voltar("erro", "Não foi possível criar o lote.");
@@ -250,7 +261,7 @@ export async function gerarLote(formData: FormData) {
 
   const avisoSemJovem = usaJovem && semJovem > 0 ? ` (${semJovem} pessoa(s) sem jovem vinculado foram ignoradas)` : "";
   revalidatePath(ROTA);
-  redirect(`${ROTA}/${loteId}?${avisoSignatarios ? "erro" : "ok"}=${encodeURIComponent(`Lote gerado: ${docsInseridos.length} documento(s).${avisoSemJovem}${avisoSignatarios}`)}`);
+  redirect(`${ROTA}/${loteId}?${avisoSignatarios ? "erro" : "ok"}=${encodeURIComponent(`Lote ${numero} gerado: ${docsInseridos.length} documento(s).${avisoSemJovem}${avisoSignatarios}`)}`);
 }
 
 // Exclusão do lote: só os documentos NÃO assinados podem sair; assinados

@@ -56,7 +56,7 @@ export async function salvarPessoa(formData: FormData) {
     profissao: normalizarTexto(formData.get("profissao")),
     numero_registro: normalizarTexto(formData.get("numero_registro")),
     idusuario,
-    ativo: formData.get("ativo") === "on",
+    ativo: formData.get("ativo") === "true",
   };
 
   const tipoIds = ids(formData, "tipos");

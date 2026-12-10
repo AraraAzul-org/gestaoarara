@@ -104,9 +104,12 @@ export function FormPessoaAssinatura({
             {usuarios.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
           </select>
         </label>
-        <label className="flex items-center gap-2 self-end pb-2 text-sm text-gray-700">
-          <input type="checkbox" name="ativo" defaultChecked={valores?.ativo ?? true} className="h-4 w-4 accent-azul" />
-          Ativo
+        <label className="flex flex-col gap-1">
+          <span className={rotulo}>Status</span>
+          <select name="ativo" defaultValue={valores?.ativo === false ? "false" : "true"} className={campo}>
+            <option value="true">Ativo</option>
+            <option value="false">Inativo</option>
+          </select>
         </label>
       </div>
 

@@ -25,7 +25,7 @@ export default async function LotesAssinaturaPage({
   const [{ data: templates }, { data: pessoas }, { data: lotes }, { data: docsCountRows }] = await Promise.all([
     supabase.from("assinatura_template").select("id, nome, conteudo, cabecalho, ativo").eq("ativo", true).order("nome"),
     supabase.from("assinatura_pessoa").select("id, nome, cpf, ativo").eq("ativo", true).order("nome"),
-    supabase.from("assinatura_lote").select("id, descricao, data_documento, data_final, created_at, template:template_id(nome)").order("id", { ascending: false }).limit(50),
+    supabase.from("assinatura_lote").select("id, numero, descricao, data_documento, data_final, created_at, template:template_id(nome)").order("id", { ascending: false }).limit(50),
     supabase.from("assinatura_documento").select("lote_id"),
   ]);
 
@@ -36,12 +36,12 @@ export default async function LotesAssinaturaPage({
 
   const tplList = (templates ?? []) as { id: number; nome: string; conteudo: string; cabecalho: string | null; ativo: boolean }[];
   const pessoaList = (pessoas ?? []) as { id: number; nome: string; cpf: string | null; ativo: boolean }[];
-  const loteList = (lotes ?? []) as { id: number; descricao: string | null; data_documento: string; data_final: string | null; created_at: string; template: { nome: string } | { nome: string }[] | null }[];
+  const loteList = (lotes ?? []) as { id: number; numero: string | null; descricao: string | null; data_documento: string; data_final: string | null; created_at: string; template: { nome: string } | { nome: string }[] | null }[];
 
   return (
     <Shell>
       <main className="p-4">
-        <h1 className="text-xl font-semibold text-azul">Gerar lote (Assinatura)</h1>
+        <h1 className="text-xl font-semibold text-azul">Lote de documentos (Assinatura)</h1>
         <p className="mt-1 text-sm text-gray-600">
           Gera documentos a partir de um template para as pessoas selecionadas. Se o template usar campos de jovem (<code>{"{{jovem_*}}"}</code>), será gerado um documento por jovem vinculado ao responsável.
         </p>
@@ -67,7 +67,7 @@ export default async function LotesAssinaturaPage({
           <table className="min-w-full text-sm">
             <thead className="bg-gray-50 text-left text-gray-700">
               <tr>
-                <th className="px-3 py-2">#</th>
+                <th className="px-3 py-2">Lote</th>
                 <th className="px-3 py-2">Template</th>
                 <th className="px-3 py-2">Descrição</th>
                 <th className="px-3 py-2">Data doc.</th>
@@ -83,7 +83,7 @@ export default async function LotesAssinaturaPage({
                 const qtd = contagem.get(l.id) ?? 0;
                 return (
                   <tr key={l.id} className="border-t">
-                    <td className="px-3 py-2">{l.id}</td>
+                    <td className="px-3 py-2 whitespace-nowrap font-medium">{l.numero ?? `#${l.id}`}</td>
                     <td className="px-3 py-2">{tplNome ?? "—"}</td>
                     <td className="px-3 py-2">{l.descricao || "—"}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{new Date(l.data_documento + "T00:00:00").toLocaleDateString("pt-BR")}</td>
@@ -93,7 +93,7 @@ export default async function LotesAssinaturaPage({
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2">
                         <Link href={`/assinatura/lotes/${l.id}`} className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50">Abrir</Link>
-                        <BotaoExcluirLote idlote={l.id} descricao={l.descricao || `Lote #${l.id}`} documentos={qtd} />
+                        <BotaoExcluirLote idlote={l.id} descricao={l.descricao || `Lote ${l.numero ?? `#${l.id}`}`} documentos={qtd} />
                       </div>
                     </td>
                   </tr>

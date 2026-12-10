@@ -10,7 +10,7 @@ export async function GET(
   const supabase = await createClient();
   const eu = await carregarEu(supabase);
   if (!eu) return NextResponse.json({ erro: "Não autenticado." }, { status: 401 });
-  if (!eu.acessos.has("assinatura_lotes")) {
+  if (!eu.acessos.has("assinatura_lotes") && !eu.acessos.has("assinatura_documentos")) {
     return NextResponse.json({ erro: "Sem permissão." }, { status: 403 });
   }
 

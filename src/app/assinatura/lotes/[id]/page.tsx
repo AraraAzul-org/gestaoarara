@@ -73,7 +73,7 @@ export default async function LoteDetalhePage({
           </div>
         </div>
 
-        <p className="mt-5 text-xs text-gray-600">{docList.length} documento(s) gerado(s).</p>
+        <p className="mt-5 text-xs text-gray-600">{docList.length} documento(s) gerado(s) (PDFs/processos).</p>
         <div className="mt-2 overflow-x-auto rounded border border-gray-200 bg-white">
           <table className="min-w-full text-sm">
             <thead className="bg-gray-50 text-left text-gray-700">

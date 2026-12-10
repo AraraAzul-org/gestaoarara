@@ -220,6 +220,7 @@ export async function gerarLote(formData: FormData) {
   if (docErr || !docsInseridos) voltar("erro", "Lote criado, mas falhou ao gerar os documentos.");
 
   const signatariosResolvidos = resolverSignatarios();
+  let avisoSignatarios = "";
   if (signatariosResolvidos.length) {
     const linhasSig = (docsInseridos as { id: number }[]).flatMap((doc) =>
       signatariosResolvidos.map((s) => ({
@@ -231,18 +232,84 @@ export async function gerarLote(formData: FormData) {
         rotulo: s.rotulo,
         obrigatorio: s.obrigatorio,
         status: "pendente",
-        token: s.token,
+        // token precisa ser único por linha (índice único em token);
+        // cada documento × signatário gera o seu próprio.
+        token: randomUUID(),
       })),
     );
-    // insert in chunks
     for (let i = 0; i < linhasSig.length; i += 500) {
       const chunk = linhasSig.slice(i, i + 500);
       const { error: sigErr } = await supabase.from("assinatura_documento_signatario").insert(chunk);
-      if (sigErr) voltar("erro", "Documentos gerados, mas falhou ao criar signatários dos documentos.");
+      if (sigErr) {
+        console.error("Erro ao criar signatários do lote", { loteId, message: sigErr.message, details: sigErr.details, code: sigErr.code, hint: sigErr.hint });
+        avisoSignatarios = ` Os documentos foram gerados, mas houve falha ao criar os signatários automáticos (${sigErr.code || "erro"}). Revise o lote.`;
+        break;
+      }
     }
   }
 
   const avisoSemJovem = usaJovem && semJovem > 0 ? ` (${semJovem} pessoa(s) sem jovem vinculado foram ignoradas)` : "";
   revalidatePath(ROTA);
-  redirect(`${ROTA}/${loteId}?ok=${encodeURIComponent(`Lote gerado: ${docsInseridos.length} documento(s).${avisoSemJovem}`)}`);
+  redirect(`${ROTA}/${loteId}?${avisoSignatarios ? "erro" : "ok"}=${encodeURIComponent(`Lote gerado: ${docsInseridos.length} documento(s).${avisoSemJovem}${avisoSignatarios}`)}`);
+}
+
+// Exclusão do lote: só os documentos NÃO assinados podem sair; assinados
+// permanecem no lote (e o lote é mantido caso exista algum assinado).
+export async function excluirLote(formData: FormData) {
+  const supabase = await createClient();
+  const eu = await carregarEu(supabase);
+  if (!eu) redirect("/login");
+  if (!eu.acessos.has("assinatura_lotes")) redirect("/");
+
+  const loteId = Number(formData.get("idlote") ?? 0);
+  const confirmacao = String(formData.get("confirmacao") ?? "").trim().toUpperCase();
+  if (!Number.isInteger(loteId) || loteId <= 0) voltar("erro", "Pedido inválido.");
+  if (confirmacao !== "CANCELAR") voltar("erro", "Digite CANCELAR para confirmar a exclusão.");
+
+  const { data: lote, error: loteErr } = await supabase
+    .from("assinatura_lote")
+    .select("id")
+    .eq("id", loteId)
+    .maybeSingle();
+  if (loteErr || !lote) voltar("erro", "Lote não encontrado.");
+
+  const { data: docs, error: docsErr } = await supabase
+    .from("assinatura_documento")
+    .select("id, status")
+    .eq("lote_id", loteId);
+  if (docsErr) voltar("erro", "Não foi possível ler os documentos do lote.");
+
+  const lista = (docs ?? []) as { id: number; status: string }[];
+  const assinados = lista.filter((d) => d.status === "assinado");
+  const naoAssinados = lista.filter((d) => d.status !== "assinado");
+
+  // Nenhum assinado: o lote inteiro pode ser removido (documentos em cascata).
+  if (!assinados.length) {
+    const { error } = await supabase.from("assinatura_lote").delete().eq("id", loteId);
+    if (error) voltar("erro", `Não foi possível excluir o lote: ${error.message}`);
+    revalidatePath(ROTA);
+    voltar(
+      "ok",
+      `Lote #${loteId} excluído, junto com ${lista.length} documento(s) não assinado(s).`,
+    );
+  }
+
+  // Existe documento assinado: remove apenas os não assinados e mantém o lote.
+  if (naoAssinados.length) {
+    const { error } = await supabase
+      .from("assinatura_documento")
+      .delete()
+      .in(
+        "id",
+        naoAssinados.map((d) => d.id),
+      );
+    if (error) voltar("erro", `Não foi possível cancelar os documentos não assinados: ${error.message}`);
+  }
+
+  revalidatePath(ROTA);
+  voltar(
+    "ok",
+    `Lote #${loteId}: ${naoAssinados.length} documento(s) não assinado(s) excluído(s). ` +
+      `${assinados.length} documento(s) já assinado(s) permanecem no lote e não foram alterados.`,
+  );
 }

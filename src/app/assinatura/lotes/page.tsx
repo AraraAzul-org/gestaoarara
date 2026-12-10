@@ -5,14 +5,10 @@ import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { gerarLote } from "./actions";
 import { templateUsaJovem } from "@/lib/assinatura-templates";
+import { FormGerarLote } from "@/components/FormGerarLote";
+import { BotaoExcluirLote } from "@/components/BotaoExcluirLote";
 
 export const instant = false;
-
-const campo =
-  "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20";
-const rotulo = "text-[11px] font-medium uppercase tracking-wide text-gray-600";
-const btn =
-  "rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul/40 focus-visible:ring-offset-1";
 
 export default async function LotesAssinaturaPage({
   searchParams,
@@ -58,51 +54,11 @@ export default async function LotesAssinaturaPage({
             Novo lote
           </summary>
           <div className="border-t border-gray-200 px-4 pb-4 pt-3">
-            <form action={gerarLote} className="space-y-4">
-              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-                <label className="flex flex-col gap-1 xl:col-span-2">
-                  <span className={rotulo}>Template *</span>
-                  <select name="template_id" required className={campo} defaultValue="">
-                    <option value="" disabled>Selecione...</option>
-                    {tplList.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.nome}{templateUsaJovem(t.conteudo, t.cabecalho) ? " (usa jovem)" : ""}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="flex flex-col gap-1">
-                  <span className={rotulo}>Data do documento *</span>
-                  <input type="date" name="data_documento" required className={campo} />
-                </label>
-                <label className="flex flex-col gap-1">
-                  <span className={rotulo}>Data final / encerramento</span>
-                  <input type="date" name="data_final" className={campo} />
-                </label>
-              </div>
-              <label className="flex flex-col gap-1">
-                <span className={rotulo}>Descrição (opcional)</span>
-                <input name="descricao" className={campo} placeholder="Ex.: Autorização de imagem - 2026" />
-              </label>
-
-              <fieldset className="rounded border border-gray-200 p-3">
-                <legend className={rotulo}>Pessoas do lote *</legend>
-                <p className="mb-2 text-xs text-gray-500">Marque as pessoas (responsáveis/participantes) que receberão o documento. Para templates com campos de jovem, o sistema gera 1 PDF por jovem vinculado à pessoa.</p>
-                <div className="max-h-72 overflow-auto rounded border border-gray-100 p-2">
-                  <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-                    {pessoaList.map((p) => (
-                      <label key={p.id} className="inline-flex items-start gap-2 text-sm text-gray-800">
-                        <input type="checkbox" name="pessoas" value={p.id} className="mt-0.5 h-4 w-4 accent-azul" />
-                        <span>{p.nome}{p.cpf ? <span className="text-gray-500"> ({p.cpf})</span> : ""}</span>
-                      </label>
-                    ))}
-                  </div>
-                  {!pessoaList.length && <p className="text-sm text-gray-500">Nenhuma pessoa ativa cadastrada.</p>}
-                </div>
-              </fieldset>
-
-              <button className={btn}>Gerar lote</button>
-            </form>
+            <FormGerarLote
+              action={gerarLote}
+              templates={tplList.map((t) => ({ id: t.id, nome: t.nome, usaJovem: templateUsaJovem(t.conteudo, t.cabecalho) }))}
+              pessoas={pessoaList}
+            />
           </div>
         </details>
 
@@ -116,7 +72,7 @@ export default async function LotesAssinaturaPage({
                 <th className="px-3 py-2">Descrição</th>
                 <th className="px-3 py-2">Data doc.</th>
                 <th className="px-3 py-2">Data final</th>
-                <th className="px-3 py-2">Documentos</th>
+                <th className="px-3 py-2">Documentos (PDFs)</th>
                 <th className="px-3 py-2">Criado em</th>
                 <th className="px-3 py-2">Ação</th>
               </tr>
@@ -124,6 +80,7 @@ export default async function LotesAssinaturaPage({
             <tbody>
               {loteList.map((l) => {
                 const tplNome = Array.isArray(l.template) ? l.template[0]?.nome : l.template?.nome;
+                const qtd = contagem.get(l.id) ?? 0;
                 return (
                   <tr key={l.id} className="border-t">
                     <td className="px-3 py-2">{l.id}</td>
@@ -131,10 +88,13 @@ export default async function LotesAssinaturaPage({
                     <td className="px-3 py-2">{l.descricao || "—"}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{new Date(l.data_documento + "T00:00:00").toLocaleDateString("pt-BR")}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{l.data_final ? new Date(l.data_final + "T00:00:00").toLocaleDateString("pt-BR") : "—"}</td>
-                    <td className="px-3 py-2">{contagem.get(l.id) ?? 0}</td>
+                    <td className="px-3 py-2">{qtd}</td>
                     <td className="px-3 py-2 whitespace-nowrap text-gray-600">{new Date(l.created_at).toLocaleString("pt-BR")}</td>
                     <td className="px-3 py-2">
-                      <Link href={`/assinatura/lotes/${l.id}`} className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50">Abrir</Link>
+                      <div className="flex items-center gap-2">
+                        <Link href={`/assinatura/lotes/${l.id}`} className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50">Abrir</Link>
+                        <BotaoExcluirLote idlote={l.id} descricao={l.descricao || `Lote #${l.id}`} documentos={qtd} />
+                      </div>
                     </td>
                   </tr>
                 );

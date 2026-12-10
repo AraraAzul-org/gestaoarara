@@ -91,45 +91,46 @@ export function FormTemplateAssinatura({
       </div>
 
       <div className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-        <p className="font-medium">Placeholders dispon?veis (clique para inserir no texto, ou copie/cole):</p>
+        <p className="font-medium">Placeholders disponíveis (clique para inserir no texto, ou copie/cole):</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {PLACEHOLDERS_TEMPLATE.map((p) => (
             <code key={p} className="rounded bg-white px-2 py-0.5 text-xs text-amber-900 ring-1 ring-amber-200">{p}</code>
           ))}
         </div>
         <p className="mt-2 text-xs text-amber-800">
-          <code>{"{{data_documento}}"}</code>, <code>{"{{data_final}}"}</code> e <code>{"{{data_encerramento}}"}</code> s?o preenchidos na gera??o do lote. <code>{"{{funcoes}}"}</code> usa as fun??es da pessoa.
+          <code>{"{{data_documento}}"}</code>, <code>{"{{data_final}}"}</code> e <code>{"{{data_encerramento}}"}</code> são preenchidos na geração do lote. <code>{"{{funcoes}}"}</code> usa as funções da pessoa. Para jovem vinculado ao responsável use <code>{"{{jovem_nome}}"}</code>, <code>{"{{jovem_cpf}}"}</code> e <code>{"{{jovem_data_nascimento}}"}</code>.
         </p>
       </div>
 
       <div className="flex flex-col gap-1">
-        <span className={rotulo}>Cabe?alho (opcional)</span>
+        <span className={rotulo}>Cabeçalho (opcional)</span>
         <EditorRichTexto
           name="cabecalho"
           defaultValue={valores?.cabecalho ?? ""}
-          placeholder="Cabe?alho do documento (pode incluir logo/imagem, texto formatado...)"
+          placeholder="Cabeçalho do documento (pode incluir logo/imagem, texto formatado...)"
           minHeightClass="min-h-[140px]"
           showPlaceholders={true}
         />
-        <span className="text-[11px] text-gray-500">O cabe?alho aparece no topo do PDF. Pode conter imagem, texto formatado e placeholders.</span>
+        <span className="text-[11px] text-gray-500">O cabeçalho aparece no topo do PDF. Pode conter imagem, texto formatado e placeholders.</span>
       </div>
 
       <div className="flex flex-col gap-1">
-        <span className={rotulo}>Conte?do do documento *</span>
+        <span className={rotulo}>Conteúdo do documento *</span>
         <EditorRichTexto
           name="conteudo"
           defaultValue={valores?.conteudo ?? ""}
           placeholder="Escreva o texto do documento e use os placeholders..."
         />
+        <p className="text-xs text-amber-800">Para marcar onde a assinatura deve ficar, clique em <strong>“+ Local de assinatura”</strong> na barra do editor. O marcador visual é inserido no texto e indica a posição da assinatura no PDF.</p>
       </div>
 
       <div className="rounded-lg border border-gray-200 bg-white">
         <div className="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
           <div>
-            <h2 className="text-sm font-semibold text-gray-900">Signat?rios do template</h2>
-            <p className="text-xs text-gray-600">Defina quem assina: pessoa fixa ou por tipo de pessoa (quantidade). Ordem define a sequ?ncia.</p>
+            <h2 className="text-sm font-semibold text-gray-900">Signatários do template</h2>
+            <p className="text-xs text-gray-600">Defina quem assina: pessoa fixa ou por tipo de pessoa (quantidade). Ordem define a sequência. Use o marcador de local de assinatura no texto para indicar onde assinar.</p>
           </div>
-          <button type="button" onClick={addLinha} className={btnSec}>+ Adicionar signat?rio</button>
+          <button type="button" onClick={addLinha} className={btnSec}>+ Adicionar signatário</button>
         </div>
 
         <div className="overflow-x-auto">
@@ -140,9 +141,9 @@ export function FormTemplateAssinatura({
                 <th className="px-3 py-2">Tipo</th>
                 <th className="px-3 py-2">Pessoa / Tipo de pessoa</th>
                 <th className="px-3 py-2">Qtd.</th>
-                <th className="px-3 py-2">R?tulo (opcional)</th>
+                <th className="px-3 py-2">Rótulo (opcional)</th>
                 <th className="px-3 py-2">Obrig.</th>
-                <th className="px-3 py-2">A??o</th>
+                <th className="px-3 py-2">Ação</th>
               </tr>
             </thead>
             <tbody>
@@ -173,14 +174,14 @@ export function FormTemplateAssinatura({
                         ))}
                       </select>
                     )}
-                    {/* mant?m ambos no payload para indexa??o est?vel; o n?o usado fica vazio */}
+                    {/* mantém ambos no payload para indexação estável; o não usado fica vazio */}
                     {l.tipo === "pessoa" ? <input type="hidden" name="sig_tipo_pessoa_id" value="" /> : <input type="hidden" name="sig_pessoa_id" value="" />}
                   </td>
                   <td className="px-3 py-2 w-24">
                     <input name="sig_quantidade" type="number" min={1} value={l.quantidade} onChange={(e) => mudar(i, { quantidade: Number(e.target.value) })} className={`${campo} w-20`} />
                   </td>
                   <td className="px-3 py-2">
-                    <input name="sig_rotulo" value={l.rotulo} onChange={(e) => mudar(i, { rotulo: e.target.value })} className={campo} placeholder="Ex.: Respons?vel" />
+                    <input name="sig_rotulo" value={l.rotulo} onChange={(e) => mudar(i, { rotulo: e.target.value })} className={campo} placeholder="Ex.: Responsável" />
                   </td>
                   <td className="px-3 py-2">
                     <input type="hidden" name="sig_obrigatorio" value={l.obrigatorio ? "true" : "false"} />
@@ -194,7 +195,7 @@ export function FormTemplateAssinatura({
               {!linhas.length && (
                 <tr>
                   <td className="px-3 py-4 text-gray-500" colSpan={7}>
-                    Nenhum signat?rio definido. Voc? pode salvar o template sem signat?rios e definir depois.
+                    Nenhum signatário definido. Você pode salvar o template sem signatários e definir depois.
                   </td>
                 </tr>
               )}
@@ -214,7 +215,7 @@ export function FormTemplateAssinatura({
         >
           Visualizar / Gerar PDF
         </button>
-        <span className="text-xs text-gray-500">A visualiza??o usa dados de exemplo nos placeholders.</span>
+        <span className="text-xs text-gray-500">A visualização usa dados de exemplo nos placeholders. Use o botão “+ Local de assinatura” no editor para marcar onde a assinatura deve ficar.</span>
       </div>
     </form>
   );

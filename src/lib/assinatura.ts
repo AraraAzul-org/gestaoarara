@@ -28,7 +28,7 @@ export type AssinaturaPessoa = {
 export type AssinaturaPessoaTipo = { pessoa_id: number; tipo_pessoa_id: number };
 export type AssinaturaPessoaFuncao = { pessoa_id: number; funcao_id: number };
 
-export const SEXOS = ["Feminino", "Masculino", "Outro", "Prefere n?o informar"] as const;
+export const SEXOS = ["Feminino", "Masculino", "Outro", "Prefere não informar"] as const;
 
 export function somenteDigitos(valor: string) {
   return (valor ?? "").replace(/\D/g, "");

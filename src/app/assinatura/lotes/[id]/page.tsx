@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
+import { enviarLinksAssinatura } from "../enviar-links";
 
 export const instant = false;
 
@@ -72,6 +73,13 @@ export default async function LoteDetalhePage({
             <p><span className="font-medium text-gray-900">Data final:</span> {(lote as { data_final: string | null }).data_final ? new Date((lote as { data_final: string }).data_final + "T00:00:00").toLocaleDateString("pt-BR") : "—"}</p>
           </div>
         </div>
+
+        <form action={enviarLinksAssinatura} className="mt-4">
+          <input type="hidden" name="lote_id" value={id} />
+          <button className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+            Enviar links de assinatura
+          </button>
+        </form>
 
         <p className="mt-5 text-xs text-gray-600">{docList.length} documento(s) gerado(s) (PDFs/processos).</p>
         <div className="mt-2 overflow-x-auto rounded border border-gray-200 bg-white">

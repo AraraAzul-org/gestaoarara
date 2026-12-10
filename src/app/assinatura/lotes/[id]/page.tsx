@@ -113,7 +113,11 @@ export default async function LoteDetalhePage({
                       <div className="flex items-center gap-2">
                         <form action={enviarLinkDocumento}>
                           <input type="hidden" name="documento_id" value={d.id} />
-                          <button className="rounded border border-azul px-2 py-1 text-xs font-medium text-azul hover:bg-blue-50">
+                          <button
+                            disabled={d.status === "assinado"}
+                            title={d.status === "assinado" ? "Documento já concluído: não há link a enviar." : "Enviar o link ao próximo signatário"}
+                            className="rounded border border-azul px-2 py-1 text-xs font-medium text-azul hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
                             Enviar link
                           </button>
                         </form>

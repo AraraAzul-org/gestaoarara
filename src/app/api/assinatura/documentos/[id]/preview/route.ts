@@ -22,11 +22,29 @@ export async function GET(
 
   const { data: doc } = await supabase
     .from("assinatura_documento")
-    .select("id, nome_snapshot, cabecalho_html, conteudo_html")
+    .select("id, nome_snapshot, cabecalho_html, conteudo_html, arquivo_atual_path")
     .eq("id", id)
     .maybeSingle();
 
   if (!doc) return NextResponse.json({ erro: "Documento não encontrado." }, { status: 404 });
+
+  // Documento já assinado: mostra exatamente o PDF assinado que está no processo.
+  if (doc.arquivo_atual_path) {
+    const { data: arquivo, error } = await supabase.storage
+      .from("assinatura-documentos")
+      .download(doc.arquivo_atual_path);
+    if (!error && arquivo) {
+      return new NextResponse(arquivo, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": `inline; filename="documento-${id}-assinado.pdf"`,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+    console.error("Não foi possível baixar o PDF assinado", { documento: id, ...(error ?? {}) });
+  }
 
   const cabecalhoHtml = doc.cabecalho_html ?? "";
   const conteudoHtml = doc.conteudo_html ?? "";

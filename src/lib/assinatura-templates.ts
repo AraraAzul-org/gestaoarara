@@ -1,13 +1,3 @@
-export type AssinaturaTemplate = {
-  id: number;
-  nome: string;
-  conteudo: string;
-  cabecalho?: string | null;
-  ativo: boolean;
-  created_at?: string;
-  updated_at?: string;
-};
-
 export type AssinaturaTemplateSignatario = {
   id: number;
   template_id: number;

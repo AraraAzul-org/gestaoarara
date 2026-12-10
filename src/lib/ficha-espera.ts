@@ -62,10 +62,6 @@ export type StatusFichaEspera = {
   ativo: boolean;
 };
 
-/** Chave do parâmetro (ficha_espera_parametro) com o código do status inicial da inscrição. */
-export const PARAM_STATUS_INICIAL = "status_inicial";
-export const STATUS_INICIAL_PADRAO = "lista_espera";
-
 /** Nome editável no catálogo; mantém o fallback antigo quando o banco não tiver a linha. */
 export type MapaRotulosStatus = Record<string, string>;
 

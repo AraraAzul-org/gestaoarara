@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
-import { STATUS_CHAMADA, STATUS_INSCRICAO, aplicarTemplate, type StatusChamada, type StatusInscricao } from "@/lib/ficha-espera";
+import { STATUS_CHAMADA, aplicarTemplate, type StatusChamada, type StatusInscricao } from "@/lib/ficha-espera";
 
 const STATUS_INSCRICAO_POR_CHAMADA: Record<StatusChamada, StatusInscricao> = {
   agendado: "chamado",
@@ -43,18 +43,6 @@ function voltar(tipo: "ok" | "erro", msg: string, extra = ""): never {
 function voltarMensagens(tipo: "ok" | "erro", msg: string): never {
   revalidatePath("/ficha-espera/mensagens");
   redirect(`/ficha-espera/mensagens?${tipo}=${encodeURIComponent(msg)}`);
-}
-
-export async function atualizarStatusInscricao(f: FormData) {
-  const { supabase } = await autorizado();
-  const id = Number(f.get("id"));
-  const status = String(f.get("status") || "");
-  if (!Number.isInteger(id) || id <= 0) voltar("erro", "Inscrição inválida.");
-  if (!STATUS_INSCRICAO.includes(status as (typeof STATUS_INSCRICAO)[number])) voltar("erro", "Status inválido.");
-  const { error } = await supabase.from("ficha_espera_inscricao").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
-  if (error) voltar("erro", error.message || "Não foi possível atualizar o status.", `/${id}`);
-  await supabase.from("ficha_espera_auditoria").insert({ inscricao_id: id, acao: "status_alterado", detalhes: { status } });
-  voltar("ok", "Status atualizado.", `/${id}`);
 }
 
 export async function salvarChamada(f: FormData) {

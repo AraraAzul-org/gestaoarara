@@ -104,8 +104,6 @@ export function itensMenuOrdenados(itens: ItemMenu[] = ITENS_MENU): ItemMenu[] {
 
 export const CHAVES_MENU = ITENS_MENU.map((item) => item.chave);
 
-export const ROTULO_CHAVE = new Map(ITENS_MENU.map((item) => [item.chave, item.rotulo]));
-
 export function primeiraRota(acessos: Set<string>) {
   return ITENS_MENU.find((item) => item.chave !== "inicio" && acessos.has(item.chave))?.href ?? "/sem-acesso";
 }

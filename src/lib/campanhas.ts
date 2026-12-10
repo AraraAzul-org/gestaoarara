@@ -95,16 +95,6 @@ export function linhasDaCampanha(campanha: Campanha | null | undefined): LinhaBl
     .filter((l) => l.folhas > 0 && l.inicio > 0 && l.fim >= l.inicio);
 }
 
-export function linhasDosBlocos(blocos: BlocoCampanha[]): LinhaBloco[] {
-  return [...blocos]
-    .sort((a, b) => a.numero - b.numero)
-    .map((b) => ({
-      folhas: inteiro(b.quantbilhetes),
-      inicio: inteiro(b.numeracaoinicial),
-      fim: inteiro(b.numeracaofinal),
-    }));
-}
-
 export function totalFolhas(blocos: BlocoCampanha[]): number {
   return blocos.reduce((soma, bloco) => soma + inteiro(bloco.quantbilhetes), 0);
 }

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { normalizarCpf, normalizarTexto } from "@/lib/assinatura";
+import { tituloInteligente } from "@/lib/nome";
 
 const ROTA = "/assinatura/pessoas";
 
@@ -27,7 +28,7 @@ function ids(formData: FormData, campo: string) {
 
 export async function salvarPessoa(formData: FormData) {
   const supabase = await autorizado();
-  const nome = normalizarTexto(formData.get("nome"));
+  const nome = tituloInteligente(String(formData.get("nome") ?? ""));
   const id = Number(formData.get("id") ?? 0);
   if (!nome) voltar("erro", "Informe o nome.");
 

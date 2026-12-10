@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { SEXOS, mascaraCpf, type AssinaturaFuncao, type AssinaturaTipoPessoa } from "@/lib/assinatura";
+import { aoDigitarNome, aoSairNome } from "@/lib/nome";
 
 const campo =
   "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20";
@@ -50,7 +51,7 @@ export function FormPessoaAssinatura({
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         <label className="flex flex-col gap-1">
           <span className={rotulo}>Nome *</span>
-          <input name="nome" required defaultValue={valores?.nome ?? ""} className={campo} />
+          <input name="nome" required defaultValue={valores?.nome ?? ""} className={campo} onChange={aoDigitarNome} onBlur={aoSairNome} />
         </label>
         <label className="flex flex-col gap-1">
           <span className={rotulo}>CPF</span>

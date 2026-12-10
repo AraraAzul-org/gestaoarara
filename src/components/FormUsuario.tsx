@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { anosPromessa } from "@/lib/promessa";
+import { aoDigitarNome, aoSairNome } from "@/lib/nome";
 
 type Opcao = { id: number; rotulo: string };
 export type ValoresUsuario = {
@@ -56,7 +57,7 @@ export function FormUsuario(props: {
   return (
     <form action={props.action} className="mt-4 grid gap-3 rounded border border-gray-200 border-l-4 border-l-amarelo bg-white p-4 sm:grid-cols-2">
       <label className="text-sm">Nome *
-        <input name="nome" required defaultValue={v.nome ?? ""} className={campo} />
+        <input name="nome" required defaultValue={v.nome ?? ""} className={campo} onChange={aoDigitarNome} onBlur={aoSairNome} />
       </label>
       <label className="text-sm">Registro *
         <input

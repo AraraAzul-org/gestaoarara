@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { calcularJovem, RAMO_JOVEM } from "@/lib/jovem";
 import { mascaraCpf } from "@/lib/assinatura";
+import { aoDigitarNome, aoSairNome } from "@/lib/nome";
 
 type Opcao = { id: number; rotulo: string };
 type PessoaOpcao = { id: number; nome: string };
@@ -138,7 +139,7 @@ export function FormJovem(props: {
           />
         </label>
         <label className="text-sm">Nome *
-          <input name="nome" required defaultValue={v.nome ?? ""} className={campo} />
+          <input name="nome" required defaultValue={v.nome ?? ""} className={campo} onChange={aoDigitarNome} onBlur={aoSairNome} />
         </label>
         <label className="text-sm">CPF
           <input

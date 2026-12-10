@@ -10,7 +10,7 @@ declare
   resultado text[] := '{}';
   i int;
   p text;
-  particulas text[] := array['de','da','do','das','dos','e','di','du','del','della','van','von','y'];
+  particulas text[] := array['de','da','do','dos','das','e','em','no','na','nos','nas','a','o','os','as','di','du','del','della','van','von','y'];
 begin
   if txt is null then return null; end if;
   palavras := regexp_split_to_array(btrim(txt), '\s+');

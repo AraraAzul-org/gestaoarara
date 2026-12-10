@@ -18,6 +18,7 @@ export function EditorRichTexto({
   minHeightClass = "min-h-[320px]",
   showPlaceholders = true,
   extraPlaceholders = [],
+  onTextoChange,
 }: {
   name: string;
   defaultValue?: string;
@@ -25,6 +26,8 @@ export function EditorRichTexto({
   minHeightClass?: string;
   showPlaceholders?: boolean;
   extraPlaceholders?: string[];
+  /** Chamado a cada alteração com o HTML atual do editor. */
+  onTextoChange?: (html: string) => void;
 }) {
   const editorRef = useRef<HTMLDivElement | null>(null);
   const hiddenRef = useRef<HTMLInputElement | null>(null);
@@ -40,6 +43,7 @@ export function EditorRichTexto({
         html === "<p><br></p>" ||
         html.trim() === "";
       hiddenRef.current.value = vazio ? "" : html;
+      onTextoChange?.(hiddenRef.current.value);
     }
   }
 
@@ -103,25 +107,44 @@ export function EditorRichTexto({
     reader.readAsDataURL(file);
   }
 
+  // Insere um marcador numerado do local da assinatura (Assinatura 1, 2, ...).
+  // Sem campo de texto e sem linha: a assinatura eletrônica substituirá o
+  // marcador. O número corresponde à ordem do signatário no template.
   function inserirMarcadorAssinatura() {
-    const rotulo = window.prompt(
-      "Nome/rótulo do signatário para o marcador (ex.: Responsável, Diretor):",
-      "Assinante",
-    );
-    if (rotulo === null) return;
-    const texto = (rotulo || "Assinante").trim();
-    const safe = texto
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-    const bloco =
-      `<p style="margin-top:28px;margin-bottom:8px;text-align:center;">` +
-      `________________________________________<br/>` +
-      `<span style="font-size:12px;color:#374151;">${safe}</span><br/>` +
-      `<span style="font-size:11px;color:#6b7280;">[LOCAL DA ASSINATURA]</span>` +
-      `</p><p><br/></p>`;
-    editorRef.current?.focus();
-    document.execCommand("insertHTML", false, bloco);
+    const editor = editorRef.current;
+    if (!editor) return;
+
+    // Usa o menor número ainda não presente no documento.
+    const usados = new Set<number>();
+    editor.querySelectorAll("[data-assinatura]").forEach((el) => {
+      const n = Number(el.getAttribute("data-assinatura"));
+      if (Number.isInteger(n) && n > 0) usados.add(n);
+    });
+    let n = 1;
+    while (usados.has(n)) n += 1;
+
+    const span = document.createElement("span");
+    span.setAttribute("data-assinatura", String(n));
+    span.setAttribute("contenteditable", "false");
+    span.textContent = `Assinatura ${n}`;
+    span.style.cssText =
+      "display:inline-block;border:1px dashed #2563eb;background:#eff6ff;color:#1d4ed8;" +
+      "font-size:11px;font-weight:600;padding:1px 8px;border-radius:4px;" +
+      "margin:0 3px;white-space:nowrap;user-select:none;";
+
+    editor.focus();
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && sel.anchorNode && editor.contains(sel.anchorNode)) {
+      const range = sel.getRangeAt(0);
+      range.deleteContents();
+      range.insertNode(span);
+      range.setStartAfter(span);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } else {
+      editor.appendChild(span);
+    }
     sync();
   }
 
@@ -182,7 +205,7 @@ export function EditorRichTexto({
         className={`${minHeightClass} w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm leading-6 text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_img]:max-h-24 [&_img]:max-w-full`}
         data-placeholder={placeholder ?? ""}
       />
-      <p className="text-xs text-gray-500">O conteúdo é salvo com formatação (rich text). Use “+ Local de assinatura” para marcar no documento onde a assinatura deve ficar.</p>
+      <p className="text-xs text-gray-500">O conteúdo é salvo com formatação (rich text). Use “+ Local de assinatura” para inserir o marcador numerado de cada signatário (Assinatura 1, 2, ...); a assinatura eletrônica substituirá esse marcador no PDF.</p>
     </div>
   );
 }

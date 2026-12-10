@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
-import { normalizarTexto } from "@/lib/assinatura-templates";
+import { normalizarTexto, validarMarcadoresAssinatura } from "@/lib/assinatura-templates";
 
 const ROTA = "/assinatura/templates";
 
@@ -104,6 +104,10 @@ async function upsertTemplate(formData: FormData) {
   const signatarios = lerSignatarios(formData);
   if (typeof signatarios === "string") return { erro: signatarios as string };
 
+  // Cada signatário precisa do marcador de local de assinatura no documento.
+  const erroMarcadores = validarMarcadoresAssinatura(signatarios.length, cabecalho, conteudo);
+  if (erroMarcadores) return { erro: erroMarcadores };
+
   let templateId = id;
   if (Number.isInteger(id) && id > 0) {
     const { error } = await supabase
@@ -128,7 +132,9 @@ async function upsertTemplate(formData: FormData) {
   if (delErr) return { erro: "Template salvo, mas não foi possível atualizar os signatários." as const };
 
   if (signatarios.length) {
-    const payload = signatarios.map((s, i) => ({ ...s, template_id: templateId, ordem: s.ordem || i + 1 }));
+    // Normaliza a ordem para 1..N (mantendo a sequência definida), para que
+    // ela corresponda sempre à numeração dos marcadores de local de assinatura.
+    const payload = signatarios.map((s, i) => ({ ...s, template_id: templateId, ordem: i + 1 }));
     const { error: insErr } = await supabase.from("assinatura_template_signatario").insert(payload);
     if (insErr) return { erro: "Template salvo, mas não foi possível salvar os signatários." as const };
   }

@@ -28,13 +28,19 @@ export default async function EditarUsuario({
   const [alvo, u, r, c, s] = await Promise.all([
     supabase.from("usuario").select("*").eq("idusuario", id).maybeSingle(),
     supabase.from("usuario").select("idusuario, nome").neq("idusuario", id).order("nome"),
-    supabase.from("ramo").select("idramo, nome").order("nome"),
+    supabase.from("secao").select("idsecao, nome, idramo, ramo:idramo(nome)").order("nome"),
     supabase.from("cargo").select("idcargo, descricao").order("descricao"),
     supabase.from("situacao").select("idsituacao, situacao").order("idsituacao"),
   ]);
   if (!alvo.data) notFound();
   const { erro, ok } = await searchParams;
   const temAcesso = !!alvo.data.auth_user_id;
+  const secoes = ((r.data ?? []) as Array<{ idsecao: number; nome: string; idramo: number; ramo: { nome: string } | { nome: string }[] | null }>).map((x) => ({
+    id: x.idsecao,
+    rotulo: x.nome,
+    idramo: x.idramo,
+    ramo: Array.isArray(x.ramo) ? (x.ramo[0]?.nome ?? "") : (x.ramo?.nome ?? ""),
+  }));
 
   return (
     <Shell>
@@ -47,7 +53,7 @@ export default async function EditarUsuario({
           action={atualizarUsuario.bind(null, id)}
           botao="Salvar alterações"
           valores={alvo.data}
-          ramos={(r.data ?? []).map((x) => ({ id: x.idramo, rotulo: x.nome }))}
+          secoes={secoes}
           cargos={(c.data ?? []).map((x) => ({ id: x.idcargo, rotulo: x.descricao }))}
           situacoes={(s.data ?? []).map((x) => ({ id: x.idsituacao, rotulo: x.situacao }))}
           apfs={(u.data ?? []).map((x) => ({ id: x.idusuario, rotulo: x.nome }))}

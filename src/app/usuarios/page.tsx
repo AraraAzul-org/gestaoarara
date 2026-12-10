@@ -18,7 +18,7 @@ export default async function Usuarios({
   searchParams: Promise<{
     erro?: string;
     ok?: string;
-    ramo?: string;
+    secao?: string;
     linha?: string;
     cargo?: string;
     situacao?: string;
@@ -29,33 +29,38 @@ export default async function Usuarios({
   if (!eu) redirect("/login");
   if (!eu.acessos.has("usuarios")) redirect("/");
 
-  const { erro, ok, ramo, linha, cargo, situacao } = await searchParams;
+  const { erro, ok, secao, linha, cargo, situacao } = await searchParams;
   const [u, r, c, s] = await Promise.all([
-    supabase.from("usuario").select("idusuario, nome, email, registro, linha, idramo, idcargo, idsituacao, idapf, membrogrupo, ativo, acessocadastros, datainativacao, idusuarioinativacao").order("nome"),
-    supabase.from("ramo").select("idramo, nome").order("nome"),
+    supabase.from("usuario").select("idusuario, nome, email, registro, linha, idramo, idsecao, idcargo, idsituacao, idapf, membrogrupo, ativo, acessocadastros, datainativacao, idusuarioinativacao").order("nome"),
+    supabase.from("secao").select("idsecao, nome, idramo, ramo:idramo(nome)").order("nome"),
     supabase.from("cargo").select("idcargo, descricao").order("descricao"),
     supabase.from("situacao").select("idsituacao, situacao").order("idsituacao"),
   ]);
   const usuarios = u.data ?? [];
-  const ramos = r.data ?? [];
+  const secoes = ((r.data ?? []) as Array<{ idsecao: number; nome: string; idramo: number; ramo: { nome: string } | { nome: string }[] | null }>).map((x) => ({
+    id: x.idsecao,
+    rotulo: x.nome,
+    idramo: x.idramo,
+    ramo: Array.isArray(x.ramo) ? (x.ramo[0]?.nome ?? "") : (x.ramo?.nome ?? ""),
+  }));
   const cargos = c.data ?? [];
   const situacoes = s.data ?? [];
   const nomeUsuario = new Map(usuarios.map((x) => [x.idusuario, x.nome]));
-  const nomeRamo = new Map(ramos.map((x) => [x.idramo, x.nome]));
+  const nomeSecao = new Map(secoes.map((x) => [x.id, x.rotulo]));
   const nomeCargo = new Map(cargos.map((x) => [x.idcargo, x.descricao]));
   const nomeSit = new Map(situacoes.map((x) => [x.idsituacao, x.situacao]));
 
   // Filtros da lista: vazios mostram todos. São lidos da URL para a tela
   // continuar funcionando sem JavaScript.
-  const ramoEscolhido = ramo ? Number(ramo) : null;
+  const secaoEscolhida = secao ? Number(secao) : null;
   const cargoEscolhido = cargo ? Number(cargo) : null;
   const situacaoEscolhida = situacao ? Number(situacao) : null;
   const linhaEscolhida = linha === "Escotista" || linha === "Dirigente" ? linha : null;
-  const temFiltro = !!(ramoEscolhido || cargoEscolhido || situacaoEscolhida || linhaEscolhida);
+  const temFiltro = !!(secaoEscolhida || cargoEscolhido || situacaoEscolhida || linhaEscolhida);
 
   const filtrados = usuarios.filter(
     (x) =>
-      (!ramoEscolhido || x.idramo === ramoEscolhido) &&
+      (!secaoEscolhida || x.idsecao === secaoEscolhida) &&
       (!cargoEscolhido || x.idcargo === cargoEscolhido) &&
       (!situacaoEscolhida || x.idsituacao === situacaoEscolhida) &&
       (!linhaEscolhida || x.linha === linhaEscolhida),
@@ -77,18 +82,18 @@ export default async function Usuarios({
           action={criarUsuario}
           botao="Salvar e ir aos acessos"
           pedirSenha
-          ramos={ramos.map((x) => ({ id: x.idramo, rotulo: x.nome }))}
+          secoes={secoes}
           cargos={cargos.map((x) => ({ id: x.idcargo, rotulo: x.descricao }))}
           situacoes={situacoes.map((x) => ({ id: x.idsituacao, rotulo: x.situacao }))}
           apfs={usuarios.map((x) => ({ id: x.idusuario, rotulo: x.nome }))}
         />
 
         <form className="mt-6 flex flex-wrap items-end gap-2 rounded border border-gray-200 bg-white p-3">
-          <label className="flex flex-col text-sm">Ramo
-            <select name="ramo" defaultValue={ramo ?? ""} className={campo}>
-              <option value="">Todos</option>
-              {ramos.map((x) => (
-                <option key={x.idramo} value={x.idramo}>{x.nome}</option>
+          <label className="flex flex-col text-sm">Seção
+            <select name="secao" defaultValue={secao ?? ""} className={campo}>
+              <option value="">Todas</option>
+              {secoes.map((x) => (
+                <option key={x.id} value={x.id}>{x.rotulo}</option>
               ))}
             </select>
           </label>
@@ -130,7 +135,7 @@ export default async function Usuarios({
           <table className="w-full text-left text-sm">
             <thead className="bg-azul text-white">
               <tr>
-                {["Nome", "Registro", "Linha", "Ramo", "Função", "Situação", "APF", "Grupo", "Acessos", "Status", ""].map((h) => (
+                {["Nome", "Registro", "Linha", "Seção", "Função", "Situação", "APF", "Grupo", "Acessos", "Status", ""].map((h) => (
                   <th key={h} className="p-2 font-medium">{h}</th>
                 ))}
               </tr>
@@ -148,7 +153,7 @@ export default async function Usuarios({
                     <td className="p-2">{x.nome}<div className="text-xs text-gray-500">{x.email}</div></td>
                     <td className="whitespace-nowrap p-2 text-gray-600">{x.registro ?? "—"}</td>
                     <td className="p-2">{x.linha}</td>
-                    <td className="p-2">{nomeRamo.get(x.idramo) ?? "—"}</td>
+                    <td className="p-2">{nomeSecao.get(x.idsecao ?? 0) ?? "—"}</td>
                     <td className="p-2">{nomeCargo.get(x.idcargo) ?? "—"}</td>
                     <td className="p-2">{nomeSit.get(x.idsituacao) ?? "—"}</td>
                     <td className="p-2">{nomeUsuario.get(x.idapf) ?? "—"}</td>

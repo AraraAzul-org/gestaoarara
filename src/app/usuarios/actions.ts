@@ -15,7 +15,9 @@ function ler(f: FormData) {
     email: String(f.get("email") ?? "").trim().toLowerCase(),
     registro: String(f.get("registro") ?? "").trim() || null,
     linha: String(f.get("linha") ?? ""),
-    idramo: num("idramo"),
+    idsecao: num("idsecao"),
+    // O ramo é derivado da seção em completarRamo (a tela não edita o ramo).
+    idramo: null as number | null,
     idcargo: num("idcargo"),
     idsituacao: num("idsituacao"),
     idapf: num("idapf"),
@@ -26,6 +28,15 @@ function ler(f: FormData) {
     ativo: f.get("ativo") === "on",
     acessocadastros: f.get("acessocadastros") === "on",
   };
+}
+
+type SupabaseSrv = Awaited<ReturnType<typeof createClient>>;
+
+// O ramo do associado acompanha a seção escolhida.
+async function completarRamo(supabase: SupabaseSrv, d: ReturnType<typeof ler>) {
+  if (!d.idsecao) return d;
+  const { data } = await supabase.from("secao").select("idramo").eq("idsecao", d.idsecao).maybeSingle();
+  return { ...d, idramo: data?.idramo ?? null };
 }
 
 async function exigirDiretor() {
@@ -58,7 +69,7 @@ const SENHA_CURTA = "A senha deve ter pelo menos 8 caracteres.";
 
 export async function criarUsuario(formData: FormData) {
   const { supabase } = await exigirDiretor();
-  const d = ler(formData);
+  const d = await completarRamo(supabase, ler(formData));
   const senha = String(formData.get("senha") ?? "");
   const volta = (m: string): never => redirect(`/usuarios?erro=${encodeURIComponent(m)}`);
 
@@ -109,7 +120,7 @@ export async function criarUsuario(formData: FormData) {
 
 export async function atualizarUsuario(id: number, formData: FormData) {
   const { supabase, eu } = await exigirDiretor();
-  const d = ler(formData);
+  const d = await completarRamo(supabase, ler(formData));
   const volta = (m: string): never => redirect(`/usuarios/${id}?erro=${encodeURIComponent(m)}`);
 
   const invalido = validar(d);

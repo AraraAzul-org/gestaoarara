@@ -5,11 +5,13 @@ import { anosPromessa } from "@/lib/promessa";
 import { aoDigitarNome, aoSairNome } from "@/lib/nome";
 
 type Opcao = { id: number; rotulo: string };
+type SecaoOpcao = Opcao & { idramo: number; ramo: string };
 export type ValoresUsuario = {
   nome?: string;
   email?: string;
   registro?: string | null;
   linha?: string;
+  idsecao?: number | null;
   idramo?: number | null;
   idcargo?: number | null;
   idsituacao?: number | null;
@@ -37,7 +39,7 @@ function Seletor({ nome, rotulo, opcoes, valor }: { nome: string; rotulo: string
 
 export function FormUsuario(props: {
   action: (formData: FormData) => Promise<void>;
-  ramos: Opcao[];
+  secoes: SecaoOpcao[];
   cargos: Opcao[];
   situacoes: Opcao[];
   apfs: Opcao[];
@@ -46,6 +48,10 @@ export function FormUsuario(props: {
   pedirSenha?: boolean;
 }) {
   const v = props.valores ?? {};
+  const [idsecao, setIdsecao] = useState(String(v.idsecao ?? ""));
+  const secaoAtual = props.secoes.find((s) => String(s.id) === idsecao);
+  const ramoAtual =
+    secaoAtual?.ramo ?? "";
   const [promessa, setPromessa] = useState(v.datapromessa?.slice(0, 10) ?? "");
   const [deducao, setDeducao] = useState(
     v.deducaopromessa === null || v.deducaopromessa === undefined ? "" : String(v.deducaopromessa),
@@ -82,7 +88,24 @@ export function FormUsuario(props: {
         </select>
       </label>
       <Seletor nome="idcargo" rotulo="Função" opcoes={props.cargos} valor={v.idcargo} />
-      <Seletor nome="idramo" rotulo="Ramo" opcoes={props.ramos} valor={v.idramo} />
+      <label className="text-sm">Seção
+        <select name="idsecao" value={idsecao} onChange={(e) => setIdsecao(e.target.value)} className={campo}>
+          <option value="">—</option>
+          {props.secoes.map((o) => (
+            <option key={o.id} value={o.id}>{o.rotulo}</option>
+          ))}
+        </select>
+      </label>
+      <label className="text-sm">Ramo (definido pela seção)
+        <input
+          value={ramoAtual}
+          readOnly
+          tabIndex={-1}
+          aria-readonly="true"
+          placeholder="—"
+          className={`${campo} cursor-default bg-gray-50 text-gray-700`}
+        />
+      </label>
       <Seletor nome="idsituacao" rotulo="Situação" opcoes={props.situacoes} valor={v.idsituacao} />
       <Seletor nome="idapf" rotulo="APF (assessor pessoal de formação)" opcoes={props.apfs} valor={v.idapf} />
 

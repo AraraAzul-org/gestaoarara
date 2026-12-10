@@ -14,7 +14,7 @@ function ler(f: FormData) {
     registro: String(f.get("registro") ?? "").trim(),
     nome: tituloInteligente(String(f.get("nome") ?? "")),
     cpf: cpfDig || null,
-    idramo: num("idramo"),
+    idsecao: num("idsecao"),
     idpessoa: num("idpessoa"),
     dataregistro: data("dataregistro"),
     datanascimento: data("datanascimento"),
@@ -58,7 +58,7 @@ function validar(d: ReturnType<typeof ler>): string | null {
   if (!d.registro) return "Informe o registro.";
   if (!d.nome) return "Informe o nome.";
   if (d.cpf && d.cpf.length !== 11) return "CPF deve ter 11 dígitos.";
-  if (!d.idramo) return "Informe o ramo.";
+  if (!d.idsecao) return "Informe a seção.";
   if (!d.datanascimento) return "Informe a data de nascimento.";
   const deducoes = [d.deducaolobinho, d.deducaoescoteiro, d.deducaosenior, d.deducaopioneiro];
   if (deducoes.some((v) => v !== null && (!Number.isInteger(v) || v < 0))) {

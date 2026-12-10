@@ -1,4 +1,15 @@
-export type CampoCadastro = { nome: string; rotulo: string; tipo: "texto" | "bool" };
+export type CampoCadastro =
+  | { nome: string; rotulo: string; tipo: "texto" | "bool" }
+  | {
+      nome: string;
+      rotulo: string;
+      tipo: "selecao";
+      // Tabela de onde vêm as opções do select.
+      opcoesTabela: string;
+      opcoesChave: string;
+      opcoesRotulo: string;
+    };
+
 export type ConfigCadastro = {
   chave: string;
   rota: string;
@@ -16,6 +27,24 @@ export const CADASTROS: Record<string, ConfigCadastro> = {
     titulo: "Ramos",
     ajuda: "Ramos do grupo escoteiro (Filhotes, Lobinho, Escoteiro...).",
     campos: [{ nome: "nome", rotulo: "Nome", tipo: "texto" }],
+  },
+  secao: {
+    chave: "idsecao",
+    rota: "/secoes",
+    chaveMenu: "secoes",
+    titulo: "Seções",
+    ajuda: "Seções do grupo escoteiro. Cada seção deve estar vinculada a um ramo.",
+    campos: [
+      { nome: "nome", rotulo: "Nome da seção", tipo: "texto" },
+      {
+        nome: "idramo",
+        rotulo: "Ramo",
+        tipo: "selecao",
+        opcoesTabela: "ramo",
+        opcoesChave: "idramo",
+        opcoesRotulo: "nome",
+      },
+    ],
   },
   cargo: {
     chave: "idcargo",

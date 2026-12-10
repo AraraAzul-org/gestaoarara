@@ -24,7 +24,7 @@ type JovemLinha = {
   idjovem: number;
   nome: string;
   registro: string | null;
-  idramo: number | null;
+  idsecao: number | null;
   dataregistro: string | null;
   dataacolhida: string | null;
   datapassagemlobinho: string | null;
@@ -99,7 +99,7 @@ export default async function Promessas({
     todosOsRamos || (ramoEscolhido !== null && idramo === ramoEscolhido);
   const ramoFiltro = todosOsRamos ? "todos" : ramoEscolhido === null ? "" : String(ramoEscolhido);
 
-  const [adultosBruto, jovensBruto, ramos] = await Promise.all([
+  const [adultosBruto, jovensBruto, ramos, secoesBruto] = await Promise.all([
     supabase
       .from("usuario")
       .select("idusuario, nome, registro, idramo, datapromessa, deducaopromessa, datasituacao")
@@ -108,14 +108,20 @@ export default async function Promessas({
     supabase
       .from("jovem")
       .select(
-        "idjovem, nome, registro, idramo, dataregistro, dataacolhida, datapassagemlobinho, datapromessalobinho, deducaolobinho, datapassagemescoteiro, datapromessaescoteiro, deducaoescoteiro, datapassagemsenior, datapromessasenior, deducaosenior, datapassagempioneiro, datapromessapioneiro, deducaopioneiro",
+        "idjovem, nome, registro, idsecao, dataregistro, dataacolhida, datapassagemlobinho, datapromessalobinho, deducaolobinho, datapassagemescoteiro, datapromessaescoteiro, deducaoescoteiro, datapassagemsenior, datapromessasenior, deducaosenior, datapassagempioneiro, datapromessapioneiro, deducaopioneiro",
       )
       .eq("ativo", true),
     supabase.from("ramo").select("idramo, nome").order("nome"),
+    supabase.from("secao").select("idsecao, idramo"),
   ]);
 
   const listaRamos = (ramos.data ?? []) as Array<{ idramo: number; nome: string }>;
   const nomeRamo = new Map(listaRamos.map((x) => [x.idramo, x.nome]));
+  // Ramo de cada seção (o jovem se vincula à seção).
+  const ramoDaSecao = new Map(
+    ((secoesBruto.data ?? []) as Array<{ idsecao: number; idramo: number }>).map((s) => [s.idsecao, s.idramo]),
+  );
+  const ramoDoJovem = (j: JovemLinha) => (j.idsecao != null ? ramoDaSecao.get(j.idsecao) ?? null : null);
 
   const fim = fimMesAtualBR();
   const adultos = (adultosBruto.data ?? []) as Adulto[];
@@ -140,15 +146,15 @@ export default async function Promessas({
     }));
 
   const linhasJovens: Linha[] = jovens
-    .filter((j) => incluirNoRamo(j.idramo))
-    .map((j) => ({ j, calculo: calcularJovem(j, fim), data: dataPromessaOuAcolhida(j) }))
+    .filter((j) => incluirNoRamo(ramoDoJovem(j)))
+    .map((j) => ({ j, ramo: ramoDoJovem(j), calculo: calcularJovem({ ...j, idramo: ramoDoJovem(j) }, fim), data: dataPromessaOuAcolhida({ ...j, idramo: ramoDoJovem(j) }) }))
     .filter(({ data }) => !!data && mesDaData(data) === mesEscolhido)
     .sort((a, b) => ordenarPorNome(a.j, b.j))
-    .map(({ j, calculo, data }) => ({
+    .map(({ j, ramo: ramoJ, calculo, data }) => ({
       tipo: "Jovem",
       nome: j.nome,
       registro: j.registro,
-      idramo: j.idramo,
+      idramo: ramoJ,
       data,
       deducao: calculo.deducaoTotal,
       anosPromessa: calculo.anosPromessa,
@@ -172,13 +178,13 @@ export default async function Promessas({
         dataRegistro: a.datasituacao,
       })),
     ...jovens
-      .filter((j) => incluirNoRamo(j.idramo) && !dataPromessaOuAcolhida(j))
+      .filter((j) => incluirNoRamo(ramoDoJovem(j)) && !dataPromessaOuAcolhida({ ...j, idramo: ramoDoJovem(j) }))
       .map((j) => ({
         tipo: "Jovem" as const,
         nome: j.nome,
         registro: j.registro,
-        idramo: j.idramo,
-        situacao: j.idramo === RAMO_JOVEM.filhotes ? "Sem acolhida" : "Sem promessa",
+        idramo: ramoDoJovem(j),
+        situacao: ramoDoJovem(j) === RAMO_JOVEM.filhotes ? "Sem acolhida" : "Sem promessa",
         dataRegistro: j.dataregistro,
       })),
   ].sort(ordenarPorNome);

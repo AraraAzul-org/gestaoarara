@@ -26,11 +26,17 @@ export default async function EditarJovem({
 
   const [alvo, r, pRes] = await Promise.all([
     supabase.from("jovem").select("*").eq("idjovem", id).maybeSingle(),
-    supabase.from("ramo").select("idramo, nome").order("nome"),
+    supabase.from("secao").select("idsecao, nome, idramo, ramo:idramo(nome)").order("nome"),
     supabase.from("assinatura_pessoa").select("id, nome").eq("ativo", true).order("nome"),
   ]);
   if (!alvo.data) notFound();
   const { erro, ok } = await searchParams;
+  const secoes = ((r.data ?? []) as Array<{ idsecao: number; nome: string; idramo: number; ramo: { nome: string } | { nome: string }[] | null }>).map((s) => ({
+    id: s.idsecao,
+    rotulo: s.nome,
+    idramo: s.idramo,
+    ramo: Array.isArray(s.ramo) ? (s.ramo[0]?.nome ?? "") : (s.ramo?.nome ?? ""),
+  }));
 
   return (
     <Shell>
@@ -43,7 +49,7 @@ export default async function EditarJovem({
           action={atualizarJovem.bind(null, id)}
           botao="Salvar alterações"
           valores={alvo.data}
-          ramos={(r.data ?? []).map((x) => ({ id: x.idramo, rotulo: x.nome }))}
+          secoes={secoes}
           pessoas={((pRes.data ?? []) as Array<{ id: number; nome: string }>).map((p) => ({ id: p.id, nome: p.nome }))}
         />
       </main>

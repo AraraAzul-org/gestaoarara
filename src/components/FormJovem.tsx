@@ -6,13 +6,14 @@ import { mascaraCpf } from "@/lib/assinatura";
 import { aoDigitarNome, aoSairNome } from "@/lib/nome";
 
 type Opcao = { id: number; rotulo: string };
+type SecaoOpcao = Opcao & { idramo: number; ramo: string };
 type PessoaOpcao = { id: number; nome: string };
 
 export type ValoresJovem = {
   registro?: string | null;
   nome?: string | null;
   cpf?: string | null;
-  idramo?: number | null;
+  idsecao?: number | null;
   idpessoa?: number | null;
   dataregistro?: string | null;
   datanascimento?: string | null;
@@ -70,13 +71,15 @@ function RamoBloco({
 
 export function FormJovem(props: {
   action: (formData: FormData) => Promise<void>;
-  ramos: Opcao[];
+  secoes: SecaoOpcao[];
   pessoas?: PessoaOpcao[];
   valores?: ValoresJovem;
   botao: string;
 }) {
   const v = props.valores ?? {};
-  const [idramo, setIdramo] = useState(String(v.idramo ?? ""));
+  const [idsecao, setIdsecao] = useState(String(v.idsecao ?? ""));
+  const secaoAtual = props.secoes.find((s) => String(s.id) === idsecao);
+  const idramo = secaoAtual ? String(secaoAtual.idramo) : "";
   const [cpf, setCpf] = useState(mascaraCpf(v.cpf ?? ""));
   const [datas, setDatas] = useState<Record<string, string>>({
     dataacolhida: v.dataacolhida?.slice(0, 10) ?? "",
@@ -117,7 +120,9 @@ export function FormJovem(props: {
     [datas, deducoes, idramo],
   );
 
-  const ramoAtual = Object.entries(RAMO_JOVEM).find(([, id]) => String(id) === idramo)?.[0];
+  const ramoAtual = secaoAtual?.ramo
+    ? Object.entries(RAMO_JOVEM).find(([, id]) => id === secaoAtual.idramo)?.[0]
+    : undefined;
   const somaRamos = (Object.keys(calculo.anosPorRamo) as Array<keyof typeof calculo.anosPorRamo>)
     .map((r) => `${r[0].toUpperCase()}${r.slice(1)}: ${calculo.anosPorRamo[r] ?? "—"}`)
     .join(" · ");
@@ -150,19 +155,29 @@ export function FormJovem(props: {
             className={campo}
           />
         </label>
-        <label className="text-sm">Ramo *
+        <label className="text-sm">Seção *
           <select
-            name="idramo"
+            name="idsecao"
             required
-            value={idramo}
-            onChange={(e) => setIdramo(e.target.value)}
+            value={idsecao}
+            onChange={(e) => setIdsecao(e.target.value)}
             className={campo}
           >
             <option value="" disabled>Selecione</option>
-            {props.ramos.map((o) => (
+            {props.secoes.map((o) => (
               <option key={o.id} value={o.id}>{o.rotulo}</option>
             ))}
           </select>
+        </label>
+        <label className="text-sm">Ramo (definido pela seção)
+          <input
+            value={secaoAtual?.ramo ?? ""}
+            readOnly
+            tabIndex={-1}
+            aria-readonly="true"
+            placeholder="—"
+            className={`${campo} cursor-default bg-gray-50 text-gray-700`}
+          />
         </label>
         <label className="text-sm">Pessoa vinculada (opcional)
           <select

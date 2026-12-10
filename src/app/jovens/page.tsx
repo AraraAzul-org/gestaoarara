@@ -16,7 +16,7 @@ type Jovem = {
   idjovem: number;
   registro: string;
   nome: string;
-  idramo: number | null;
+  idsecao: number | null;
   datanascimento: string | null;
   ativo: boolean;
   datainativacao: string | null;
@@ -31,7 +31,7 @@ export default async function Jovens({
     nome?: string;
     inativos?: string;
     buscar?: string;
-    ramo?: string;
+    secao?: string;
   }>;
 }) {
   const supabase = await createClient();
@@ -43,29 +43,41 @@ export default async function Jovens({
   const { erro, ok } = params;
   const nomeBusca = (params.nome ?? "").trim();
   const mostrarInativos = params.inativos === "1" || params.inativos === "on";
-  // Dirigente escolhe o ramo; quem não é dirigente fica preso ao próprio ramo.
-  const ramoPedido = params.ramo ? Number(params.ramo) : null;
-  const ramoEscolhido = eu.dirigente
-    ? ramoPedido && Number.isInteger(ramoPedido)
-      ? ramoPedido
+  // Dirigente escolhe a seção; quem não é dirigente fica preso às seções do próprio ramo.
+  const secaoPedida = params.secao ? Number(params.secao) : null;
+  const secaoEscolhida = eu.dirigente
+    ? secaoPedida && Number.isInteger(secaoPedida)
+      ? secaoPedida
       : null
-    : eu.idramo;
+    : null;
   // A lista só aparece depois que a pessoa clica em Pesquisar.
   const pesquisou = "buscar" in params;
 
   const [r, pRes] = await Promise.all([
-    supabase.from("ramo").select("idramo, nome").order("nome"),
+    supabase.from("secao").select("idsecao, nome, idramo, ramo:idramo(nome)").order("nome"),
     supabase.from("assinatura_pessoa").select("id, nome").eq("ativo", true).order("nome"),
   ]);
-  const ramos = (r.data ?? []) as Array<{ idramo: number; nome: string }>;
+  const secoes = ((r.data ?? []) as Array<{ idsecao: number; nome: string; idramo: number; ramo: { nome: string } | { nome: string }[] | null }>).map((s) => ({
+    id: s.idsecao,
+    rotulo: s.nome,
+    idramo: s.idramo,
+    ramo: Array.isArray(s.ramo) ? (s.ramo[0]?.nome ?? "") : (s.ramo?.nome ?? ""),
+  }));
   const pessoas = ((pRes.data ?? []) as Array<{ id: number; nome: string }>).map((p) => ({ id: p.id, nome: p.nome }));
-  const nomeRamo = new Map(ramos.map((x) => [x.idramo, x.nome]));
+  const nomeSecao = new Map(secoes.map((x) => [x.id, x.rotulo]));
+
+  // Para quem não é dirigente: todas as seções do ramo do associado.
+  const secoesDoMeuRamo = eu.idramo !== null ? secoes.filter((s) => s.idramo === eu.idramo).map((s) => s.id) : [];
 
   let jovens: Jovem[] = [];
   if (pesquisou) {
     let consulta = supabase.from("jovem").select("*").order("nome");
     if (!mostrarInativos) consulta = consulta.eq("ativo", true);
-    if (ramoEscolhido !== null) consulta = consulta.eq("idramo", ramoEscolhido);
+    if (eu.dirigente) {
+      if (secaoEscolhida !== null) consulta = consulta.eq("idsecao", secaoEscolhida);
+    } else {
+      consulta = consulta.in("idsecao", secoesDoMeuRamo.length ? secoesDoMeuRamo : [-1]);
+    }
     const j = await consulta;
     jovens = ((j.data ?? []) as Jovem[]).filter(
       (x) => !nomeBusca || semAcento(x.nome).includes(semAcento(nomeBusca)),
@@ -87,7 +99,7 @@ export default async function Jovens({
         <FormJovem
           action={criarJovem}
           botao="Cadastrar"
-          ramos={ramos.map((x) => ({ id: x.idramo, rotulo: x.nome }))}
+          secoes={secoes}
           pessoas={pessoas}
         />
 
@@ -103,11 +115,11 @@ export default async function Jovens({
           </label>
           {eu.dirigente && (
             <label className="flex min-w-48 flex-col text-sm">
-              Ramo
-              <select name="ramo" defaultValue={ramoPedido ?? ""} className={campo}>
-                <option value="">Todos os ramos</option>
-                {ramos.map((x) => (
-                  <option key={x.idramo} value={x.idramo}>{x.nome}</option>
+              Seção
+              <select name="secao" defaultValue={secaoPedida ?? ""} className={campo}>
+                <option value="">Todas as seções</option>
+                {secoes.map((x) => (
+                  <option key={x.id} value={x.id}>{x.rotulo}</option>
                 ))}
               </select>
             </label>
@@ -146,7 +158,7 @@ export default async function Jovens({
             <table className="w-full text-left text-sm">
               <thead className="bg-azul text-white">
                 <tr>
-                  {["Nome", "Registro", "Ramo", "Nascimento", "Status", ""].map((h) => (
+                  {["Nome", "Registro", "Seção", "Nascimento", "Status", ""].map((h) => (
                     <th key={h} className="p-2 font-medium">{h}</th>
                   ))}
                 </tr>
@@ -156,7 +168,7 @@ export default async function Jovens({
                   <tr key={x.idjovem}>
                     <td className="p-2">{x.nome}</td>
                     <td className="whitespace-nowrap p-2 text-gray-600">{x.registro}</td>
-                    <td className="p-2">{nomeRamo.get(x.idramo ?? 0) ?? "—"}</td>
+                    <td className="p-2">{nomeSecao.get(x.idsecao ?? 0) ?? "—"}</td>
                     <td className="whitespace-nowrap p-2 text-gray-600">{dataBR(x.datanascimento)}</td>
                     <td className="p-2">
                       {x.ativo ? (

@@ -113,6 +113,7 @@ type PessoaBruta = {
 type Pessoa = { idusuario: number; nome: string; situacao: string; datasituacao: string | null };
 type Ramo = { idramo: number; nome: string };
 type RegistroRamo = { idramo: number | null };
+type JovemRegistro = { idsecao: number | null };
 
 type PromessaAdulto = {
   idusuario: number;
@@ -128,7 +129,7 @@ type PromessaJovem = {
   idjovem: number;
   nome: string;
   registro: string | null;
-  idramo: number | null;
+  idsecao: number | null;
   dataregistro: string | null;
   dataacolhida: string | null;
   datapassagemlobinho: string | null;
@@ -195,7 +196,7 @@ export default async function Home() {
   const ramoEscolhido = eu.escotista ? eu.idramo : null;
   const verFichaEspera = eu.acessos.has("fichaespera");
 
-  const [pessoasBrutas, situacoes, avaliacao, ramos, jovensBruto, campanhaIniciada, fichaEsperaBruta, fichaEsperaStatusNome] = await Promise.all([
+  const [pessoasBrutas, situacoes, avaliacao, ramos, jovensBruto, secoesBruto, campanhaIniciada, fichaEsperaBruta, fichaEsperaStatusNome] = await Promise.all([
     verResultados
       ? supabase
           .from("usuario")
@@ -217,11 +218,11 @@ export default async function Home() {
       ? supabase.from("ramo").select("idramo, nome").order("nome")
       : Promise.resolve({ data: [] as Ramo[] }),
     verJovens
-      ? (() => {
-          const consulta = supabase.from("jovem").select("idramo").eq("ativo", true);
-          return ramoEscolhido !== null ? consulta.eq("idramo", ramoEscolhido) : consulta;
-        })()
-      : Promise.resolve({ data: [] as RegistroRamo[] }),
+      ? supabase.from("jovem").select("idsecao").eq("ativo", true)
+      : Promise.resolve({ data: [] as JovemRegistro[] }),
+    verJovens
+      ? supabase.from("secao").select("idsecao, idramo")
+      : Promise.resolve({ data: [] as { idsecao: number; idramo: number }[] }),
     eu.dirigente ? carregarCampanhaIniciada(supabase) : Promise.resolve(null),
     verFichaEspera
       ? supabase
@@ -293,9 +294,23 @@ export default async function Home() {
   const adultosPorRamo = distribuirPorRamo((pessoasBrutas.data ?? []) as RegistroRamo[]);
 
   const contagemJovens = new Map<number, number>();
-  ((jovensBruto.data ?? []) as RegistroRamo[]).forEach((jovem) => {
-    if (jovem.idramo != null) {
-      contagemJovens.set(jovem.idramo, (contagemJovens.get(jovem.idramo) ?? 0) + 1);
+  const secaoRamo = new Map(
+    ((secoesBruto.data ?? []) as { idsecao: number; idramo: number }[]).map((s) => [s.idsecao, s.idramo]),
+  );
+  const secoesDoRamoEscolhido =
+    ramoEscolhido !== null
+      ? new Set(
+          ((secoesBruto.data ?? []) as { idsecao: number; idramo: number }[])
+            .filter((s) => s.idramo === ramoEscolhido)
+            .map((s) => s.idsecao),
+        )
+      : null;
+  ((jovensBruto.data ?? []) as JovemRegistro[]).forEach((jovem) => {
+    if (jovem.idsecao == null) return;
+    if (secoesDoRamoEscolhido && !secoesDoRamoEscolhido.has(jovem.idsecao)) return;
+    const ramoDoJovem = secaoRamo.get(jovem.idsecao);
+    if (ramoDoJovem != null) {
+      contagemJovens.set(ramoDoJovem, (contagemJovens.get(ramoDoJovem) ?? 0) + 1);
     }
   });
   const rotuloRamoEscolhido =
@@ -337,6 +352,8 @@ export default async function Home() {
     const idramo = eu.idramo ?? -1;
     const mes = mesAtualBR();
     const fim = fimMesAtualBR();
+    const { data: secoesRamoData } = await supabase.from("secao").select("idsecao").eq("idramo", idramo);
+    const secoesRamo = (secoesRamoData ?? []).map((s: { idsecao: number }) => s.idsecao);
     const [adultosBruto, jovensBruto, ramo] = await Promise.all([
       supabase
         .from("usuario")
@@ -347,10 +364,10 @@ export default async function Home() {
       supabase
         .from("jovem")
         .select(
-          "idjovem, nome, registro, idramo, dataregistro, dataacolhida, datapassagemlobinho, datapromessalobinho, deducaolobinho, datapassagemescoteiro, datapromessaescoteiro, deducaoescoteiro, datapassagemsenior, datapromessasenior, deducaosenior, datapassagempioneiro, datapromessapioneiro, deducaopioneiro",
+          "idjovem, nome, registro, idsecao, dataregistro, dataacolhida, datapassagemlobinho, datapromessalobinho, deducaolobinho, datapassagemescoteiro, datapromessaescoteiro, deducaoescoteiro, datapassagemsenior, datapromessasenior, deducaosenior, datapassagempioneiro, datapromessapioneiro, deducaopioneiro",
         )
         .eq("ativo", true)
-        .eq("idramo", idramo),
+        .in("idsecao", secoesRamo.length ? secoesRamo : [-1]),
       eu.idramo
         ? supabase.from("ramo").select("nome").eq("idramo", eu.idramo).maybeSingle()
         : Promise.resolve({ data: null }),
@@ -372,13 +389,17 @@ export default async function Home() {
       }));
 
     const linhasJovens: LinhaPromessa[] = ((jovensBruto.data ?? []) as PromessaJovem[])
-      .map((j) => ({ j, calculo: calcularJovem(j, fim), data: dataPromessaOuAcolhida(j) }))
+      .map((j) => ({
+        j,
+        calculo: calcularJovem({ ...j, idramo }, fim),
+        data: dataPromessaOuAcolhida({ ...j, idramo }),
+      }))
       .filter(({ data }) => !!data && mesDaData(data) === mes)
       .map(({ j, calculo, data }) => ({
         tipo: "Jovem",
         nome: j.nome,
         registro: j.registro,
-        idramo: j.idramo,
+        idramo,
         data,
         deducao: calculo.deducaoTotal,
         anosPromessa: calculo.anosPromessa,
@@ -402,13 +423,13 @@ export default async function Home() {
           situacao: "Sem promessa",
         })),
       ...((jovensBruto.data ?? []) as PromessaJovem[])
-        .filter((j) => !dataPromessaOuAcolhida(j))
+        .filter((j) => !dataPromessaOuAcolhida({ ...j, idramo }))
         .map((j) => ({
           tipo: "Jovem" as const,
           nome: j.nome,
           registro: j.registro,
           dataRegistro: j.dataregistro,
-          situacao: j.idramo === RAMO_JOVEM.filhotes ? "Sem acolhida" : "Sem promessa",
+          situacao: idramo === RAMO_JOVEM.filhotes ? "Sem acolhida" : "Sem promessa",
         })),
     ].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }));
   }

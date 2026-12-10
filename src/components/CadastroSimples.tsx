@@ -17,10 +17,12 @@ function Campos({
   campos,
   valores,
   comRotulo = false,
+  opcoes,
 }: {
   campos: CampoCadastro[];
   valores?: Record<string, string | number | boolean>;
   comRotulo?: boolean;
+  opcoes: Map<string, { valor: string; rotulo: string }[]>;
 }) {
   return (
     <>
@@ -34,6 +36,21 @@ function Campos({
               className="size-4 rounded border-gray-300 accent-azul"
             />
             <span className={comRotulo ? undefined : "sr-only"}>{c.rotulo}</span>
+          </label>
+        ) : c.tipo === "selecao" ? (
+          <label key={c.nome} className="flex min-w-48 flex-1 flex-col gap-1">
+            <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
+            <select
+              name={c.nome}
+              required
+              defaultValue={valores ? String(valores[c.nome] ?? "") : ""}
+              className={campo}
+            >
+              <option value="" disabled>Selecione</option>
+              {(opcoes.get(c.nome) ?? []).map((o) => (
+                <option key={o.valor} value={o.valor}>{o.rotulo}</option>
+              ))}
+            </select>
           </label>
         ) : (
           <label key={c.nome} className="flex min-w-48 flex-1 flex-col gap-1">
@@ -70,6 +87,23 @@ export async function CadastroSimples({
   const linhas = (data ?? []) as Record<string, string | number | boolean>[];
   const campoNome = cfg.campos.find((c) => c.tipo === "texto")?.nome ?? cfg.chave;
 
+  // Opções dos campos de seleção (ex.: Ramo no cadastro de Seções).
+  const opcoes = new Map<string, { valor: string; rotulo: string }[]>();
+  for (const c of cfg.campos) {
+    if (c.tipo !== "selecao") continue;
+    const { data: op } = await supabase
+      .from(c.opcoesTabela)
+      .select("*")
+      .order(c.opcoesRotulo);
+    opcoes.set(
+      c.nome,
+      ((op ?? []) as Record<string, unknown>[]).map((o) => ({
+        valor: String(o[c.opcoesChave]),
+        rotulo: String(o[c.opcoesRotulo]),
+      })),
+    );
+  }
+
   return (
     <Shell>
       <main className="max-w-3xl p-4">
@@ -91,7 +125,7 @@ export async function CadastroSimples({
           className="mt-5 flex flex-wrap items-end gap-2 rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white p-4 shadow-sm"
         >
           <input type="hidden" name="tabela" value={tabela} />
-          <Campos campos={cfg.campos} comRotulo />
+          <Campos campos={cfg.campos} comRotulo opcoes={opcoes} />
           <button className={btn}>Adicionar</button>
         </form>
 
@@ -107,7 +141,7 @@ export async function CadastroSimples({
               <form action={salvarSimples} className="flex min-w-0 flex-1 flex-wrap items-end gap-2">
                 <input type="hidden" name="tabela" value={tabela} />
                 <input type="hidden" name="id" value={String(l[cfg.chave])} />
-                <Campos campos={cfg.campos} valores={l} />
+                <Campos campos={cfg.campos} valores={l} opcoes={opcoes} />
                 <button className={`${btn} acoes-linha`}>Salvar</button>
               </form>
               <details className="relative">

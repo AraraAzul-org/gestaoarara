@@ -13,6 +13,7 @@ export type PessoaFormValores = {
   id?: number;
   cpf?: string | null;
   nome?: string | null;
+  email?: string | null;
   data_nascimento?: string | null;
   sexo?: string | null;
   naturalidade?: string | null;
@@ -60,6 +61,10 @@ export function FormPessoaAssinatura({
             placeholder="000.000.000-00"
             className={campo}
           />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className={rotulo}>E-mail *</span>
+          <input name="email" required type="email" defaultValue={valores?.email ?? ""} className={campo} placeholder="exemplo@dominio.com" />
         </label>
         <label className="flex flex-col gap-1">
           <span className={rotulo}>Data de nascimento</span>
@@ -133,7 +138,7 @@ export function FormPessoaAssinatura({
       </div>
 
       <p className="mt-2 text-xs text-gray-600">
-        * Nome obrigatório. CPF opcional (quando informado, deve ter 11 dígitos). Vínculo com usuário é opcional e é o único ponto de contato com o controle de acesso do sistema.
+        * Nome e e-mail obrigatórios. CPF opcional (quando informado, deve ter 11 dígitos). Vínculo com usuário é opcional e é o único ponto de contato com o controle de acesso do sistema.
       </p>
       <button className={`${btn} mt-3`}>{rotuloBotao}</button>
     </form>

@@ -33,7 +33,7 @@ export default async function PessoasAssinaturaPage({
   let pessoasQuery = supabase
     .from("assinatura_pessoa")
     .select(
-      "id, cpf, nome, data_nascimento, sexo, naturalidade, fone, endereco_completo, profissao, numero_registro, idusuario, ativo",
+      "id, cpf, nome, email, data_nascimento, sexo, naturalidade, fone, endereco_completo, profissao, numero_registro, idusuario, ativo",
     )
     .order("nome");
   if (termo) pessoasQuery = pessoasQuery.ilike("nome", `%${termo}%`);
@@ -142,6 +142,7 @@ export default async function PessoasAssinaturaPage({
             <thead className="bg-gray-50 text-left text-gray-700">
               <tr>
                 <th className="px-3 py-2">Nome</th>
+                <th className="px-3 py-2">E-mail</th>
                 <th className="px-3 py-2">CPF</th>
                 <th className="px-3 py-2">Fone</th>
                 <th className="px-3 py-2">Tipos</th>
@@ -155,6 +156,7 @@ export default async function PessoasAssinaturaPage({
               {pessoas.map((p) => (
                 <tr key={p.id} className="border-t align-top">
                   <td className="px-3 py-2 font-medium text-gray-900">{p.nome}</td>
+                  <td className="px-3 py-2">{p.email || "—"}</td>
                   <td className="px-3 py-2 whitespace-nowrap">{p.cpf ? mascaraCpf(p.cpf) : "—"}</td>
                   <td className="px-3 py-2">{p.fone || "—"}</td>
                   <td className="px-3 py-2">
@@ -193,7 +195,7 @@ export default async function PessoasAssinaturaPage({
               ))}
               {!pessoas.length && (
                 <tr>
-                  <td className="px-3 py-4 text-gray-500" colSpan={8}>Nenhuma pessoa encontrada.</td>
+                  <td className="px-3 py-4 text-gray-500" colSpan={9}>Nenhuma pessoa encontrada.</td>
                 </tr>
               )}
             </tbody>

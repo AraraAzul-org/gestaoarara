@@ -31,6 +31,10 @@ export async function salvarPessoa(formData: FormData) {
   const id = Number(formData.get("id") ?? 0);
   if (!nome) voltar("erro", "Informe o nome.");
 
+  const email = normalizarTexto(formData.get("email"));
+  if (!email) voltar("erro", "Informe o e-mail.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) voltar("erro", "E-mail inválido.");
+
   const cpf = normalizarCpf(formData.get("cpf"));
   if (cpf && cpf.length !== 11) voltar("erro", "CPF deve ter 11 dígitos.");
 
@@ -42,6 +46,7 @@ export async function salvarPessoa(formData: FormData) {
 
   const dados = {
     nome,
+    email,
     cpf,
     data_nascimento: normalizarTexto(formData.get("data_nascimento")),
     sexo: normalizarTexto(formData.get("sexo")),

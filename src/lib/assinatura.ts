@@ -14,6 +14,7 @@ export type AssinaturaPessoa = {
   id: number;
   cpf: string | null;
   nome: string;
+  email: string | null;
   data_nascimento: string | null;
   sexo: string | null;
   naturalidade: string | null;

@@ -1,7 +1,11 @@
-import { LojaEmConstrucao } from "@/components/LojaEmConstrucao";
+import { CadastroSimples } from "@/components/CadastroSimples";
 
 export const instant = false;
 
-export default function Pagina() {
-  return <LojaEmConstrucao chave="loja_categorias" titulo="Categorias (Loja)" etapa="Etapa 2 (cadastros)" />;
+export default function Pagina({
+  searchParams,
+}: {
+  searchParams: Promise<{ ok?: string; erro?: string }>;
+}) {
+  return <CadastroSimples tabela="categoria" searchParams={searchParams} />;
 }

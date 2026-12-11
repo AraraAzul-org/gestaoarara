@@ -65,4 +65,12 @@ export const CADASTROS: Record<string, ConfigCadastro> = {
     ajuda: "Situações da formação do adulto, na ordem em que foram cadastradas.",
     campos: [{ nome: "situacao", rotulo: "Situação", tipo: "texto" }],
   },
+  categoria: {
+    chave: "id_categoria",
+    rota: "/loja/categorias",
+    chaveMenu: "loja_categorias",
+    titulo: "Categorias (Loja)",
+    ajuda: "Categorias dos produtos da loja. Não é possível excluir uma categoria com produtos vinculados.",
+    campos: [{ nome: "descricao", rotulo: "Descrição", tipo: "texto" }],
+  },
 };

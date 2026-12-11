@@ -102,6 +102,25 @@ export function FormPedidoLoja({
         </div>
       </div>
 
+      <div className="flex flex-wrap items-end gap-2 rounded border border-dashed border-gray-300 bg-gray-50 p-3">
+        <label className="flex min-w-60 flex-col gap-1 text-sm">
+          <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Produto</span>
+          <select value={novoProduto} onChange={(e) => setNovoProduto(e.target.value)} className={campo}>
+            <option value="">Selecione...</option>
+            {disponiveis.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.descricao} (estoque: {p.quant_estoque})
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Quantidade</span>
+          <input type="number" min={1} step={1} value={novaQtd} onChange={(e) => setNovaQtd(e.target.value)} className={`${campo} w-24`} />
+        </label>
+        <button type="button" onClick={adicionar} className={btnSec}>Adicionar item</button>
+      </div>
+
       <div className="overflow-x-auto rounded border border-gray-200">
         <table className="min-w-full text-sm">
           <thead className="bg-gray-50 text-left text-gray-700">
@@ -158,25 +177,6 @@ export function FormPedidoLoja({
             )}
           </tbody>
         </table>
-      </div>
-
-      <div className="flex flex-wrap items-end gap-2 rounded border border-dashed border-gray-300 bg-gray-50 p-3">
-        <label className="flex min-w-60 flex-col gap-1 text-sm">
-          <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Produto</span>
-          <select value={novoProduto} onChange={(e) => setNovoProduto(e.target.value)} className={campo}>
-            <option value="">Selecione...</option>
-            {disponiveis.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.descricao} (estoque: {p.quant_estoque})
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Quantidade</span>
-          <input type="number" min={1} step={1} value={novaQtd} onChange={(e) => setNovaQtd(e.target.value)} className={`${campo} w-24`} />
-        </label>
-        <button type="button" onClick={adicionar} className={btnSec}>Adicionar item</button>
       </div>
     </form>
   );

@@ -1,8 +1,8 @@
 // Lista canônica dos itens de menu. A chave é o que fica gravada em
 // public.usuario_menu e é usada tanto no menu quanto nos guards das rotas.
 // Ordem dos grupos na tela de liberações. Na barra lateral o Dashboard vem
-// primeiro e os grupos recolhíveis seguem em Avaliação, Cadastros, Lista de Espera, Assinaturas e Log.
-export const MENU_GRUPOS = ["Avaliação", "Cadastros", "Lista de Espera", "Assinaturas", "Log", "Geral"] as const;
+// primeiro e os grupos recolhíveis seguem em Avaliação, Cadastros, Lista de Espera, Assinaturas, Loja e Log.
+export const MENU_GRUPOS = ["Avaliação", "Cadastros", "Lista de Espera", "Assinaturas", "Loja", "Log", "Geral"] as const;
 
 export type ItemMenu = {
   chave: string;
@@ -44,6 +44,12 @@ export const ITENS_MENU: ItemMenu[] = [
   { chave: "assinatura_templates", rotulo: "Templates", href: "/assinatura/templates", grupo: "Assinaturas" },
   { chave: "assinatura_lotes", rotulo: "Lote de documentos", href: "/assinatura/lotes", grupo: "Assinaturas" },
   { chave: "assinatura_documentos", rotulo: "Documentos", href: "/assinatura/documentos", grupo: "Assinaturas" },
+  { chave: "loja_categorias", rotulo: "Categorias", href: "/loja/categorias", grupo: "Loja" },
+  { chave: "loja_produtos", rotulo: "Produtos", href: "/loja/produtos", grupo: "Loja" },
+  { chave: "loja_pedidos", rotulo: "Pedidos", href: "/loja/pedidos", grupo: "Loja" },
+  { chave: "loja_consulta", rotulo: "Consulta de pedidos", href: "/loja/consulta", grupo: "Loja" },
+  { chave: "loja_compras", rotulo: "Compras", href: "/loja/compras", grupo: "Loja" },
+  { chave: "loja_faltantes", rotulo: "Faltantes", href: "/loja/faltantes", grupo: "Loja" },
   {
     chave: "entregablocos",
     rotulo: "Entrega de blocos",

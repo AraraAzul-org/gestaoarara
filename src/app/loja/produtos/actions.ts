@@ -37,13 +37,13 @@ export async function salvarProduto(f: FormData) {
   const supabase = await autorizado();
   const id = Number(f.get("id") ?? 0);
   const descricao = String(f.get("descricao") ?? "").trim();
-  const idCategoria = Number(f.get("id_categoria") ?? 0);
+  const idCategoria = String(f.get("id_categoria") ?? "").trim();
+  if (!idCategoria) voltar("erro", "Selecione a categoria.");
   const preco = Number(String(f.get("preco") ?? "0").replace(",", "."));
   const status = f.get("status") === "I" ? "I" : "A";
   const removerImagem = f.get("remover_imagem") === "on";
 
   if (!descricao) voltar("erro", "Informe a descrição do produto.");
-  if (!Number.isInteger(idCategoria) || idCategoria <= 0) voltar("erro", "Selecione a categoria.");
   if (!Number.isFinite(preco) || preco < 0) voltar("erro", "Preço inválido.");
 
   const dados = { descricao, id_categoria: idCategoria, preco, status };

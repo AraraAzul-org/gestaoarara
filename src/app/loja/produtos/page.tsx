@@ -12,11 +12,11 @@ const campo =
 const rotulo = "text-[11px] font-medium uppercase tracking-wide text-gray-600";
 const btn = "rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro";
 
-type Categoria = { id_categoria: number; descricao: string };
+type Categoria = { id_categoria: string; descricao: string };
 type Produto = {
   id_produto: number;
   descricao: string;
-  id_categoria: number;
+  id_categoria: string;
   quant_estoque: number;
   preco: number | string;
   status: string;

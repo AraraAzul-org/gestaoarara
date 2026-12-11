@@ -50,6 +50,7 @@ export default async function ConsultaJovemPage({
       { data: usuariosData, error: usuariosErr },
       { data: secoesData },
       { data: ramosData },
+      { data: pessoasAssinaturaData },
     ] = await Promise.all([
       supabase
         .from("jovem")
@@ -65,6 +66,7 @@ export default async function ConsultaJovemPage({
         .limit(1000),
       supabase.from("secao").select("idsecao, idramo"),
       supabase.from("ramo").select("idramo, nome"),
+      supabase.from("assinatura_pessoa").select("idusuario, cpf").not("idusuario", "is", null),
     ]);
     erro = jovensErr?.message ?? usuariosErr?.message ?? null;
 
@@ -73,6 +75,13 @@ export default async function ConsultaJovemPage({
     );
     const nomeRamo = new Map(
       ((ramosData ?? []) as { idramo: number; nome: string }[]).map((r) => [r.idramo, r.nome]),
+    );
+    // O cadastro de associado não guarda CPF: ele pode existir no cadastro de
+    // pessoa da assinatura, quando houver vínculo.
+    const cpfPorUsuario = new Map(
+      ((pessoasAssinaturaData ?? []) as { idusuario: number | null; cpf: string | null }[])
+        .filter((p) => p.idusuario != null && p.cpf)
+        .map((p) => [Number(p.idusuario), String(p.cpf)]),
     );
 
     const termoNorm = normalizar(termo);
@@ -117,7 +126,7 @@ export default async function ConsultaJovemPage({
         tipo: "Associado",
         registro: u.registro ?? "",
         nome: u.nome,
-        cpf: null,
+        cpf: cpfPorUsuario.get(u.idusuario) ?? null,
         ramo: idramo != null ? (nomeRamo.get(idramo) ?? null) : null,
         nascimento: null,
         dataPromessa: u.datapromessa,

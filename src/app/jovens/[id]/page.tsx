@@ -13,7 +13,7 @@ export default async function EditarJovem({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ erro?: string; ok?: string }>;
+  searchParams: Promise<{ erro?: string; ok?: string; retorno?: string }>;
 }) {
   const { id: idTexto } = await params;
   const id = Number(idTexto);
@@ -30,7 +30,7 @@ export default async function EditarJovem({
     supabase.from("assinatura_pessoa").select("id, nome").eq("ativo", true).order("nome"),
   ]);
   if (!alvo.data) notFound();
-  const { erro, ok } = await searchParams;
+  const { erro, ok, retorno } = await searchParams;
   const secoes = ((r.data ?? []) as Array<{ idsecao: number; nome: string; idramo: number; ramo: { nome: string } | { nome: string }[] | null }>).map((s) => ({
     id: s.idsecao,
     rotulo: s.nome,
@@ -50,6 +50,7 @@ export default async function EditarJovem({
           botao="Salvar alterações"
           valores={alvo.data}
           secoes={secoes}
+          retorno={retorno}
           pessoas={((pRes.data ?? []) as Array<{ id: number; nome: string }>).map((p) => ({ id: p.id, nome: p.nome }))}
         />
       </main>

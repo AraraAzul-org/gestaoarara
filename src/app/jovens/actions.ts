@@ -86,7 +86,13 @@ export async function criarJovem(formData: FormData) {
 export async function atualizarJovem(id: number, formData: FormData) {
   const { supabase, eu } = await exigirCadastro();
   const d = ler(formData);
-  const volta = (m: string): never => redirect(`/jovens/${id}?erro=${encodeURIComponent(m)}`);
+  // Filtro da listagem para voltar à mesma consulta depois de salvar.
+  const retornoBruto = String(formData.get("retorno") ?? "");
+  const retorno = /^[\w%=&.+-]*$/.test(retornoBruto) ? retornoBruto : "";
+  const volta = (m: string): never =>
+    redirect(
+      `/jovens/${id}?erro=${encodeURIComponent(m)}${retorno ? `&retorno=${encodeURIComponent(retorno)}` : ""}`,
+    );
 
   const invalido = validar(d);
   if (invalido) volta(invalido);
@@ -110,5 +116,5 @@ export async function atualizarJovem(id: number, formData: FormData) {
     .select("idjovem");
   if (error || !data?.length) volta(msgErro(error));
   revalidatePath("/jovens");
-  redirect("/jovens?ok=salvo");
+  redirect(`/jovens?${retorno ? `${retorno}&` : ""}ok=salvo`);
 }

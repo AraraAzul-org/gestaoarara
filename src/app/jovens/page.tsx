@@ -84,6 +84,16 @@ export default async function Jovens({
     );
   }
 
+  // Filtro atual, para a listagem ser restaurada depois de editar e salvar.
+  const filtro = new URLSearchParams();
+  if (pesquisou) {
+    if (nomeBusca) filtro.set("nome", nomeBusca);
+    if (secaoPedida) filtro.set("secao", String(secaoPedida));
+    if (mostrarInativos) filtro.set("inativos", "1");
+    filtro.set("buscar", "1");
+  }
+  const retorno = filtro.toString();
+
   return (
     <Shell>
       <main className="w-full p-4">
@@ -189,7 +199,7 @@ export default async function Jovens({
                     </td>
                     <td className="p-2">
                       <Link
-                        href={`/jovens/${x.idjovem}`}
+                        href={`/jovens/${x.idjovem}${retorno ? `?retorno=${encodeURIComponent(retorno)}` : ""}`}
                         className="rounded bg-azul px-2.5 py-1 text-xs font-medium text-white hover:bg-azul-escuro"
                       >
                         Editar

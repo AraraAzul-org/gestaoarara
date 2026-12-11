@@ -75,6 +75,8 @@ export function FormJovem(props: {
   pessoas?: PessoaOpcao[];
   valores?: ValoresJovem;
   botao: string;
+  /** Filtro da listagem que deve ser restaurado após salvar (ex.: nome=...&secao=...). */
+  retorno?: string;
 }) {
   const v = props.valores ?? {};
   const [idsecao, setIdsecao] = useState(String(v.idsecao ?? ""));
@@ -132,6 +134,7 @@ export function FormJovem(props: {
       action={props.action}
       className="mt-4 grid gap-3 rounded border border-gray-200 border-l-4 border-l-amarelo bg-white p-4 sm:grid-cols-2"
     >
+      {props.retorno ? <input type="hidden" name="retorno" value={props.retorno} /> : null}
       <div className="grid gap-3 sm:col-span-2 sm:grid-cols-3">
         <label className="text-sm">Registro *
           <input

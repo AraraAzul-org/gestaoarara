@@ -75,8 +75,8 @@ export const ITENS_MENU: ItemMenu[] = [
     href: "/campanha",
     grupo: "Cadastros",
   },
-  { chave: "avaliacoes", rotulo: "Avaliações", href: "/avaliacoes", grupo: "Cadastros" },
-  { chave: "perguntas", rotulo: "Questionários", href: "/perguntas", grupo: "Cadastros" },
+  { chave: "avaliacoes", rotulo: "Avaliações", href: "/avaliacoes", grupo: "Avaliação" },
+  { chave: "perguntas", rotulo: "Questionários", href: "/perguntas", grupo: "Avaliação" },
   { chave: "lencoscadastro", rotulo: "Lenços", href: "/lencos/cadastro", grupo: "Cadastros" },
   {
     chave: "minhas-avaliacoes",

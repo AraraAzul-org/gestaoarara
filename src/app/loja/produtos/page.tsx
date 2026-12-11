@@ -145,6 +145,7 @@ export default async function ProdutosPage({
           <table className="min-w-full text-sm">
             <thead className="bg-gray-50 text-left text-gray-700">
               <tr>
+                <th className="px-3 py-2">Imagem</th>
                 <th className="px-3 py-2">Produto</th>
                 <th className="px-3 py-2">Categoria</th>
                 <th className="px-3 py-2">Preço</th>
@@ -155,7 +156,20 @@ export default async function ProdutosPage({
             </thead>
             <tbody>
               {produtos.map((p) => (
-                <tr key={p.id_produto} className="border-t align-top">
+                <tr key={p.id_produto} className="border-t align-middle">
+                  <td className="px-3 py-2">
+                    {p.tem_imagem ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={`/api/loja/produto/${p.id_produto}/imagem`}
+                        alt=""
+                        loading="lazy"
+                        className="h-10 w-10 rounded border border-gray-200 bg-white object-contain p-0.5"
+                      />
+                    ) : (
+                      <span className="text-xs text-gray-400">—</span>
+                    )}
+                  </td>
                   <td className="px-3 py-2 font-medium text-gray-900">{p.descricao}</td>
                   <td className="px-3 py-2">{nomeCategoria(p.categoria)}</td>
                   <td className="px-3 py-2 whitespace-nowrap">{moeda(p.preco)}</td>
@@ -189,7 +203,7 @@ export default async function ProdutosPage({
               ))}
               {!produtos.length && (
                 <tr>
-                  <td className="px-3 py-4 text-gray-500" colSpan={6}>Nenhum produto cadastrado.</td>
+                  <td className="px-3 py-4 text-gray-500" colSpan={7}>Nenhum produto cadastrado.</td>
                 </tr>
               )}
             </tbody>

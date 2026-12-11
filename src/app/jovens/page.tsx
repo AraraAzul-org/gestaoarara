@@ -98,6 +98,11 @@ export default async function Jovens({
     <Shell>
       <main className="w-full p-4">
         <h1 className="text-xl font-semibold text-azul">Cadastro de jovens</h1>
+        <div className="mt-2">
+          <Link href="/jovens/consulta" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+            Consulta por registro
+          </Link>
+        </div>
 
         {erro && <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{erro}</p>}
         {ok && (

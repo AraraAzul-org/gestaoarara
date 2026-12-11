@@ -16,6 +16,7 @@ const INDICE = [
   ["lencos", "Lenços"],
   ["cadastros", "Cadastros"],
   ["campanhas", "Campanhas e rifas"],
+  ["loja", "Loja: pedidos, compras e estoque"],
   ["minhas-avaliacoes", "Minhas Avaliações"],
   ["meu-ppf", "Meu PPF"],
   ["meus-assessorados", "Meus Assessorados"],
@@ -530,6 +531,42 @@ export default async function Ajuda() {
           <Nota titulo="Importante">
             A liberação <strong>Log de Backup</strong> vale no menu, na rota e na leitura da tabela no banco. Quem já
             tinha Log de Acesso recebeu essa liberação automaticamente na atualização.
+          </Nota>
+        </Secao>
+
+        <Secao id="loja" titulo="Loja: pedidos, compras e estoque" rota="/loja/pedidos">
+          <p>
+            Controla o estoque dos produtos, os pedidos dos ramos e as compras que repõem o estoque. O valor dos
+            itens serve só para saber quanto cada ramo consumiu: não há pagamento no sistema.
+          </p>
+          <Itens>
+            <li>
+              <strong>Categorias e Produtos</strong>: cadastros da loja. A imagem do produto é opcional (JPG/PNG,
+              até 1 MB) e o estoque nunca é editado por ali: só muda por compra, atendimento ou estorno.
+            </li>
+            <li>
+              <strong>Pedidos</strong>: monte o pedido com os produtos e as quantidades. Pode pedir mais do que o
+              estoque. Dirigente escolhe a seção do pedido; os demais pedem para a própria seção.
+            </li>
+            <li>
+              <strong>Consulta de pedidos</strong>: abre com os pedidos abertos e permite filtrar por status,
+              período e ramo (dirigente). Ao abrir um pedido, o dirigente pode atender, cancelar ou estornar cada
+              item; o pedido encerra sozinho quando não há mais pendência e reabre se houver estorno.
+            </li>
+            <li>
+              <strong>Compras</strong>: a compra nasce como rascunho (não mexe no estoque). Ao atualizar, as
+              quantidades entram no estoque. Só dirigente pode reabrir ou excluir, e o estoque é recomposto com
+              bloqueio se ficar negativo.
+            </li>
+            <li>
+              <strong>Faltantes</strong>: mostra produtos cujo pendente nos pedidos abertos supera o estoque,
+              para apoiar as compras. É só consulta.
+            </li>
+          </Itens>
+          <Nota titulo="Importante">
+            As permissões da Loja são separadas por menu (Categorias, Produtos, Pedidos, Consulta de pedidos, Compras
+            e Faltantes) e são liberadas em Usuário → acessos. Dirigente atende, cancela e estorna; usuário comum
+            vê apenas os pedidos do seu ramo.
           </Nota>
         </Secao>
 

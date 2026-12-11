@@ -76,42 +76,47 @@ export function FormUsuario(props: {
         />
         <span className="block text-xs text-gray-500">Carteira escoteira, até 15 caracteres.</span>
       </label>
+      <Seletor nome="idsituacao" rotulo="Situação" opcoes={props.situacoes} valor={v.idsituacao} />
       <label className="text-sm">E-mail *
         <input name="email" type="email" required defaultValue={v.email ?? ""} className={campo} />
         <span className="block text-xs text-gray-500">O login do associado usa este e-mail; ao alterar, o acesso também muda.</span>
       </label>
-      <label className="text-sm">Linha de atuação *
-        <select name="linha" required defaultValue={v.linha ?? ""} className={campo}>
-          <option value="" disabled>Selecione</option>
-          <option>Escotista</option>
-          <option>Dirigente</option>
-        </select>
-      </label>
-      <Seletor nome="idcargo" rotulo="Função" opcoes={props.cargos} valor={v.idcargo} />
-      <label className="text-sm">Seção
-        <select name="idsecao" value={idsecao} onChange={(e) => setIdsecao(e.target.value)} className={campo}>
-          <option value="">—</option>
-          {props.secoes.map((o) => (
-            <option key={o.id} value={o.id}>{o.rotulo}</option>
-          ))}
-        </select>
-      </label>
-      <label className="text-sm">Ramo (definido pela seção)
-        <input
-          value={ramoAtual}
-          readOnly
-          tabIndex={-1}
-          aria-readonly="true"
-          placeholder="—"
-          className={`${campo} cursor-default bg-gray-50 text-gray-700`}
-        />
-      </label>
-      <Seletor nome="idsituacao" rotulo="Situação" opcoes={props.situacoes} valor={v.idsituacao} />
+
+      <div className="grid gap-3 sm:col-span-2 sm:grid-cols-4">
+        <label className="text-sm">Linha de atuação *
+          <select name="linha" required defaultValue={v.linha ?? ""} className={campo}>
+            <option value="" disabled>Selecione</option>
+            <option>Escotista</option>
+            <option>Dirigente</option>
+          </select>
+        </label>
+        <Seletor nome="idcargo" rotulo="Função" opcoes={props.cargos} valor={v.idcargo} />
+        <label className="text-sm">Seção
+          <select name="idsecao" value={idsecao} onChange={(e) => setIdsecao(e.target.value)} className={campo}>
+            <option value="">—</option>
+            {props.secoes.map((o) => (
+              <option key={o.id} value={o.id}>{o.rotulo}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm">Ramo (definido pela seção)
+          <input
+            value={ramoAtual}
+            readOnly
+            tabIndex={-1}
+            aria-readonly="true"
+            placeholder="—"
+            maxLength={30}
+            className={`${campo} cursor-default bg-gray-50 text-gray-700`}
+          />
+        </label>
+      </div>
+
       <Seletor nome="idapf" rotulo="APF (assessor pessoal de formação)" opcoes={props.apfs} valor={v.idapf} />
 
       <div className="grid gap-3 sm:col-span-2 sm:grid-cols-4">
         <label className="text-sm">Data da situação
-          <input name="datasituacao" type="date" defaultValue={v.datasituacao?.slice(0, 10) ?? ""} className={campo} />
+          <input name="datasituacao" type="date" defaultValue={v.datasituacao?.slice(0, 10) ?? ""} className={`${campo} max-w-[170px]`} />
         </label>
         <label className="text-sm">Data da promessa
           <input
@@ -119,7 +124,7 @@ export function FormUsuario(props: {
             type="date"
             value={promessa}
             onChange={(e) => setPromessa(e.target.value)}
-            className={campo}
+            className={`${campo} max-w-[170px]`}
           />
         </label>
         <label className="text-sm">Dedução (anos)
@@ -132,7 +137,7 @@ export function FormUsuario(props: {
             placeholder="0"
             value={deducao}
             onChange={(e) => setDeducao(e.target.value)}
-            className={campo}
+            className={`${campo} max-w-24`}
           />
         </label>
         <label className="text-sm">Anos de promessa
@@ -142,7 +147,7 @@ export function FormUsuario(props: {
             tabIndex={-1}
             aria-readonly="true"
             placeholder="—"
-            className={`${campo} cursor-default bg-gray-50 text-gray-700`}
+            className={`${campo} max-w-24 cursor-default bg-gray-50 text-gray-700`}
           />
         </label>
       </div>

@@ -122,7 +122,10 @@ export default async function Usuarios({
           </label>
           <button className={btn}>Filtrar</button>
           {temFiltro && (
-            <Link href="/usuarios" className="pb-1.5 text-sm text-azul underline">
+            <Link
+              href="/usuarios"
+              className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro"
+            >
               Limpar filtro
             </Link>
           )}
@@ -135,7 +138,7 @@ export default async function Usuarios({
           <table className="w-full text-left text-sm">
             <thead className="bg-azul text-white">
               <tr>
-                {["Nome", "Registro", "Linha", "Seção", "Função", "Situação", "APF", "Grupo", "Acessos", "Status", ""].map((h) => (
+                {["Nome", "Registro", "Linha", "Seção", "Função", "Situação", "APF", "Grupo", "Status", "Acessos", ""].map((h) => (
                   <th key={h} className="p-2 font-medium">{h}</th>
                 ))}
               </tr>
@@ -159,11 +162,6 @@ export default async function Usuarios({
                     <td className="p-2">{nomeUsuario.get(x.idapf) ?? "—"}</td>
                     <td className="p-2">{x.membrogrupo ? "Sim" : "Não"}</td>
                     <td className="p-2">
-                      <Link href={`/usuarios/${x.idusuario}/acessos`} className="text-azul underline">
-                        Definir
-                      </Link>
-                    </td>
-                    <td className="p-2">
                       {x.ativo ? (
                         "Ativo"
                       ) : (
@@ -178,7 +176,22 @@ export default async function Usuarios({
                         </span>
                       )}
                     </td>
-                    <td className="p-2"><Link href={`/usuarios/${x.idusuario}`} className="text-azul underline">Editar</Link></td>
+                    <td className="p-2">
+                      <Link
+                        href={`/usuarios/${x.idusuario}/acessos`}
+                        className="rounded bg-azul px-2.5 py-1 text-xs font-medium text-white hover:bg-azul-escuro"
+                      >
+                        Definir
+                      </Link>
+                    </td>
+                    <td className="p-2">
+                      <Link
+                        href={`/usuarios/${x.idusuario}`}
+                        className="rounded bg-azul px-2.5 py-1 text-xs font-medium text-white hover:bg-azul-escuro"
+                      >
+                        Editar
+                      </Link>
+                    </td>
                   </tr>
                 ))
               )}

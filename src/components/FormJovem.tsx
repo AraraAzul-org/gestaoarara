@@ -46,7 +46,7 @@ function Data({ nome, rotulo, valor, obrigatoria = false }: { nome: string; rotu
         type="date"
         required={obrigatoria}
         defaultValue={valor?.slice(0, 10) ?? ""}
-        className={campo}
+        className={`${campo} max-w-[170px]`}
       />
     </label>
   );
@@ -60,7 +60,7 @@ function RamoBloco({
   children: React.ReactNode;
 }) {
   return (
-    <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-4">
+    <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-4 [&_input[type=date]]:max-w-[170px]">
       <legend className="text-xs font-semibold uppercase tracking-wide text-gray-500 sm:col-span-4">
         {titulo}
       </legend>
@@ -133,14 +133,14 @@ export function FormJovem(props: {
       className="mt-4 grid gap-3 rounded border border-gray-200 border-l-4 border-l-amarelo bg-white p-4 sm:grid-cols-2"
     >
       <div className="grid gap-3 sm:col-span-2 sm:grid-cols-3">
-        <label className="text-sm">Registro * (alfanumérico)
+        <label className="text-sm">Registro *
           <input
             name="registro"
             required
-            maxLength={30}
+            maxLength={20}
             autoComplete="off"
             defaultValue={v.registro ?? ""}
-            className={campo}
+            className={`${campo} max-w-40`}
           />
         </label>
         <label className="text-sm">Nome *
@@ -152,7 +152,7 @@ export function FormJovem(props: {
             value={cpf}
             onChange={(e) => setCpf(mascaraCpf(e.target.value))}
             placeholder="000.000.000-00"
-            className={campo}
+            className={`${campo} max-w-44`}
           />
         </label>
         <label className="text-sm">Seção *
@@ -176,7 +176,8 @@ export function FormJovem(props: {
             tabIndex={-1}
             aria-readonly="true"
             placeholder="—"
-            className={`${campo} cursor-default bg-gray-50 text-gray-700`}
+            maxLength={30}
+            className={`${campo} max-w-[30ch] cursor-default bg-gray-50 text-gray-700`}
           />
         </label>
         <label className="text-sm">Pessoa vinculada (opcional)
@@ -185,7 +186,7 @@ export function FormJovem(props: {
             defaultValue={v.idpessoa ?? ""}
             className={campo}
           >
-            <option value="">Sem v?nculo</option>
+            <option value="">Sem vínculo</option>
             {(props.pessoas ?? []).map((p) => (
               <option key={p.id} value={p.id}>{p.nome}</option>
             ))}
@@ -198,7 +199,7 @@ export function FormJovem(props: {
             name="datamedalhabonservicos"
             type="date"
             defaultValue={v.datamedalhabonservicos?.slice(0, 10) ?? ""}
-            className={campo}
+            className={`${campo} max-w-[170px]`}
           />
         </label>
       </div>

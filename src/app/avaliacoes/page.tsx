@@ -129,7 +129,7 @@ export default async function Avaliacoes({
         {ok && <p className="mt-3 rounded bg-green-50 p-2 text-sm text-green-800">{ok}</p>}
 
         <details className="mt-4 rounded border border-gray-200 bg-white p-3 text-sm">
-          <summary className="cursor-pointer text-azul underline">Nova avaliação</summary>
+          <summary className={`${btn} inline-flex cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden`}>Nova avaliação</summary>
           {!questionarios.length ? (
             <p className="mt-3 text-gray-600">
               Cadastre um questionário antes de criar uma avaliação.

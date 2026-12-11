@@ -133,7 +133,10 @@ export default async function Jovens({
           </button>
           <input type="hidden" name="buscar" value="1" />
           {pesquisou && (
-            <Link href="/jovens" className="pb-1.5 text-sm text-azul underline">
+            <Link
+              href="/jovens"
+              className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro"
+            >
               Limpar filtro
             </Link>
           )}
@@ -185,7 +188,12 @@ export default async function Jovens({
                       )}
                     </td>
                     <td className="p-2">
-                      <Link href={`/jovens/${x.idjovem}`} className="text-azul underline">Editar</Link>
+                      <Link
+                        href={`/jovens/${x.idjovem}`}
+                        className="rounded bg-azul px-2.5 py-1 text-xs font-medium text-white hover:bg-azul-escuro"
+                      >
+                        Editar
+                      </Link>
                     </td>
                   </tr>
                 ))}

@@ -76,7 +76,7 @@ export default async function CadastrarLenco({
                     <td className="p-2">{txt(lenco.nomeescoteiroarara)}</td>
                     <td className="p-2">{txt(lenco.nomeatividade)}</td>
                     <td className="p-2">
-                      <Link href={`/lencos/${lenco.idlenco}`} className="text-azul underline">Editar</Link>
+                      <Link href={`/lencos/${lenco.idlenco}`} className="rounded bg-azul px-2.5 py-1 text-xs font-medium text-white hover:bg-azul-escuro">Editar</Link>
                     </td>
                   </tr>
                 ))

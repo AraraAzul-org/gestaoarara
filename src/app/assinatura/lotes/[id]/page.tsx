@@ -63,7 +63,7 @@ export default async function LoteDetalhePage({
     <Shell>
       <main className="p-4">
         <div className="mb-4 flex items-center gap-3">
-          <Link href="/assinatura/lotes" className="text-sm text-azul underline">← Voltar</Link>
+          <Link href="/assinatura/lotes" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">← Voltar</Link>
           <h1 className="text-xl font-semibold text-azul">Lote {loteNumero ?? `#${id}`}</h1>
         </div>
         {sp.erro && <p className="mb-3 rounded bg-red-50 p-2 text-sm text-red-700">{sp.erro}</p>}

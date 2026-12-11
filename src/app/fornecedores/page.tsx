@@ -67,7 +67,7 @@ export default async function Fornecedores({
               Buscar
             </button>
             {termo && (
-              <Link href="/fornecedores" className="px-2 py-1.5 text-sm text-azul underline">
+              <Link href="/fornecedores" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
                 Limpar
               </Link>
             )}

@@ -11,6 +11,15 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
+/* Padrão dos formulários: título acima e campo abaixo. Em labels comuns o
+   campo ocupa a linha inteira; labels flex (checkbox, radio, filtros em linha)
+   não são afetados. */
+label > input:not([type="checkbox"]):not([type="radio"]),
+label > select,
+label > textarea {
+  display: block;
+}
+
 /* Ações das linhas de cadastro: só aparecem ao passar o mouse ou focar a linha.
    Em telas sem hover (toque), ficam sempre visíveis. */
 .acoes-linha {

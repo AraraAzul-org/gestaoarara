@@ -105,7 +105,7 @@ export default async function Acessolog({
           </label>
           <button className={btn}>Consultar</button>
           {pesquisou && (
-            <Link href="/acessolog" className="pb-1.5 text-sm text-azul underline">
+            <Link href="/acessolog" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
               Limpar filtro
             </Link>
           )}

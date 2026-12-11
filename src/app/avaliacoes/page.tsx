@@ -160,7 +160,7 @@ export default async function Avaliacoes({
                 <span className={`rounded bg-white px-2 py-0.5 text-xs font-medium ${st.classe}`}>{st.rotulo}</span>
                 {rascunho && (
                   <details className="text-sm text-gray-900">
-                    <summary className="cursor-pointer text-white underline">Editar</summary>
+                    <summary className="cursor-pointer list-none rounded bg-white px-2.5 py-1 text-xs font-semibold text-azul hover:bg-blue-50 [&::-webkit-details-marker]:hidden">Editar</summary>
                     <form action={salvarAvaliacao} className="mt-1 grid gap-2 rounded bg-white p-2 sm:grid-cols-2">
                       <input type="hidden" name="idavaliacao" value={av.idavaliacao} />
                       <Campos valores={av} questionarios={questionarios} />
@@ -172,7 +172,7 @@ export default async function Avaliacoes({
                 )}
                 {!rascunho && (
                   <details className="text-sm text-gray-900">
-                    <summary className="cursor-pointer text-white underline">Editar PPF</summary>
+                    <summary className="cursor-pointer list-none rounded bg-white px-2.5 py-1 text-xs font-semibold text-azul hover:bg-blue-50 [&::-webkit-details-marker]:hidden">Editar PPF</summary>
                     <form action={alternarPpf} className="mt-1 rounded bg-white p-2 text-gray-900">
                       <input type="hidden" name="idavaliacao" value={av.idavaliacao} />
                       <label className="flex items-center gap-2">

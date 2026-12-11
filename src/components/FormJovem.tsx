@@ -60,8 +60,8 @@ function RamoBloco({
   children: React.ReactNode;
 }) {
   return (
-    <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-4 [&_input[type=date]]:max-w-[170px]">
-      <legend className="text-xs font-semibold uppercase tracking-wide text-gray-500 sm:col-span-4">
+    <fieldset className="grid gap-3 rounded border border-gray-200 p-3 sm:grid-cols-2 [&_input[type=date]]:max-w-[170px] [&_input[type=number]]:max-w-24">
+      <legend className="text-xs font-semibold uppercase tracking-wide text-gray-500">
         {titulo}
       </legend>
       {children}
@@ -209,6 +209,7 @@ export function FormJovem(props: {
         Ativo (ao desmarcar, o sistema registra a data e quem inativou)
       </label>
 
+      <div className="grid gap-3 sm:col-span-2 lg:grid-cols-2">
       <RamoBloco titulo="Filhotes">
         <label className="text-sm">Data de acolhida
           <input
@@ -219,7 +220,7 @@ export function FormJovem(props: {
             className={campo}
           />
         </label>
-        <p className="text-xs text-gray-500 sm:col-span-3">
+        <p className="text-xs text-gray-500 sm:col-span-2">
           Filhotes não tem promessa nem dedução: vale a data de acolhida.
         </p>
       </RamoBloco>
@@ -359,6 +360,7 @@ export function FormJovem(props: {
           />
         </label>
       </RamoBloco>
+      </div>
 
       <div className="grid gap-3 sm:col-span-2 sm:grid-cols-3">
         <label className="text-sm">Anos de promessa (prévia)

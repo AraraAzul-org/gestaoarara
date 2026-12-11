@@ -136,7 +136,7 @@ export default async function DocumentosAssinaturaPage({
             Filtrar
           </button>
           {temFiltro && (
-            <Link href="/assinatura/documentos" className="px-2 py-1.5 text-sm text-azul underline">
+            <Link href="/assinatura/documentos" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
               Limpar
             </Link>
           )}

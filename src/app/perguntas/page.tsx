@@ -186,7 +186,7 @@ export default async function Perguntas({
               <span className="rounded bg-white px-2 py-0.5 text-xs text-gray-700">Inativo</span>
             )}
             <details className="text-sm text-gray-900">
-              <summary className="cursor-pointer text-white underline">Editar</summary>
+              <summary className="cursor-pointer list-none rounded bg-white px-2.5 py-1 text-xs font-semibold text-azul hover:bg-blue-50 [&::-webkit-details-marker]:hidden">Editar</summary>
               <form action={salvarQuestionario} className="mt-1 flex flex-wrap items-center gap-2 rounded bg-white p-2">
                 <input type="hidden" name="idquestionario" value={selecionado.idquestionario} />
                 <input name="descricao" required defaultValue={selecionado.descricao} className={campo} />
@@ -267,7 +267,7 @@ export default async function Perguntas({
                 </span>
               )}
               <details className="text-sm text-gray-900">
-                <summary className="cursor-pointer text-white underline">Editar</summary>
+                <summary className="cursor-pointer list-none rounded bg-white px-2.5 py-1 text-xs font-semibold text-azul hover:bg-blue-50 [&::-webkit-details-marker]:hidden">Editar</summary>
                 <form action={salvarEtapa} className="mt-1 flex flex-wrap items-end gap-2 rounded bg-white p-2">
                   <input type="hidden" name="idetapa" value={et.idetapa} />
                   <input type="hidden" name="q" value={selecionado.idquestionario} />

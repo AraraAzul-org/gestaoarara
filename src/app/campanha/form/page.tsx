@@ -66,7 +66,7 @@ export default async function FormularioCampanha({
           <h1 className="text-xl font-semibold text-azul">
             {editada ? `Editar campanha: ${editada.titulo}` : "Nova campanha"}
           </h1>
-          <Link href="/campanha" className="text-sm font-medium text-azul underline">
+          <Link href="/campanha" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
             Voltar para a lista
           </Link>
         </div>
@@ -84,7 +84,7 @@ export default async function FormularioCampanha({
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-azul">Dados da campanha</h2>
             {editada && (
-              <Link href="/campanha" className="text-xs font-medium text-azul underline">
+              <Link href="/campanha" className="rounded bg-azul px-2.5 py-1 text-xs font-medium text-white hover:bg-azul-escuro">
                 Cancelar edição
               </Link>
             )}

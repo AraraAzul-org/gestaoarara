@@ -97,7 +97,7 @@ export default async function PessoasAssinaturaPage({
             {pessoaEditar && (
               <p className="mt-3 text-xs text-gray-600">
                 Editando <strong>{pessoaEditar.nome}</strong>.{" "}
-                <Link href="/assinatura/pessoas" className="text-azul underline">Cancelar edição</Link>
+                <Link href="/assinatura/pessoas" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Cancelar edição</Link>
               </p>
             )}
             <FormPessoaAssinatura
@@ -133,7 +133,7 @@ export default async function PessoasAssinaturaPage({
           <button className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
             Buscar
           </button>
-          {termo && <Link href="/assinatura/pessoas" className="px-2 py-1.5 text-sm text-azul underline">Limpar</Link>}
+          {termo && <Link href="/assinatura/pessoas" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Limpar</Link>}
         </form>
 
         <p className="mt-4 text-xs text-gray-600">{pessoas.length} pessoa(s).</p>

@@ -65,7 +65,7 @@ export function FormUsuario(props: {
       <label className="text-sm">Nome *
         <input name="nome" required defaultValue={v.nome ?? ""} className={campo} onChange={aoDigitarNome} onBlur={aoSairNome} />
       </label>
-      <label className="text-sm">Registro *
+      <label className="text-sm">Registro
         <input
           name="registro"
           required
@@ -74,7 +74,6 @@ export function FormUsuario(props: {
           defaultValue={v.registro ?? ""}
           className={`${campo} sm:max-w-40`}
         />
-        <span className="block text-xs text-gray-500">Carteira escoteira, até 15 caracteres.</span>
       </label>
       <Seletor nome="idsituacao" rotulo="Situação" opcoes={props.situacoes} valor={v.idsituacao} />
       <label className="text-sm">E-mail *

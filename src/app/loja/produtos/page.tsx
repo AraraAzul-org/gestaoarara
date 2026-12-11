@@ -75,7 +75,7 @@ export default async function ProdutosPage({
                 <Link href="/loja/produtos" className="text-azul underline">Cancelar edição</Link>
               </p>
             )}
-            <form action={salvarProduto} className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <form key={editando?.id_produto ?? "novo"} action={salvarProduto} className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {editando ? <input type="hidden" name="id" value={editando.id_produto} /> : null}
               <label className="flex flex-col gap-1 md:col-span-2">
                 <span className={rotulo}>Descrição *</span>

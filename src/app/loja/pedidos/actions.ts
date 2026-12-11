@@ -29,6 +29,7 @@ function itens(f: FormData) {
 export async function salvarPedido(f: FormData) {
   const supabase = await autorizado();
   const id = Number(f.get("id_pedido") ?? 0);
+  const idSecao = Number(f.get("id_secao") ?? 0);
   const lista = itens(f);
   if (!lista.length) voltar("erro", "Adicione pelo menos um item ao pedido.");
 
@@ -40,7 +41,10 @@ export async function salvarPedido(f: FormData) {
     voltar("ok", "Pedido salvo.");
   }
 
-  const { data, error } = await supabase.rpc("loja_criar_pedido", { p_itens: lista });
+  const { data, error } = await supabase.rpc("loja_criar_pedido", {
+    p_itens: lista,
+    p_id_secao: Number.isInteger(idSecao) && idSecao > 0 ? idSecao : null,
+  });
   if (error) voltar("erro", error.message || "Não foi possível criar o pedido.");
   voltar("ok", `Pedido ${data} criado.`);
 }

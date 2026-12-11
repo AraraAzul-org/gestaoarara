@@ -116,7 +116,9 @@ export async function atualizarCompra(f: FormData) {
   const id = Number(f.get("id_compra") ?? 0);
   const { error } = await supabase.rpc("loja_atualizar_compra", { p_id_compra: id });
   if (error) voltarDetalhe(id, "erro", error.message || "Não foi possível atualizar a compra.");
-  voltarDetalhe(id, "ok", "Compra atualizada: estoque somado.");
+  // Volta para a tela inicial de compras depois de atualizar a nota.
+  revalidatePath(ROTA);
+  redirect(`${ROTA}?ok=${encodeURIComponent("Compra atualizada: estoque somado.")}`);
 }
 
 export async function reabrirCompra(f: FormData) {

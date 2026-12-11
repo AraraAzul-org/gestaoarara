@@ -35,16 +35,26 @@ export default async function PedidosPage({
     status: p.status,
   }));
 
+  const { data: secoesData } = await supabase
+    .from("secao")
+    .select("idsecao, nome, idramo, ramo:idramo(nome)")
+    .order("nome");
+  const secoes = ((secoesData ?? []) as Array<{ idsecao: number; nome: string; idramo: number; ramo: { nome: string } | { nome: string }[] | null }>).map((s) => ({
+    id: s.idsecao,
+    rotulo: s.nome,
+    ramo: Array.isArray(s.ramo) ? (s.ramo[0]?.nome ?? "") : (s.ramo?.nome ?? ""),
+  }));
+
   let itensIniciais: ItemPedido[] = [];
-  let pedidoEditando: { id_pedido: number; status: string } | null = null;
+  let pedidoEditando: { id_pedido: number; status: string; id_secao: number | null } | null = null;
   if (Number.isInteger(editarId) && editarId > 0) {
     const { data: pedido } = await supabase
       .from("pedido_cab")
-      .select("id_pedido, status")
+      .select("id_pedido, status, id_secao")
       .eq("id_pedido", editarId)
       .maybeSingle();
     if (pedido && pedido.status === "A") {
-      pedidoEditando = pedido as { id_pedido: number; status: string };
+      pedidoEditando = pedido as { id_pedido: number; status: string; id_secao: number | null };
       const { data: itens } = await supabase
         .from("pedido_item")
         .select("id_produto, quant_sol, quant_atend, quant_cancela")
@@ -66,9 +76,6 @@ export default async function PedidosPage({
         {sp.ok && <p className="mt-3 rounded bg-green-50 p-2 text-sm text-green-800">{sp.ok}</p>}
 
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          <Link href="/loja/consulta" className="rounded bg-azul px-3 py-1.5 font-medium text-white hover:bg-azul-escuro">
-            Consultar pedidos
-          </Link>
           {pedidoEditando && (
             <Link href="/loja/pedidos" className="rounded bg-azul px-3 py-1.5 font-medium text-white hover:bg-azul-escuro">
               Cancelar edição
@@ -89,6 +96,9 @@ export default async function PedidosPage({
             <FormPedidoLoja
               action={salvarPedido}
               produtos={produtos}
+              secoes={secoes}
+              podeEscolherSecao={eu.dirigente && !pedidoEditando}
+              idSecaoPadrao={pedidoEditando?.id_secao ?? eu.idsecao}
               itensIniciais={itensIniciais}
               pedidoId={pedidoEditando?.id_pedido}
             />

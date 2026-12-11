@@ -110,21 +110,28 @@ export default async function ConsultaPedidoPage({
                     <td className="px-3 py-2 whitespace-nowrap">{moeda(i.valor)}</td>
                     {eu.dirigente && p.status === "A" && (
                       <td className="px-3 py-2">
-                        <form action={acaoItem} className="flex flex-wrap items-center gap-1.5">
-                          <input type="hidden" name="id_pedido" value={p.id_pedido} />
-                          <input type="hidden" name="id_item" value={i.id_pedido_item} />
-                          <input
-                            name="quantidade"
-                            type="number"
-                            min={1}
-                            max={Math.max(pendente, i.quant_atend)}
-                            defaultValue={pendente > 0 ? pendente : i.quant_atend}
-                            className={`${campo} w-20`}
-                          />
-                          <button name="acao" value="atender" className="rounded bg-azul px-2 py-1 text-xs font-medium text-white hover:bg-azul-escuro">Atender</button>
-                          <button name="acao" value="cancelar" className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50">Cancelar</button>
-                          <button name="acao" value="estornar" className="rounded border border-amber-300 px-2 py-1 text-xs text-amber-800 hover:bg-amber-50">Estornar</button>
-                        </form>
+                        {(() => {
+                          const finalizado = pendente === 0;
+                          return (
+                            <form action={acaoItem} className="flex flex-wrap items-center gap-1.5">
+                              <input type="hidden" name="id_pedido" value={p.id_pedido} />
+                              <input type="hidden" name="id_item" value={i.id_pedido_item} />
+                              <input
+                                name="quantidade"
+                                type="number"
+                                min={1}
+                                max={Math.max(pendente, i.quant_atend)}
+                                defaultValue={pendente > 0 ? pendente : i.quant_atend}
+                                disabled={finalizado}
+                                className={`${campo} w-20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500`}
+                              />
+                              <button name="acao" value="atender" disabled={finalizado} className="rounded bg-azul px-2 py-1 text-xs font-medium text-white hover:bg-azul-escuro disabled:cursor-not-allowed disabled:opacity-40">Atender</button>
+                              <button name="acao" value="cancelar" disabled={finalizado} className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40">Cancelar</button>
+                              <button name="acao" value="estornar" disabled={finalizado || i.quant_atend === 0} className="rounded border border-amber-300 px-2 py-1 text-xs text-amber-800 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40">Estornar</button>
+                              {finalizado && <span className="text-xs font-semibold text-green-700">✓ Item finalizado</span>}
+                            </form>
+                          );
+                        })()}
                       </td>
                     )}
                   </tr>

@@ -24,17 +24,24 @@ const btnSec = "rounded border border-gray-300 bg-white px-3 py-1.5 text-sm font
 export function FormPedidoLoja({
   action,
   produtos,
+  secoes,
+  podeEscolherSecao,
+  idSecaoPadrao,
   itensIniciais = [],
   pedidoId,
 }: {
   action: (formData: FormData) => void | Promise<void>;
   produtos: ProdutoOpcao[];
+  secoes: { id: number; rotulo: string; ramo: string }[];
+  podeEscolherSecao: boolean;
+  idSecaoPadrao?: number | null;
   itensIniciais?: ItemPedido[];
   pedidoId?: number;
 }) {
   const [itens, setItens] = useState<ItemPedido[]>(itensIniciais);
   const [novoProduto, setNovoProduto] = useState("");
   const [novaQtd, setNovaQtd] = useState("1");
+  const [idsecao, setIdsecao] = useState(String(idSecaoPadrao ?? secoes[0]?.id ?? ""));
 
   const info = new Map(produtos.map((p) => [p.id, p]));
   const disponiveis = produtos.filter((p) => p.status === "A" && !itens.some((i) => i.id_produto === p.id));
@@ -67,6 +74,33 @@ export function FormPedidoLoja({
   return (
     <form action={action} className="mt-3 space-y-4">
       {pedidoId ? <input type="hidden" name="id_pedido" value={pedidoId} /> : null}
+
+      <div className="flex flex-wrap items-end gap-2 rounded border border-gray-200 bg-white p-3">
+        <label className="flex min-w-64 flex-col gap-1 text-sm">
+          <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Seção do pedido</span>
+          {podeEscolherSecao ? (
+            <select name="id_secao" value={idsecao} onChange={(e) => setIdsecao(e.target.value)} className={campo}>
+              <option value="">—</option>
+              {secoes.map((s) => (
+                <option key={s.id} value={s.id}>{s.rotulo} ({s.ramo})</option>
+              ))}
+            </select>
+          ) : (
+            <input
+              value={secoes.find((s) => String(s.id) === idsecao)?.rotulo ?? "—"}
+              readOnly
+              tabIndex={-1}
+              aria-readonly="true"
+              className={`${campo} cursor-default bg-gray-50 text-gray-700`}
+            />
+          )}
+        </label>
+        <div className="ml-auto">
+          <button disabled={!itens.length} className={`${btn} disabled:cursor-not-allowed disabled:opacity-50`}>
+            {pedidoId ? "Salvar pedido" : "Criar pedido"}
+          </button>
+        </div>
+      </div>
 
       <div className="overflow-x-auto rounded border border-gray-200">
         <table className="min-w-full text-sm">
@@ -144,10 +178,6 @@ export function FormPedidoLoja({
         </label>
         <button type="button" onClick={adicionar} className={btnSec}>Adicionar item</button>
       </div>
-
-      <button disabled={!itens.length} className={`${btn} disabled:cursor-not-allowed disabled:opacity-50`}>
-        {pedidoId ? "Salvar pedido" : "Criar pedido"}
-      </button>
     </form>
   );
 }

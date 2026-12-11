@@ -131,6 +131,31 @@ export default async function CompraDetalhePage({
 
         <section className="mt-4 rounded border border-gray-200 bg-white p-4">
           <h2 className="text-sm font-semibold text-azul">Itens da nota</h2>
+
+          <form action={adicionarItem} className="mt-3 flex flex-wrap items-end gap-2 rounded border border-dashed border-gray-300 bg-gray-50 p-3">
+            <input type="hidden" name="id_compra" value={compra.id_compra} />
+            <label className="flex min-w-60 flex-col gap-1">
+              <span className={rotulo}>Produto</span>
+              <select name="id_produto" required defaultValue="" className={campo}>
+                <option value="" disabled>Selecione</option>
+                {produtos.map((p) => (
+                  <option key={p.id_produto} value={p.id_produto}>
+                    {p.descricao}{p.status !== "A" ? " (inativo)" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className={rotulo}>Quantidade</span>
+              <input name="quantidade" type="number" min={1} step={1} defaultValue={1} className={`${campo} w-24`} />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className={rotulo}>Valor unitário</span>
+              <input name="valor_unitario" type="number" min={0} step="0.01" defaultValue="0" className={`${campo} w-32`} />
+            </label>
+            <button className={btn}>Adicionar item</button>
+          </form>
+
           <div className="mt-3 overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50 text-left text-gray-700">
@@ -174,30 +199,6 @@ export default async function CompraDetalhePage({
               </tfoot>
             </table>
           </div>
-
-          <form action={adicionarItem} className="mt-4 flex flex-wrap items-end gap-2 rounded border border-dashed border-gray-300 bg-gray-50 p-3">
-            <input type="hidden" name="id_compra" value={compra.id_compra} />
-            <label className="flex min-w-60 flex-col gap-1">
-              <span className={rotulo}>Produto</span>
-              <select name="id_produto" required defaultValue="" className={campo}>
-                <option value="" disabled>Selecione</option>
-                {produtos.map((p) => (
-                  <option key={p.id_produto} value={p.id_produto}>
-                    {p.descricao}{p.status !== "A" ? " (inativo)" : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className={rotulo}>Quantidade</span>
-              <input name="quantidade" type="number" min={1} step={1} defaultValue={1} className={`${campo} w-24`} />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className={rotulo}>Valor unitário</span>
-              <input name="valor_unitario" type="number" min={0} step="0.01" defaultValue="0" className={`${campo} w-32`} />
-            </label>
-            <button className={btn}>Adicionar item</button>
-          </form>
         </section>
 
         <section className="mt-4 flex flex-wrap items-center gap-2 rounded border border-gray-200 bg-white p-4">

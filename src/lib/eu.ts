@@ -9,7 +9,7 @@ export async function carregarSessao(supabase: SupabaseClient) {
   const email = String(claims.email ?? "").toLowerCase();
   const { data: eu } = await supabase
     .from("usuario")
-    .select("idusuario, nome, linha, idramo, membrogrupo, ativo, cargo:cargo(descricao, avalia)")
+    .select("idusuario, nome, linha, idramo, idsecao, membrogrupo, ativo, cargo:cargo(descricao, avalia)")
     .eq("auth_user_id", claims.sub)
     .eq("ativo", true)
     .maybeSingle();
@@ -35,6 +35,7 @@ export async function carregarSessao(supabase: SupabaseClient) {
       nome: eu.nome as string,
       linha,
       idramo: (eu.idramo as number | null) ?? null,
+      idsecao: (eu.idsecao as number | null) ?? null,
       cargo,
       diretor: !!cargo?.avalia,
       // Dirigente de verdade: usado por regras de promessas, não pelo menu.

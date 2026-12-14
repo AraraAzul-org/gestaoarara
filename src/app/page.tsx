@@ -199,8 +199,8 @@ export default async function Home() {
   const [pessoasBrutas, situacoes, avaliacao, ramos, jovensBruto, secoesBruto, campanhaIniciada, fichaEsperaBruta, fichaEsperaStatusNome] = await Promise.all([
     verResultados
       ? supabase
-          .from("usuario")
-          .select("idusuario, nome, idramo, idsituacao, datasituacao")
+          .from("assinatura_pessoa")
+          .select("idusuario, nome, idramo, idsituacao, datasituacao, membrogrupo")
           .eq("ativo", true)
           .eq("membrogrupo", true)
       : Promise.resolve({ data: [] as PessoaBruta[] }),
@@ -356,7 +356,7 @@ export default async function Home() {
     const secoesRamo = (secoesRamoData ?? []).map((s: { idsecao: number }) => s.idsecao);
     const [adultosBruto, jovensBruto, ramo] = await Promise.all([
       supabase
-        .from("usuario")
+        .from("assinatura_pessoa")
         .select("idusuario, nome, registro, idramo, datapromessa, deducaopromessa, datasituacao")
         .eq("ativo", true)
         .eq("membrogrupo", true)
@@ -455,14 +455,14 @@ export default async function Home() {
             {verResultados && (
               <section className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
                 <div className="flex flex-wrap items-center gap-2 border-b-2 border-amarelo bg-azul p-3 text-white">
-                  <h2 className="flex-1 text-sm font-semibold">Associados por situaÃ§Ã£o</h2>
+                  <h2 className="flex-1 text-sm font-semibold">Pessoas por situaÃ§Ã£o</h2>
                   <span className="rounded bg-white/90 px-2 py-0.5 text-xs font-medium text-gray-800">
-                    {pessoas.length} {pessoas.length === 1 ? "associado" : "associados"}
+                    {pessoas.length} {pessoas.length === 1 ? "pessoa" : "pessoas"}
                   </span>
                 </div>
                 <div className="p-4">
                   {!itens.length ? (
-                    <p className="text-sm text-gray-600">Nenhum associado cadastrado.</p>
+                    <p className="text-sm text-gray-600">Nenhuma pessoa cadastrada.</p>
                   ) : (
                     <GraficoDistribuicao itens={itens} />
                   )}
@@ -473,7 +473,7 @@ export default async function Home() {
             {eu.dirigente && (
               <section className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
                 <div className="flex flex-wrap items-center gap-2 border-b-2 border-amarelo bg-azul p-3 text-white">
-                  <h2 className="flex-1 text-sm font-semibold">Associados por Ramos</h2>
+                  <h2 className="flex-1 text-sm font-semibold">Pessoas por Ramos</h2>
                   <span className="rounded bg-white/90 px-2 py-0.5 text-xs font-medium text-gray-800">
                     {total(adultosPorRamo)} {total(adultosPorRamo) === 1 ? "adulto" : "adultos"}
                   </span>

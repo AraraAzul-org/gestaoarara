@@ -101,7 +101,7 @@ export default async function Promessas({
 
   const [adultosBruto, jovensBruto, ramos, secoesBruto] = await Promise.all([
     supabase
-      .from("usuario")
+      .from("assinatura_pessoa")
       .select("idusuario, nome, registro, idramo, datapromessa, deducaopromessa, datasituacao")
       .eq("ativo", true)
       .eq("membrogrupo", true),

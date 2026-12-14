@@ -104,12 +104,12 @@ export async function excluirPessoa(formData: FormData) {
   const supabase = await autorizado();
   const id = Number(formData.get("id") ?? 0);
   if (!Number.isInteger(id) || id <= 0) voltar("erro", "Pedido inválido.");
-  const { error } = await supabase.from("assinatura_pessoa").delete().eq("id", id);
+  const { error } = await supabase.from("assinatura_pessoa").update({ ativo: false }).eq("id", id);
   if (error) {
     const msg = error.code === "23503"
-      ? "Não é possível excluir: há registros vinculados a esta pessoa."
-      : "Não foi possível excluir a pessoa.";
+      ? "Não é possível desativar: há registros vinculados a esta pessoa."
+      : "Não foi possível desativar a pessoa.";
     voltar("erro", msg);
   }
-  voltar("ok", "Pessoa excluída.");
+  voltar("ok", "Pessoa desativada.");
 }

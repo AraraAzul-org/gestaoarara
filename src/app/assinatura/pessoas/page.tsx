@@ -182,14 +182,14 @@ export default async function PessoasAssinaturaPage({
                       </Link>
                       <details className="relative">
                         <summary className="inline-flex cursor-pointer list-none items-center justify-center rounded px-2 py-1 text-xs text-red-700 hover:bg-red-50 [&::-webkit-details-marker]:hidden">
-                          Excluir
+                          Desativar
                         </summary>
                         <div className="absolute right-0 z-10 mt-1 w-56 rounded border border-gray-200 bg-white p-3 text-xs text-gray-700 shadow-lg">
-                          <p>Excluir <strong>{p.nome}</strong>?</p>
+                          <p>Desativar <strong>{p.nome}</strong>?</p>
                           <form action={excluirPessoa} className="mt-2">
                             <input type="hidden" name="id" value={p.id} />
                             <button className="rounded bg-red-600 px-2 py-1 font-medium text-white hover:bg-red-700">
-                              Excluir
+                              Desativar
                             </button>
                           </form>
                         </div>

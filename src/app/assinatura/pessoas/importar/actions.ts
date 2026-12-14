@@ -88,13 +88,15 @@ async function jaCadastradosMap(supabase: Awaited<ReturnType<typeof autorizado>>
     .select("id, cpf, email, numero_registro, nome, data_nascimento, sexo, naturalidade, fone, endereco_completo, profissao");
   const porCpf = new Map<string, PessoaExistente>();
   const porRegistro = new Map<string, PessoaExistente>();
+  const porNome = new Map<string, PessoaExistente>();
   for (const p of data ?? []) {
     const row = p as PessoaExistente;
     const c = cpfDigitos(row.cpf);
     if (c) porCpf.set(c, row);
     if (row.numero_registro) porRegistro.set(String(row.numero_registro), row);
+    if (row.nome) porNome.set(String(row.nome).trim().toLowerCase(), row);
   }
-  return { porCpf, porRegistro };
+  return { porCpf, porRegistro, porNome };
 }
 
 function temDiferenca(p: PessoaExistente, d: DetalheImportacao): boolean {
@@ -135,7 +137,7 @@ export async function buscarCandidatos(
   }
 
   const { supabase } = await autorizado();
-  const { porCpf, porRegistro } = await jaCadastradosMap(supabase);
+  const { porCpf, porRegistro, porNome } = await jaCadastradosMap(supabase);
 
   const candidatos: CandidatoPaxtu[] = [];
 
@@ -173,7 +175,9 @@ export async function buscarCandidatos(
         ativo: true,
         jaCadastrado: Boolean(
           (c && porCpf.has(c)) ||
-          (perfil.registro && porRegistro.has(perfil.registro))
+          (perfil.registro && porRegistro.has(perfil.registro)) ||
+          (perfil.nome && porNome.has(String(perfil.nome).trim().toLowerCase())) ||
+          (a.nome && porNome.has(String(a.nome).trim().toLowerCase()))
         ),
       });
     }
@@ -194,7 +198,7 @@ export async function buscarDetalhes(formData: FormData): Promise<EstadoDetalhes
   if (!ids.length) return { detalhes: [] };
 
   const { supabase } = await autorizado();
-  const { porCpf, porRegistro } = await jaCadastradosMap(supabase);
+  const { porCpf, porRegistro, porNome } = await jaCadastradosMap(supabase);
 
   // Reconsulta o Paxtu para obter os perfis dos IDs selecionados.
   // As credenciais não estão disponíveis aqui (foram limpas), então
@@ -217,7 +221,10 @@ export async function buscarDetalhes(formData: FormData): Promise<EstadoDetalhes
     if (!d) continue;
 
     const c = cpfDigitos(d.cpf);
-    const existente = c ? porCpf.get(c) : (d.numero_registro ? porRegistro.get(d.numero_registro) : null);
+    let existente = c ? porCpf.get(c) : null;
+    if (!existente && d.numero_registro) existente = porRegistro.get(d.numero_registro);
+    if (!existente && d.nome) existente = porNome.get(String(d.nome).trim().toLowerCase());
+    if (!existente) continue;
     const jaCadastrado = !!existente;
     const temDiferencaFlag = jaCadastrado ? temDiferenca(existente, d) : false;
 

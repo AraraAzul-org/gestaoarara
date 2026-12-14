@@ -82,11 +82,11 @@ export async function salvarPessoa(formData: FormData) {
     if (error) return voltar("erro", "Pessoa salva, mas não foi possível salvar os tipos.");
   }
 
-  const { error: delFuncoes } = await supabase.from("assinatura_pessoa_funcao").delete().eq("pessoa_id", pessoaId);
+  const { error: delFuncoes } = await supabase.from("assinatura_pessoa_cargo").delete().eq("pessoa_id", pessoaId);
   if (delFuncoes) return voltar("erro", "Pessoa salva, mas não foi possível atualizar as funções.");
   if (funcaoIds.length) {
-    const { error } = await supabase.from("assinatura_pessoa_funcao").insert(
-      funcaoIds.map((funcao_id) => ({ pessoa_id: pessoaId, funcao_id })),
+    const { error } = await supabase.from("assinatura_pessoa_cargo").insert(
+      funcaoIds.map((funcao_id) => ({ pessoa_id: pessoaId, idcargo: funcao_id })),
     );
     if (error) return voltar("erro", "Pessoa salva, mas não foi possível salvar as funções.");
   }

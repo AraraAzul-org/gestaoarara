@@ -5,8 +5,8 @@ export type AssinaturaTipoPessoa = {
 };
 
 export type AssinaturaFuncao = {
-  id: number;
-  nome: string;
+  idcargo: number;
+  descricao: string;
   ativo: boolean;
 };
 
@@ -27,7 +27,7 @@ export type AssinaturaPessoa = {
 };
 
 export type AssinaturaPessoaTipo = { pessoa_id: number; tipo_pessoa_id: number };
-export type AssinaturaPessoaFuncao = { pessoa_id: number; funcao_id: number };
+export type AssinaturaPessoaFuncao = { pessoa_id: number; idcargo: number };
 
 export const SEXOS = ["Feminino", "Masculino", "Outro", "Prefere não informar"] as const;
 

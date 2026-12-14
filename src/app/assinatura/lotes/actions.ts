@@ -60,8 +60,8 @@ export async function gerarLote(formData: FormData) {
       .from("assinatura_pessoa")
       .select("id, nome, cpf, data_nascimento, endereco_completo, fone, numero_registro, profissao")
       .in("id", pessoaIds),
-    supabase.from("assinatura_pessoa_funcao").select("pessoa_id, funcao_id").in("pessoa_id", pessoaIds),
-    supabase.from("assinatura_funcao").select("id, nome").eq("ativo", true),
+    supabase.from("assinatura_pessoa_cargo").select("pessoa_id, idcargo").in("pessoa_id", pessoaIds),
+    supabase.from("cargo").select("idcargo, descricao").eq("avalia", false),
   ]);
 
   if (tplErr || !tpl) voltar("erro", "Template não encontrado.");
@@ -73,10 +73,10 @@ export async function gerarLote(formData: FormData) {
   if (faltando.length) voltar("erro", "Alguma pessoa selecionada não foi encontrada.");
 
   const funcaoNome = new Map<number, string>();
-  for (const f of (pfRows ?? []) as { id: number; nome: string }[]) funcaoNome.set(f.id, f.nome);
+  for (const f of (pfRows ?? []) as { idcargo: number; descricao: string }[]) funcaoNome.set(f.idcargo, f.descricao);
   const funcoesPorPessoa = new Map<number, string[]>();
-  for (const v of (funcoesRows ?? []) as { pessoa_id: number; funcao_id: number }[]) {
-    const nome = funcaoNome.get(v.funcao_id);
+  for (const v of (funcoesRows ?? []) as { pessoa_id: number; idcargo: number }[]) {
+    const nome = funcaoNome.get(v.idcargo);
     if (!nome) continue;
     const arr = funcoesPorPessoa.get(v.pessoa_id) ?? [];
     arr.push(nome);

@@ -48,9 +48,9 @@ export default async function PessoasAssinaturaPage({
   ] = await Promise.all([
     pessoasQuery,
     supabase.from("assinatura_tipo_pessoa").select("id, nome, ativo").order("nome"),
-    supabase.from("assinatura_funcao").select("id, nome, ativo").order("nome"),
+    supabase.from("cargo").select("idcargo, descricao, ativo").order("descricao"),
     supabase.from("assinatura_pessoa_tipo").select("pessoa_id, tipo_pessoa_id"),
-    supabase.from("assinatura_pessoa_funcao").select("pessoa_id, funcao_id"),
+    supabase.from("assinatura_pessoa_cargo").select("pessoa_id, idcargo"),
     supabase.from("usuario").select("idusuario, nome").eq("ativo", true).order("nome"),
   ]);
 
@@ -67,12 +67,12 @@ export default async function PessoasAssinaturaPage({
   const funcoesPorPessoa = new Map<number, number[]>();
   for (const v of (vincFuncoes ?? []) as AssinaturaPessoaFuncao[]) {
     const arr = funcoesPorPessoa.get(v.pessoa_id) ?? [];
-    arr.push(v.funcao_id);
+    arr.push(v.idcargo);
     funcoesPorPessoa.set(v.pessoa_id, arr);
   }
 
   const tipoNome = new Map(tipos.map((t) => [t.id, t.nome]));
-  const funcaoNome = new Map(funcoes.map((f) => [f.id, f.nome]));
+  const funcaoNome = new Map(funcoes.map((f) => [f.idcargo, f.descricao]));
   const usuarioNome = new Map((usuariosData ?? []).map((u) => [Number(u.idusuario), String(u.nome)]));
   const usuarios = (usuariosData ?? []).map((u) => ({ id: Number(u.idusuario), nome: String(u.nome) }));
 

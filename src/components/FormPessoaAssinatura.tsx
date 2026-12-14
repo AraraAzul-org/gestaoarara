@@ -131,9 +131,9 @@ export function FormPessoaAssinatura({
           <legend className={rotulo}>Funções (opcional, pode marcar várias)</legend>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
             {funcoes.map((f) => (
-              <label key={f.id} className="inline-flex items-center gap-2 text-sm text-gray-800">
-                <input type="checkbox" name="funcoes" value={f.id} defaultChecked={valores?.funcoes?.includes(f.id)} className="h-4 w-4 accent-azul" />
-                <span>{f.nome}{!f.ativo ? " (inativo)" : ""}</span>
+              <label key={f.idcargo} className="inline-flex items-center gap-2 text-sm text-gray-800">
+                <input type="checkbox" name="funcoes" value={f.idcargo} defaultChecked={valores?.funcoes?.includes(f.idcargo)} className="h-4 w-4 accent-azul" />
+                <span>{f.descricao}{!f.ativo ? " (inativo)" : ""}</span>
               </label>
             ))}
             {!funcoes.length && <span className="text-sm text-gray-500">Nenhuma função cadastrada.</span>}

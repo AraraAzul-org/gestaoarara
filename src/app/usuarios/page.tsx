@@ -69,12 +69,15 @@ export default async function Usuarios({
   return (
     <Shell>
       <main className="w-full p-4">
-        <h1 className="text-xl font-semibold text-azul">Cadastro de associados</h1>
+        <h1 className="text-xl font-semibold text-azul">Usuários (acesso ao sistema)</h1>
+        <p className="mt-1 text-sm text-gray-600">
+          Cadastro de usuários para login e permissões. Dados pessoais/escotistas ficam em Pessoas.
+        </p>
 
         {erro && <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{erro}</p>}
         {ok && (
           <p className="mt-3 rounded bg-green-50 p-2 text-sm text-green-800">
-            {ok === "criado" ? "Associado cadastrado." : "Dados salvos."}
+            {ok === "criado" ? "Usuário cadastrado." : "Dados salvos."}
           </p>
         )}
 
@@ -130,7 +133,7 @@ export default async function Usuarios({
             </Link>
           )}
           <span className="ml-auto rounded bg-gray-50 px-2 py-1 text-xs font-medium text-gray-700 ring-1 ring-gray-200">
-            {filtrados.length} de {usuarios.length} {usuarios.length === 1 ? "associado" : "associados"}
+            {filtrados.length} de {usuarios.length} {usuarios.length === 1 ? "usuário" : "usuários"}
           </span>
         </form>
 
@@ -147,7 +150,7 @@ export default async function Usuarios({
               {!filtrados.length ? (
                 <tr>
                   <td colSpan={11} className="p-4 text-sm text-gray-600">
-                    {temFiltro ? "Nenhum associado com esses filtros." : "Nenhum associado cadastrado."}
+                    {temFiltro ? "Nenhum usuário com esses filtros." : "Nenhum usuário cadastrado."}
                   </td>
                 </tr>
               ) : (

@@ -62,7 +62,7 @@ export const ITENS_MENU: ItemMenu[] = [
     href: "/consulta-fornecedores",
     grupo: "Geral",
   },
-  { chave: "usuarios", rotulo: "Associados", href: "/usuarios", grupo: "Cadastros" },
+  { chave: "usuarios", rotulo: "Usuários", href: "/usuarios", grupo: "Cadastros" },
   { chave: "ramos", rotulo: "Ramos", href: "/ramos", grupo: "Cadastros" },
   { chave: "secoes", rotulo: "Seções", href: "/secoes", grupo: "Cadastros" },
   { chave: "funcoes", rotulo: "Funções", href: "/funcoes", grupo: "Cadastros" },

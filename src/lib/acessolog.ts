@@ -1,7 +1,7 @@
 // Rótulos usados no log de acesso. Cada consulta do menu vira uma opção gravada.
 const ROTULOS: Array<{ prefixo: string; rotulo: string }> = [
   { prefixo: "/jovens", rotulo: "Jovens" },
-  { prefixo: "/usuarios", rotulo: "Associados" },
+  { prefixo: "/usuarios", rotulo: "Usuários" },
   { prefixo: "/ramos", rotulo: "Ramos" },
   { prefixo: "/funcoes", rotulo: "Funções" },
   { prefixo: "/situacoes", rotulo: "Situações" },

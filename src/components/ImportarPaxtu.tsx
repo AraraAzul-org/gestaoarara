@@ -1,169 +1,347 @@
 "use client";
 
-import { useActionState } from "react";
-import { dataBR } from "@/lib/data";
+import { useState } from "react";
 import { mascaraCpf } from "@/lib/assinatura";
-import {
-  buscarCandidatos,
-  buscarDetalhes,
-  importarPessoas,
-  type EstadoCandidatos,
-  type EstadoDetalhes,
-} from "@/app/assinatura/pessoas/importar/actions";
+import { buscarCandidatos, buscarDetalhes, importarPessoas } from "@/app/assinatura/pessoas/importar/actions";
 
 const campo =
   "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20";
 const rotulo = "text-[11px] font-medium uppercase tracking-wide text-gray-600";
-const btn = "rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro disabled:cursor-not-allowed disabled:opacity-50";
+const btn =
+  "rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro";
+const btnSec =
+  "rounded border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50";
 
-const LIMITE = 15;
+export type CandidatoPaxtu = {
+  id: number;
+  nome: string;
+  cpf: string | null;
+  data_nascimento: string | null;
+  sexo: string | null;
+  naturalidade: string | null;
+  fone: string | null;
+  endereco_completo: string | null;
+  profissao: string | null;
+  numero_registro: string | null;
+  ramo: string | null;
+  ativo: boolean;
+  jaCadastrado: boolean;
+};
+
+export type DetalheImportacao = {
+  id: number;
+  nome: string;
+  email: string | null;
+  cpf: string | null;
+  data_nascimento: string | null;
+  sexo: string | null;
+  naturalidade: string | null;
+  fone: string | null;
+  endereco_completo: string | null;
+  profissao: string | null;
+  numero_registro: string | null;
+  ramo: string | null;
+  ativo: boolean;
+  jaCadastrado: boolean;
+  temDiferenca: boolean;
+};
+
+export type EstadoCandidatos = { erro?: string; candidatos?: CandidatoPaxtu[] } | null;
 
 export function ImportarPaxtu() {
-  const [estadoCandidatos, acaoCandidatos, pendCandidatos] = useActionState<EstadoCandidatos, FormData>(
-    buscarCandidatos,
-    null,
-  );
-  const [estadoDetalhes, acaoDetalhes, pendDetalhes] = useActionState<EstadoDetalhes, FormData>(
-    buscarDetalhes,
-    null,
-  );
+  const [usuario, setUsuario] = useState("");
+  const [senha, setSenha] = useState("");
+  const [etapa, setEtapa] = useState<"credenciais" | "selecao" | "conferencia">("credenciais");
+  const [candidatos, setCandidatos] = useState<CandidatoPaxtu[]>([]);
+  const [selecionados, setSelecionados] = useState<Set<number>>(new Set());
+  const [detalhes, setDetalhes] = useState<DetalheImportacao[]>([]);
+  const [msg, setMsg] = useState({ tipo: "", texto: "" });
+  const [consultando, setConsultando] = useState(false);
+  const [erroCandidatos, setErroCandidatos] = useState<string | null>(null);
+  const [somenteDiferencas, setSomenteDiferencas] = useState(false);
 
-  const candidatos = estadoCandidatos?.candidatos ?? [];
-  const detalhes = estadoDetalhes?.detalhes ?? [];
-  const novos = candidatos.filter((c) => !c.cadastrado).length;
+  const selecionadosCount = selecionados.size;
+
+  async function consultar(formData: FormData) {
+    setConsultando(true);
+    setErroCandidatos(null);
+    try {
+      const res: EstadoCandidatos = await buscarCandidatos(formData);
+      if (res?.erro) {
+        setErroCandidatos(res.erro);
+        setCandidatos([]);
+      } else {
+        setCandidatos(res?.candidatos ?? []);
+        setEtapa("selecao");
+      }
+    } catch {
+      setErroCandidatos("Não foi possível consultar o Paxtu.");
+    } finally {
+      setConsultando(false);
+    }
+  }
+
+  async function carregarDetalhesComComparacao() {
+    const ids = Array.from(selecionados);
+    if (!ids.length) return;
+    const entrada: DetalheImportacao[] = ids.map((id) => {
+      const c = candidatos.find((x) => x.id === id);
+      return {
+        id: c?.id ?? id,
+        nome: c?.nome ?? "",
+        email: null,
+        cpf: c?.cpf ?? null,
+        data_nascimento: c?.data_nascimento ?? null,
+        sexo: c?.sexo ?? null,
+        naturalidade: c?.naturalidade ?? null,
+        fone: c?.fone ?? null,
+        endereco_completo: c?.endereco_completo ?? null,
+        profissao: c?.profissao ?? null,
+        numero_registro: c?.numero_registro ?? null,
+        ramo: c?.ramo ?? null,
+        ativo: c?.ativo ?? true,
+        jaCadastrado: c?.jaCadastrado ?? false,
+        temDiferenca: false,
+      };
+    });
+    const formData = new FormData();
+    formData.append("detalhes", JSON.stringify(entrada));
+    ids.forEach((id) => formData.append("ids", String(id)));
+    try {
+      const res = await buscarDetalhes(formData);
+      if (res?.erro) {
+        setMsg({ tipo: "erro", texto: res.erro });
+        return;
+      }
+      setDetalhes(res?.detalhes ?? []);
+      setSomenteDiferencas(false);
+      setEtapa("conferencia");
+    } catch {
+      setMsg({ tipo: "erro", texto: "Não foi possível comparar com os cadastros existentes." });
+    }
+  }
+
+  const listaParaExibir = somenteDiferencas
+    ? detalhes.filter((d) => d.temDiferenca)
+    : detalhes;
 
   return (
-    <div className="mt-4 space-y-5">
-      {/* Passo 1: credenciais */}
-      <form action={acaoCandidatos} className="rounded-lg border border-azul/20 bg-white p-4 shadow-sm">
-        <h2 className="text-sm font-semibold text-azul">1. Credenciais do Paxtu</h2>
-        <div className="mt-3 grid gap-3 md:grid-cols-2">
-          <label className="flex flex-col gap-1">
-            <span className={rotulo}>Usuário do Paxtu *</span>
-            <input name="usuario" required autoComplete="new-password" className={campo} />
-          </label>
-          <label className="flex flex-col gap-1">
-            <span className={rotulo}>Senha do Paxtu *</span>
-            <input name="senha" type="password" required autoComplete="new-password" className={campo} />
-          </label>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button className={btn} disabled={pendCandidatos}>
-            {pendCandidatos ? "Consultando o Paxtu..." : "Consultar associados"}
-          </button>
-          <span className="text-xs text-gray-600">
-            Usuário e senha são usados somente nesta consulta: nada é gravado no sistema e os campos são limpos após o envio.
-          </span>
-        </div>
-        {estadoCandidatos?.erro && (
-          <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{estadoCandidatos.erro}</p>
-        )}
-      </form>
-
-      {/* Passo 2: seleção */}
-      {candidatos.length > 0 && (
-        <form action={acaoDetalhes} className="rounded-lg border border-azul/20 bg-white p-4 shadow-sm">
-          <h2 className="text-sm font-semibold text-azul">
-            2. Associados adultos lidos do Paxtu ({candidatos.length}) — {novos} sem cadastro em Pessoas
-          </h2>
-          <p className="mt-1 text-xs text-gray-600">
-            Marque quem será importado (máximo {LIMITE} por vez). Somente associados ativos e que não são beneficiários;
-            quem já está em Pessoas aparece marcado e não pode ser selecionado.
+    <div className="max-w-7xl mx-auto p-4">
+      {/* Etapa 1: Credenciais */}
+      {(!etapa || etapa === "credenciais") && (
+        <div className="rounded-lg border border-azul/20 bg-white p-4 shadow-sm">
+          <h2 className="text-xl font-semibold text-azul">1. Credenciais do Paxtu</h2>
+          <p className="mt-1 text-sm text-gray-600">
+            Informe suas credenciais do Paxtu para acessar a lista de associados.
           </p>
-          <div className="mt-3 max-h-80 overflow-y-auto rounded border border-gray-200">
+          <form action={consultar} className="mt-3 flex flex-wrap items-end gap-2">
+            <label className="flex flex-col gap-1">
+              <span className={rotulo}>Usuário do Paxtu *</span>
+              <input
+                name="usuario"
+                required
+                autoComplete="new-password"
+                value={usuario}
+                onChange={(e) => setUsuario(e.target.value)}
+                className={campo}
+                placeholder="Usuário do Paxtu"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className={rotulo}>Senha do Paxtu *</span>
+              <input
+                name="senha"
+                required
+                type="password"
+                defaultValue={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                className={campo}
+              />
+            </label>
+            <button type="submit" className={btn} disabled={consultando}>
+              {consultando ? "Consultando o Paxtu..." : "Consultar associados"}
+            </button>
+            <span className="text-xs text-gray-600">
+              Usuário e senha são usados somente nesta consulta: nada é gravado no sistema e os
+              campos são limpos após o envio.
+            </span>
+          </form>
+          {erroCandidatos && (
+            <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">
+              {erroCandidatos}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Passo 2: Seleção de candidatos */}
+      {etapa === "selecao" && (
+        <>
+          <div className="mt-6 flex flex-wrap items-end gap-3">
+            <div className="flex-1">
+              <h2 className="text-xl font-semibold text-azul">2. Selecionar Associados</h2>
+              <p className="mt-1 text-sm text-gray-600">
+                Selecione os associados para importar. Os já cadastrados aparecem marcados e não
+                podem ser selecionados.
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button type="button" className={btnSec} onClick={() => setEtapa("credenciais")}>
+                Voltar
+              </button>
+              <button
+                type="button"
+                className={btnSec}
+                onClick={carregarDetalhesComComparacao}
+                disabled={selecionadosCount === 0}
+              >
+                Próximo: Conferir Dados ({selecionadosCount})
+              </button>
+            </div>
+          </div>
+          <div className="mt-3 overflow-x-auto rounded border border-gray-200 bg-white">
             <table className="min-w-full text-sm">
-              <thead className="sticky top-0 bg-gray-50 text-left text-gray-700">
+              <thead className="bg-gray-50 text-left text-gray-700">
                 <tr>
-                  <th className="px-3 py-2">Importar</th>
+                  <th className="px-3 py-2">Selecionar</th>
                   <th className="px-3 py-2">Nome</th>
-                  <th className="px-3 py-2">Categoria/Ramo</th>
+                  <th className="px-3 py-2">CPF</th>
                   <th className="px-3 py-2">Registro</th>
                   <th className="px-3 py-2">Situação</th>
                 </tr>
               </thead>
               <tbody>
                 {candidatos.map((c) => (
-                  <tr key={c.id} className={`border-t ${c.cadastrado ? "bg-gray-50 text-gray-500" : ""}`}>
+                  <tr key={c.id} className="border-t">
                     <td className="px-3 py-2">
-                      <input
-                        type="checkbox"
-                        name="ids"
-                        value={c.id}
-                        disabled={c.cadastrado}
-                        className="h-4 w-4 accent-azul disabled:cursor-not-allowed"
-                      />
+                      {!c.jaCadastrado && (
+                        <input
+                          type="checkbox"
+                          name="ids"
+                          value={String(c.id)}
+                          checked={selecionados.has(c.id)}
+                          onChange={() => {
+                            const novo = new Set(selecionados);
+                            if (novo.has(c.id)) novo.delete(c.id);
+                            else novo.add(c.id);
+                            setSelecionados(novo);
+                          }}
+                          className="h-4 w-4 accent-azul"
+                        />
+                      )}
                     </td>
-                    <td className="px-3 py-2 font-medium">{c.nome}</td>
-                    <td className="px-3 py-2">{c.ramo || "—"}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">{c.registro || "—"}</td>
+                    <td className="px-3 py-2 font-medium text-gray-900">{c.nome}</td>
+                    <td className="px-3 py-2 whitespace-nowrap">{c.cpf ? mascaraCpf(c.cpf) : "—"}</td>
+                    <td className="px-3 py-2">{c.numero_registro ?? "—"}</td>
                     <td className="px-3 py-2">
-                      {c.cadastrado ? (
-                        <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800">já cadastrado em Pessoas</span>
+                      {c.jaCadastrado ? (
+                        <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
+                          Já cadastrado
+                        </span>
                       ) : (
-                        <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">novo</span>
+                        <span className="rounded bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+                          Novo
+                        </span>
                       )}
                     </td>
                   </tr>
                 ))}
+                {!candidatos.length && (
+                  <tr>
+                    <td className="px-3 py-4 text-gray-500" colSpan={5}>
+                      Nenhum associado encontrado no Paxtu.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
-          <button className={`${btn} mt-3`} disabled={pendDetalhes || novos === 0}>
-            {pendDetalhes ? "Lendo os dados no Paxtu..." : "Buscar dados dos selecionados"}
-          </button>
-          {estadoDetalhes?.erro && (
-            <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{estadoDetalhes.erro}</p>
-          )}
-        </form>
+        </>
       )}
-
-      {/* Passo 3: conferência e importação */}
-      {detalhes.length > 0 && (
-        <div className="rounded-lg border border-azul/20 bg-white p-4 shadow-sm">
-          <h2 className="text-sm font-semibold text-azul">3. Conferência ({detalhes.length})</h2>
-          <p className="mt-1 text-xs text-gray-600">
-            Confira os dados lidos do Paxtu. Todos serão importados como <strong>ativos</strong>.
-          </p>
-          <div className="mt-3 overflow-x-auto rounded border border-gray-200">
+      {/* Passo 3: Conferência */}
+      {etapa === "conferencia" && (
+        <>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <button type="button" className={btnSec} onClick={() => setEtapa("selecao")}>
+              ← Voltar para seleção
+            </button>
+            <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={somenteDiferencas}
+                onChange={(e) => setSomenteDiferencas(e.target.checked)}
+                className="h-4 w-4 accent-azul"
+              />
+              Mostrar somente quem tem informação diferente para atualizar
+            </label>
+            <form action={importarPessoas} className="flex flex-wrap gap-2 ml-auto">
+              <input type="hidden" name="ids" value={JSON.stringify(Array.from(selecionados))} />
+              <input
+                type="hidden"
+                name="detalhes"
+                value={JSON.stringify(detalhes)}
+              />
+              <button type="submit" className={btn} disabled={!detalhes.length}>
+                Importar {detalhes.length} pessoa(s)
+              </button>
+            </form>
+          </div>
+          <div className="mt-3 overflow-x-auto rounded border border-gray-200 bg-white">
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50 text-left text-gray-700">
                 <tr>
                   <th className="px-3 py-2">Nome</th>
                   <th className="px-3 py-2">CPF</th>
-                  <th className="px-3 py-2">E-mail</th>
                   <th className="px-3 py-2">Nascimento</th>
                   <th className="px-3 py-2">Sexo</th>
                   <th className="px-3 py-2">Naturalidade</th>
-                  <th className="px-3 py-2">Fone</th>
-                  <th className="px-3 py-2">Nº registro</th>
-                  <th className="px-3 py-2">Endereço</th>
                   <th className="px-3 py-2">Profissão</th>
+                  <th className="px-3 py-2">Ação</th>
                 </tr>
               </thead>
               <tbody>
-                {detalhes.map((d) => (
-                  <tr key={d.id} className="border-t align-top">
+                {listaParaExibir.map((d) => (
+                  <tr key={d.id} className="border-t">
                     <td className="px-3 py-2 font-medium text-gray-900">{d.nome}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">{d.cpf ? mascaraCpf(d.cpf) : "—"}</td>
-                    <td className="px-3 py-2">{d.email ?? "—"}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">{dataBR(d.nascimento)}</td>
+                    <td className="px-3 py-2 whitespace-nowrap">{d.cpf || "—"}</td>
+                    <td className="px-3 py-2">{d.data_nascimento ?? "—"}</td>
                     <td className="px-3 py-2">{d.sexo ?? "—"}</td>
                     <td className="px-3 py-2">{d.naturalidade ?? "—"}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">{d.fone ?? "—"}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">{d.registro ?? "—"}</td>
-                    <td className="px-3 py-2">{d.endereco ?? "—"}</td>
                     <td className="px-3 py-2">{d.profissao ?? "—"}</td>
+                    <td className="px-3 py-2">
+                      {d.jaCadastrado ? (
+                        <span className="rounded bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">
+                          {d.temDiferenca ? "Atualizar (diferença)" : "Atualizar"}
+                        </span>
+                      ) : (
+                        <span className="rounded bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
+                          Criar novo
+                        </span>
+                      )}
+                    </td>
                   </tr>
                 ))}
+                {!listaParaExibir.length && (
+                  <tr>
+                    <td className="px-3 py-4 text-gray-500" colSpan={7}>
+                      {somenteDiferencas
+                        ? "Nenhum associado com informação diferente para atualizar."
+                        : "Nenhum associado para conferir."}
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
-          <form action={importarPessoas} className="mt-3">
-            <input type="hidden" name="detalhes" value={JSON.stringify(detalhes)} />
-            <button className={btn}>Importar {detalhes.length} pessoa(s) para Pessoas</button>
-          </form>
+        </>
+      )}
+      {msg && (
+        <div className={`mt-4 rounded px-3 py-2 text-sm ${msg.tipo === "erro" ? "bg-red-50 text-red-700 border border-red-200" : "bg-green-50 text-green-800 border border-green-200"}`}>
+          {msg.texto}
         </div>
       )}
     </div>
   );
 }
+
+export default ImportarPaxtu;

@@ -229,7 +229,7 @@ export async function carregarPerfil(s: SessaoPaxtu, id: number): Promise<Perfil
     email: v.get("main-email") ?? null,
     nascimento: v.get("birthdate") ?? null,
     sexo: sexoBruto === "F" ? "Feminino" : sexoBruto === "M" ? "Masculino" : null,
-    naturalidade: cidadeNasc ? `${cidadeNasc}${ufNasc ? `/${ufNasc}` : ""}` : ufNasc,
+    naturalidade: cidadeNasc ? `${cidadeNasc} - ${ufNasc ?? ""}` : ufNasc,
     fone: v.get("cellphone") ?? null,
     endereco: enderecoPartes.length ? enderecoPartes.join(" - ") : null,
     profissao: profissao || null,

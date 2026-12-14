@@ -91,3 +91,36 @@ export function aplicarPlaceholders(
   }
   return out;
 }
+
+/** Extrai os números dos marcadores de assinatura ({{assinatura_N}}) do HTML. */
+export function extrairMarcadoresAssinatura(
+  cabecalhoHtml?: string | null,
+  conteudoHtml?: string | null,
+): number[] {
+  const txt = `${cabecalhoHtml ?? ""} ${conteudoHtml ?? ""}`;
+  const nums: number[] = [];
+  const re = /\{\{\s*assinatura\s*_?\s*(\d+)\s*\}\}/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(txt)) !== null) {
+    const n = Number(m[1]);
+    if (!nums.includes(n)) nums.push(n);
+  }
+  return nums.sort((a, b) => a - b);
+}
+
+/** Valida que todos os signatários (1..totalLinhas) têm marcador no HTML. Retorna mensagem de erro ou null. */
+export function validarMarcadoresAssinatura(
+  totalLinhas: number,
+  cabecalhoHtml?: string | null,
+  conteudoHtml?: string | null,
+): string | null {
+  const presentes = extrairMarcadoresAssinatura(cabecalhoHtml, conteudoHtml);
+  const faltantes: number[] = [];
+  for (let i = 1; i <= totalLinhas; i++) {
+    if (!presentes.includes(i)) faltantes.push(i);
+  }
+  if (faltantes.length > 0) {
+    return `Informe o local de assinatura do(s) signatário(s): ${faltantes.join(", ")}.`;
+  }
+  return null;
+}

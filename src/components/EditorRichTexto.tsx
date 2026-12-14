@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { ChangeEvent } from "react";
-import { PLACEHOLDERS_TEMPLATE } from "@/lib/assinatura-templates";
+import { PLACEHOLDERS_TEMPLATE, extrairMarcadoresAssinatura } from "@/lib/assinatura-templates";
 
 const btn =
   "rounded border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 hover:bg-gray-50";
@@ -18,6 +18,8 @@ export function EditorRichTexto({
   minHeightClass = "min-h-[320px]",
   showPlaceholders = true,
   extraPlaceholders = [],
+  opcoesAssinatura = [],
+  totalSignatarios = 0,
   onTextoChange,
 }: {
   name: string;
@@ -26,6 +28,8 @@ export function EditorRichTexto({
   minHeightClass?: string;
   showPlaceholders?: boolean;
   extraPlaceholders?: string[];
+  opcoesAssinatura?: { numero: number; rotulo: string }[];
+  totalSignatarios?: number;
   /** Chamado a cada alteração com o HTML atual do editor. */
   onTextoChange?: (html: string) => void;
 }) {
@@ -36,7 +40,6 @@ export function EditorRichTexto({
   function sync() {
     if (hiddenRef.current && editorRef.current) {
       const html = editorRef.current.innerHTML;
-      // Trata conteúdo "vazio" do contentEditable.
       const vazio =
         html === "<br>" ||
         html === "<div><br></div>" ||
@@ -50,7 +53,6 @@ export function EditorRichTexto({
   useEffect(() => {
     if (editorRef.current) {
       const v = defaultValue ?? "";
-      // Se vier texto puro (sem tag), preserva quebras de linha.
       const pareceHtml = /<\/?[a-z][\s\S]*>/i.test(v);
       editorRef.current.innerHTML = pareceHtml
         ? v
@@ -61,10 +63,8 @@ export function EditorRichTexto({
             .replace(/\n/g, "<br>");
       sync();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Garante sincronização no submit (caso o blur não tenha ocorrido).
   useEffect(() => {
     const input = hiddenRef.current;
     const form = input?.closest("form");
@@ -85,6 +85,32 @@ export function EditorRichTexto({
     if (!url) return;
     editorRef.current?.focus();
     cmd("insertImage", url);
+    sync();
+  }
+
+  function inserirMarcadorAssinatura() {
+    if (!editorRef.current) return;
+    if (!opcoesAssinatura || opcoesAssinatura.length === 0) {
+      window.alert("Todos os signatários já têm local de assinatura marcado.");
+      return;
+    }
+    let numero: number;
+    if (opcoesAssinatura.length === 1) {
+      numero = opcoesAssinatura[0].numero;
+    } else {
+      const lista = opcoesAssinatura
+        .map((o) => `${o.numero} - ${o.rotulo || "Signatário " + o.numero}`)
+        .join("\n");
+      const n = window.prompt(`Escolha o número do signatário:\n${lista}`);
+      if (!n) return;
+      numero = Number(n);
+      if (!opcoesAssinatura.some((o) => o.numero === numero)) {
+        window.alert("Número de signatário inválido.");
+        return;
+      }
+    }
+    editorRef.current.focus();
+    document.execCommand("insertText", false, `{{assinatura_${numero}}}`);
     sync();
   }
 
@@ -113,9 +139,15 @@ export function EditorRichTexto({
     <div className="space-y-2">
       <input ref={hiddenRef} type="hidden" name={name} defaultValue={defaultValue ?? ""} />
       <div className="flex flex-wrap items-center gap-1.5 rounded border border-gray-200 bg-gray-50 p-2">
-        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("bold"); sync(); }}><b>N</b></button>
-        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("italic"); sync(); }}><i>I</i></button>
-        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("underline"); sync(); }}><u>S</u></button>
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("bold"); sync(); }}>
+          <b>N</b>
+        </button>
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("italic"); sync(); }}>
+          <i>I</i>
+        </button>
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("underline"); sync(); }}>
+          <u>S</u>
+        </button>
         <span className="mx-1 h-5 w-px bg-gray-300" />
         <select className="rounded border border-gray-300 bg-white px-2 py-1 text-xs" defaultValue="3" onChange={(e) => { cmd("fontSize", e.target.value); sync(); editorRef.current?.focus(); }}>
           <option value="2">Pequeno</option>
@@ -128,18 +160,40 @@ export function EditorRichTexto({
           <input type="color" defaultValue="#1f2937" className="h-7 w-8 cursor-pointer rounded border border-gray-300 bg-white p-0.5" onChange={(e) => { cmd("foreColor", e.target.value); sync(); }} />
         </label>
         <span className="mx-1 h-5 w-px bg-gray-300" />
-        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("justifyLeft"); sync(); }}>Esq.</button>
-        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("justifyCenter"); sync(); }}>Centro</button>
-        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("justifyRight"); sync(); }}>Dir.</button>
-        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("justifyFull"); sync(); }}>Justificar</button>
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("justifyLeft"); sync(); }}>
+          Esq.
+        </button>
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("justifyCenter"); sync(); }}>
+          Centro
+        </button>
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("justifyRight"); sync(); }}>
+          Dir.
+        </button>
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("justifyFull"); sync(); }}>
+          Justificar
+        </button>
         <span className="mx-1 h-5 w-px bg-gray-300" />
-        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("insertUnorderedList"); sync(); }}>• Lista</button>
-        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("insertOrderedList"); sync(); }}>1. Lista</button>
-        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("removeFormat"); sync(); }}>Limpar</button>
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("insertUnorderedList"); sync(); }}>
+          • Lista
+        </button>
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("insertOrderedList"); sync(); }}>
+          1. Lista
+        </button>
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => { cmd("removeFormat"); sync(); }}>
+          Limpar
+        </button>
         <span className="mx-1 h-5 w-px bg-gray-300" />
-        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={inserirImagemPorUrl}>Imagem (URL)</button>
-        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => fileRef.current?.click()}>Imagem (arquivo)</button>
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={inserirImagemPorUrl}>
+          Imagem (URL)
+        </button>
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={() => fileRef.current?.click()}>
+          Imagem (arquivo)
+        </button>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onArquivoImagem} />
+        <span className="mx-1 h-5 w-px bg-gray-300" />
+        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={inserirMarcadorAssinatura}>
+          + Local de assinatura
+        </button>
       </div>
 
       {showPlaceholders && (

@@ -242,6 +242,7 @@ export async function importarPessoas(formData: FormData) {
     redirect("/assinatura/pessoas/importar?erro=Nenhum associado selecionado.");
   }
 
+  const modo = String(formData.get("modo") ?? "importar");
   const idsParaAtualizarStr = String(formData.get("idsParaAtualizar") ?? "[]");
   let idsParaAtualizar: number[];
   try {
@@ -249,7 +250,9 @@ export async function importarPessoas(formData: FormData) {
   } catch {
     idsParaAtualizar = [];
   }
-  const setParaAtualizar = new Set(idsParaAtualizar);
+  // No modo "atualizar", todos os já cadastrados selecionados são atualizados automaticamente.
+  const atualizarTodos = modo === "atualizar";
+  const setParaAtualizar = new Set(atualizarTodos ? ids : idsParaAtualizar);
 
   const detalhesRaw = formData.get("detalhes") as string;
   let entrada: DetalheImportacao[];

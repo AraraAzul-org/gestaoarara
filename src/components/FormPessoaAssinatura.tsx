@@ -133,7 +133,7 @@ export function FormPessoaAssinatura({
             {funcoes.map((f) => (
               <label key={f.idcargo} className="inline-flex items-center gap-2 text-sm text-gray-800">
                 <input type="checkbox" name="funcoes" value={f.idcargo} defaultChecked={valores?.funcoes?.includes(f.idcargo)} className="h-4 w-4 accent-azul" />
-                <span>{f.descricao}{!f.ativo ? " (inativo)" : ""}</span>
+                <span>{f.descricao}</span>
               </label>
             ))}
             {!funcoes.length && <span className="text-sm text-gray-500">Nenhuma função cadastrada.</span>}

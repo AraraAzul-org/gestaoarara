@@ -7,7 +7,6 @@ export type AssinaturaTipoPessoa = {
 export type AssinaturaFuncao = {
   idcargo: number;
   descricao: string;
-  ativo: boolean;
 };
 
 export type AssinaturaPessoa = {

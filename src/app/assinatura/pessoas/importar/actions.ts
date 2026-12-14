@@ -79,13 +79,16 @@ type PessoaExistente = {
 };
 
 async function jaCadastradosMap(supabase: Awaited<ReturnType<typeof autorizado>>["supabase"]) {
-  const { data } = await supabase.from("assinatura_pessoa").select("cpf, numero_registro, nome, data_nascimento, sexo, naturalidade, fone, endereco_completo, profissao, numero_registro");
+  const { data } = await supabase
+    .from("assinatura_pessoa")
+    .select("id, cpf, numero_registro, nome, data_nascimento, sexo, naturalidade, fone, endereco_completo, profissao");
   const porCpf = new Map<string, PessoaExistente>();
   const porRegistro = new Map<string, PessoaExistente>();
   for (const p of data ?? []) {
-    const c = cpfDigitos(p.cpf);
-    if (c) porCpf.set(c, p as PessoaExistente);
-    if (p.numero_registro) porRegistro.set(String(p.numero_registro), p as PessoaExistente);
+    const row = p as PessoaExistente;
+    const c = cpfDigitos(row.cpf);
+    if (c) porCpf.set(c, row);
+    if (row.numero_registro) porRegistro.set(String(row.numero_registro), row);
   }
   return { porCpf, porRegistro };
 }
@@ -234,9 +237,15 @@ export async function importarPessoas(formData: FormData) {
 
   for (const d of paraImportar) {
     const c = cpfDigitos(d.cpf);
-    const existente = c
-      ? (await supabase.from("assinatura_pessoa").select("id").eq("cpf", c).maybeSingle()).data
-      : null;
+    let existente: { id: number } | null = null;
+    if (c) {
+      existente = (await supabase.from("assinatura_pessoa").select("id").eq("cpf", c).maybeSingle()).data;
+    }
+    if (!existente && d.numero_registro) {
+      existente = (
+        await supabase.from("assinatura_pessoa").select("id").eq("numero_registro", d.numero_registro).maybeSingle()
+      ).data;
+    }
 
     const dados = {
       nome: d.nome,

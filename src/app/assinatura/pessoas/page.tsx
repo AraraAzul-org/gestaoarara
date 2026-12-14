@@ -48,7 +48,7 @@ export default async function PessoasAssinaturaPage({
   ] = await Promise.all([
     pessoasQuery,
     supabase.from("assinatura_tipo_pessoa").select("id, nome, ativo").order("nome"),
-    supabase.from("cargo").select("idcargo, descricao, ativo").order("descricao"),
+    supabase.from("cargo").select("idcargo, descricao").order("descricao"),
     supabase.from("assinatura_pessoa_tipo").select("pessoa_id, tipo_pessoa_id"),
     supabase.from("assinatura_pessoa_cargo").select("pessoa_id, idcargo"),
     supabase.from("usuario").select("idusuario, nome").eq("ativo", true).order("nome"),

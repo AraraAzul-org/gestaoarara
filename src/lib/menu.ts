@@ -34,7 +34,6 @@ export const ITENS_MENU: ItemMenu[] = [
     grupo: "Lista de Espera",
   },
   { chave: "assinatura_pessoas", rotulo: "Pessoas", href: "/assinatura/pessoas", grupo: "Assinaturas" },
-  { chave: "assinatura_funcoes", rotulo: "Funções", href: "/assinatura/funcoes", grupo: "Assinaturas" },
   {
     chave: "assinatura_tipos_pessoa",
     rotulo: "Tipos de pessoa",

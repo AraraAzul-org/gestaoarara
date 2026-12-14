@@ -55,7 +55,7 @@ export function ImportarPaxtu() {
   const [candidatos, setCandidatos] = useState<CandidatoPaxtu[]>([]);
   const [selecionados, setSelecionados] = useState<Set<number>>(new Set());
   const [detalhes, setDetalhes] = useState<DetalheImportacao[]>([]);
-  const [msg, setMsg] = useState({ tipo: "", texto: "" });
+  const [msg, setMsg] = useState<{ tipo: "erro" | "ok"; texto: string } | null>(null);
   const [consultando, setConsultando] = useState(false);
   const [erroCandidatos, setErroCandidatos] = useState<string | null>(null);
   const [somenteDiferencas, setSomenteDiferencas] = useState(false);
@@ -130,11 +130,14 @@ export function ImportarPaxtu() {
 
   return (
     <div className="max-w-7xl mx-auto p-4">
+      <div className="mb-4">
+        <a href="/assinatura/pessoas" className={btnSec}>Voltar</a>
+      </div>
       {/* Overlay de carregamento durante a consulta ao Paxtu */}
       {consultando && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/40 backdrop-blur-sm">
           <div className="flex flex-col items-center gap-4 rounded bg-white p-6 shadow-lg">
-            <div className="flex h-8 w-8 rounded-full border-4 border-blue-600 border-t-transparent animate-spin" />
+            <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
             <p className="text-sm font-medium text-gray-900">Consultando o Paxtu…</p>
             <p className="text-xs text-gray-500">Isso pode demorar alguns instantes.</p>
           </div>
@@ -202,8 +205,7 @@ export function ImportarPaxtu() {
             <div className="flex-1">
               <h2 className="text-xl font-semibold text-azul">2. Selecionar Associados</h2>
               <p className="mt-1 text-sm text-gray-600">
-                Selecione os associados para importar. Os já cadastrados aparecem marcados e não
-                podem ser selecionados.
+                Todos os associados ativos (não beneficiários) do Paxtu. Os já cadastrados aparecem com status e também podem ser selecionados para atualização.
               </p>
             </div>
             <div className="flex gap-2">
@@ -235,33 +237,31 @@ export function ImportarPaxtu() {
                 {candidatos.map((c) => (
                   <tr key={c.id} className="border-t">
                     <td className="px-3 py-2">
-                      {!c.jaCadastrado && (
-                        <input
-                          type="checkbox"
-                          name="ids"
-                          value={String(c.id)}
-                          checked={selecionados.has(c.id)}
-                          onChange={() => {
-                            const novo = new Set(selecionados);
-                            if (novo.has(c.id)) novo.delete(c.id);
-                            else novo.add(c.id);
-                            setSelecionados(novo);
-                          }}
-                          className="h-4 w-4 accent-azul"
-                        />
-                      )}
+                      <input
+                        type="checkbox"
+                        name="ids"
+                        value={String(c.id)}
+                        checked={selecionados.has(c.id)}
+                        onChange={() => {
+                          const novo = new Set(selecionados);
+                          if (novo.has(c.id)) novo.delete(c.id);
+                          else novo.add(c.id);
+                          setSelecionados(novo);
+                        }}
+                        className="h-4 w-4 accent-azul"
+                      />
                     </td>
                     <td className="px-3 py-2 font-medium text-gray-900">{c.nome}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{c.cpf ? mascaraCpf(c.cpf) : "—"}</td>
                     <td className="px-3 py-2">{c.numero_registro ?? "—"}</td>
                     <td className="px-3 py-2">
                       {c.jaCadastrado ? (
-                        <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
+                        <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
                           Já cadastrado
                         </span>
                       ) : (
                         <span className="rounded bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
-                          Novo
+                          Não cadastrado
                         </span>
                       )}
                     </td>

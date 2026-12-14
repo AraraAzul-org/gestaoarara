@@ -79,7 +79,7 @@ export function ImportarPaxtu() {
         setCandidatos(lista);
 
         if (modo === "atualizar") {
-          // Só quem já está cadastrado e tem diferença segue para conferência.
+          // Só quem já está cadastrado segue para conferência.
           const jaCadastrados = lista.filter((c) => c.jaCadastrado);
           if (!jaCadastrados.length) {
             setMsg({
@@ -89,9 +89,43 @@ export function ImportarPaxtu() {
             setCandidatos([]);
             return;
           }
-          // Seleciona todos os já cadastrados para ir direto à comparação.
+          // Seleciona todos os já cadastrados e carrega detalhes para comparação.
           setSelecionados(new Set(jaCadastrados.map((c) => c.id)));
-          setEtapa("conferencia");
+
+          const entrada: DetalheImportacao[] = jaCadastrados.map((c) => ({
+            id: c.id,
+            nome: c.nome,
+            email: c.email ?? null,
+            cpf: c.cpf ?? null,
+            data_nascimento: c.data_nascimento ?? null,
+            sexo: c.sexo ?? null,
+            naturalidade: c.naturalidade ?? null,
+            fone: c.fone ?? null,
+            endereco_completo: c.endereco_completo ?? null,
+            profissao: c.profissao ?? null,
+            numero_registro: c.numero_registro ?? null,
+            ramo: c.ramo ?? null,
+            ativo: c.ativo,
+            jaCadastrado: c.jaCadastrado,
+            temDiferenca: false,
+          }));
+
+          const formData = new FormData();
+          formData.append("detalhes", JSON.stringify(entrada));
+          jaCadastrados.forEach((c) => formData.append("ids", String(c.id)));
+
+          try {
+            const res = await buscarDetalhes(formData);
+            if (res?.erro) {
+              setMsg({ tipo: "erro", texto: res.erro });
+              return;
+            }
+            setDetalhes(res?.detalhes ?? []);
+            setSomenteDiferencas(false);
+            setEtapa("conferencia");
+          } catch {
+            setMsg({ tipo: "erro", texto: "Não foi possível comparar com os cadastros existentes." });
+          }
         } else {
           // Importar: se todos já cadastrados, avisa e não avança.
           const naoCadastrados = lista.filter((c) => !c.jaCadastrado);

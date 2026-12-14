@@ -16,6 +16,7 @@ export type CandidatoPaxtu = {
   id: number;
   nome: string;
   cpf: string | null;
+  email: string | null;
   data_nascimento: string | null;
   sexo: string | null;
   naturalidade: string | null;
@@ -123,7 +124,7 @@ export function ImportarPaxtu() {
       return {
         id: c?.id ?? id,
         nome: c?.nome ?? "",
-        email: null,
+        email: c?.email ?? null,
         cpf: c?.cpf ?? null,
         data_nascimento: c?.data_nascimento ?? null,
         sexo: c?.sexo ?? null,
@@ -181,28 +182,30 @@ export function ImportarPaxtu() {
           <p className="mt-1 text-sm text-gray-600">
             Informe suas credenciais do Paxtu para acessar a lista de associados.
           </p>
-          <label className="mt-3 block flex items-center gap-2 text-sm text-gray-700">
-            <input
-              type="radio"
-              name="modo"
-              value="importar"
-              checked={modo === "importar"}
-              onChange={() => setModo("importar")}
-              className="h-4 w-4 accent-azul"
-            />
-            Importar novos associados
-          </label>
-          <label className="ml-6 block flex items-center gap-2 text-sm text-gray-700">
-            <input
-              type="radio"
-              name="modo"
-              value="atualizar"
-              checked={modo === "atualizar"}
-              onChange={() => setModo("atualizar")}
-              className="h-4 w-4 accent-azul"
-            />
-            Atualizar dados de associados já cadastrados
-          </label>
+          <div className="mt-3 flex gap-4 items-start">
+            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+              <input
+                type="radio"
+                name="modo"
+                value="importar"
+                checked={modo === "importar"}
+                onChange={() => setModo("importar")}
+                className="h-4 w-4 accent-azul"
+              />
+              Importar novos associados
+            </label>
+            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+              <input
+                type="radio"
+                name="modo"
+                value="atualizar"
+                checked={modo === "atualizar"}
+                onChange={() => setModo("atualizar")}
+                className="h-4 w-4 accent-azul"
+              />
+              Atualizar dados de associados já cadastrados
+            </label>
+          </div>
           <p className="mt-2 text-xs text-gray-500">
             Importar: traz os associados que ainda não estão no cadastro.{" "}
             Atualizar: lista apenas quem já está cadastrado e permite atualizar

@@ -18,6 +18,7 @@ export type CandidatoPaxtu = {
   id: number;
   nome: string;
   cpf: string | null;
+  email: string | null;
   data_nascimento: string | null;
   sexo: string | null;
   naturalidade: string | null;
@@ -71,6 +72,7 @@ type PessoaExistente = {
   id: number;
   nome: string;
   cpf: string | null;
+  email: string | null;
   data_nascimento: string | null;
   sexo: string | null;
   naturalidade: string | null;
@@ -83,7 +85,7 @@ type PessoaExistente = {
 async function jaCadastradosMap(supabase: Awaited<ReturnType<typeof autorizado>>["supabase"]) {
   const { data } = await supabase
     .from("assinatura_pessoa")
-    .select("id, cpf, numero_registro, nome, data_nascimento, sexo, naturalidade, fone, endereco_completo, profissao");
+    .select("id, cpf, email, numero_registro, nome, data_nascimento, sexo, naturalidade, fone, endereco_completo, profissao");
   const porCpf = new Map<string, PessoaExistente>();
   const porRegistro = new Map<string, PessoaExistente>();
   for (const p of data ?? []) {
@@ -103,6 +105,7 @@ function temDiferenca(p: PessoaExistente, d: DetalheImportacao): boolean {
   };
   return (
     !cmp(p.nome, d.nome) ||
+    !cmp(p.email, d.email) ||
     !cmp(p.data_nascimento, d.data_nascimento) ||
     !cmp(p.sexo, d.sexo) ||
     !cmp(p.naturalidade, d.naturalidade) ||
@@ -158,6 +161,7 @@ export async function buscarCandidatos(
         id: a.id,
         nome: perfil.nome || a.nome,
         cpf: perfil.cpf,
+        email: perfil.email,
         data_nascimento: perfil.nascimento,
         sexo: perfil.sexo,
         naturalidade: perfil.naturalidade,

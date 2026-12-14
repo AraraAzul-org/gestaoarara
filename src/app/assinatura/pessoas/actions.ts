@@ -26,6 +26,13 @@ function ids(formData: FormData, campo: string) {
   return [...new Set(formData.getAll(campo).map((v) => Number(v)).filter((n) => Number.isInteger(n) && n > 0))];
 }
 
+function numOuNull(formData: FormData, campo: string) {
+  const raw = String(formData.get(campo) ?? "").trim();
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
 export async function salvarPessoa(formData: FormData) {
   const supabase = await autorizado();
   const nome = tituloInteligente(String(formData.get("nome") ?? ""));
@@ -45,6 +52,23 @@ export async function salvarPessoa(formData: FormData) {
     voltar("erro", "Usuário vinculado inválido.");
   }
 
+  const idsecao = numOuNull(formData, "idsecao");
+  let idramo: number | null = null;
+  if (idsecao) {
+    const { data: secao } = await supabase.from("secao").select("idramo").eq("idsecao", idsecao).maybeSingle();
+    idramo = (secao?.idramo as number | null) ?? null;
+  }
+
+  const idsituacao = numOuNull(formData, "idsituacao");
+  const idapf = numOuNull(formData, "idapf");
+  if (idapf && id > 0 && idapf === id) voltar("erro", "O APF não pode ser a própria pessoa.");
+
+  const deducaoRaw = String(formData.get("deducaopromessa") ?? "").trim();
+  const deducaopromessa = deducaoRaw === "" ? null : Number(deducaoRaw);
+  if (deducaopromessa !== null && (!Number.isInteger(deducaopromessa) || deducaopromessa < 0)) {
+    voltar("erro", "A dedução deve ser um número inteiro de anos, sem valor negativo.");
+  }
+
   const dados = {
     nome,
     email,
@@ -58,6 +82,15 @@ export async function salvarPessoa(formData: FormData) {
     numero_registro: normalizarTexto(formData.get("numero_registro")),
     idusuario,
     ativo: formData.get("ativo") === "true",
+    linha: normalizarTexto(formData.get("linha")),
+    idsecao,
+    idramo,
+    idsituacao,
+    idapf,
+    datasituacao: normalizarTexto(formData.get("datasituacao")),
+    datapromessa: normalizarTexto(formData.get("datapromessa")),
+    deducaopromessa,
+    membrogrupo: formData.get("membrogrupo") !== "false",
   };
 
   const tipoIds = ids(formData, "tipos");
@@ -71,6 +104,11 @@ export async function salvarPessoa(formData: FormData) {
     const { data, error } = await supabase.from("assinatura_pessoa").insert(dados).select("id").single();
     if (error || !data) return voltar("erro", erroPessoa(error));
     pessoaId = Number(data.id);
+  }
+
+  // Garante que ninguém aponte APF para si mesma (caso de novo registro).
+  if (dados.idapf && pessoaId === dados.idapf) {
+    await supabase.from("assinatura_pessoa").update({ idapf: null }).eq("id", pessoaId);
   }
 
   const { error: delTipos } = await supabase.from("assinatura_pessoa_tipo").delete().eq("pessoa_id", pessoaId);
@@ -96,7 +134,7 @@ export async function salvarPessoa(formData: FormData) {
 
 function erroPessoa(error: { code?: string; message?: string } | null) {
   if (error?.code === "23505") return "Já existe uma pessoa com este CPF.";
-  if (error?.code === "23503") return "Usuário vinculado inválido.";
+  if (error?.code === "23503") return "Usuário ou vínculo inválido.";
   return "Não foi possível salvar a pessoa. Confira os dados.";
 }
 

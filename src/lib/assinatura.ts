@@ -23,6 +23,15 @@ export type AssinaturaPessoa = {
   numero_registro: string | null;
   idusuario: number | null;
   ativo: boolean;
+  linha: string | null;
+  idsecao: number | null;
+  idramo: number | null;
+  idsituacao: number | null;
+  idapf: number | null;
+  datasituacao: string | null;
+  datapromessa: string | null;
+  deducaopromessa: number | null;
+  membrogrupo: boolean;
 };
 
 export type AssinaturaPessoaTipo = { pessoa_id: number; tipo_pessoa_id: number };

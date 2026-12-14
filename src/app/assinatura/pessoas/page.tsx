@@ -33,7 +33,7 @@ export default async function PessoasAssinaturaPage({
   let pessoasQuery = supabase
     .from("assinatura_pessoa")
     .select(
-      "id, cpf, nome, email, data_nascimento, sexo, naturalidade, fone, endereco_completo, profissao, numero_registro, idusuario, ativo",
+      "id, cpf, nome, email, data_nascimento, sexo, naturalidade, fone, endereco_completo, profissao, numero_registro, idusuario, ativo, linha, idsecao, idramo, idsituacao, idapf, datasituacao, datapromessa, deducaopromessa, membrogrupo",
     )
     .order("nome");
   if (termo) pessoasQuery = pessoasQuery.ilike("nome", `%${termo}%`);
@@ -45,6 +45,8 @@ export default async function PessoasAssinaturaPage({
     { data: vincTipos },
     { data: vincFuncoes },
     { data: usuariosData },
+    { data: secoesData },
+    { data: situacoesData },
   ] = await Promise.all([
     pessoasQuery,
     supabase.from("assinatura_tipo_pessoa").select("id, nome, ativo").order("nome"),
@@ -52,6 +54,8 @@ export default async function PessoasAssinaturaPage({
     supabase.from("assinatura_pessoa_tipo").select("pessoa_id, tipo_pessoa_id"),
     supabase.from("assinatura_pessoa_cargo").select("pessoa_id, idcargo"),
     supabase.from("usuario").select("idusuario, nome").eq("ativo", true).order("nome"),
+    supabase.from("secao").select("idsecao, nome, idramo, ramo:idramo(nome)").order("nome"),
+    supabase.from("situacao").select("idsituacao, situacao").order("idsituacao"),
   ]);
 
   const pessoas = (pessoasData ?? []) as AssinaturaPessoa[];
@@ -75,6 +79,36 @@ export default async function PessoasAssinaturaPage({
   const funcaoNome = new Map(funcoes.map((f) => [f.idcargo, f.descricao]));
   const usuarioNome = new Map((usuariosData ?? []).map((u) => [Number(u.idusuario), String(u.nome)]));
   const usuarios = (usuariosData ?? []).map((u) => ({ id: Number(u.idusuario), nome: String(u.nome) }));
+
+  const secoes = ((secoesData ?? []) as Array<{
+    idsecao: number;
+    nome: string;
+    idramo: number;
+    ramo: { nome: string } | { nome: string }[] | null;
+  }>).map((s) => ({
+    id: s.idsecao,
+    rotulo: s.nome,
+    idramo: s.idramo,
+    ramo: Array.isArray(s.ramo) ? (s.ramo[0]?.nome ?? "") : (s.ramo?.nome ?? ""),
+  }));
+  const situacoes = (situacoesData ?? []).map((s) => ({
+    id: Number((s as { idsituacao: number }).idsituacao),
+    rotulo: String((s as { situacao: string }).situacao),
+  }));
+
+  // APF: pessoas que possuem a função "Assessor Pessoal de Formação"
+  const idsApfCargo = new Set(
+    funcoes
+      .filter((f) => f.descricao.trim().toLowerCase() === "assessor pessoal de formação")
+      .map((f) => f.idcargo),
+  );
+  const pessoaIdsApf = new Set<number>();
+  for (const v of (vincFuncoes ?? []) as AssinaturaPessoaFuncao[]) {
+    if (idsApfCargo.has(v.idcargo)) pessoaIdsApf.add(v.pessoa_id);
+  }
+  const apfs = pessoas
+    .filter((p) => pessoaIdsApf.has(p.id))
+    .map((p) => ({ id: p.id, rotulo: p.nome }));
 
   const pessoaEditar = editarId > 0 ? pessoas.find((p) => p.id === editarId) : undefined;
 
@@ -112,6 +146,9 @@ export default async function PessoasAssinaturaPage({
               tipos={tipos}
               funcoes={funcoes}
               usuarios={usuarios}
+              secoes={secoes}
+              situacoes={situacoes}
+              apfs={apfs}
               valores={
                 pessoaEditar
                   ? {

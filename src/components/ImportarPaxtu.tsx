@@ -130,6 +130,16 @@ export function ImportarPaxtu() {
 
   return (
     <div className="max-w-7xl mx-auto p-4">
+      {/* Overlay de carregamento durante a consulta ao Paxtu */}
+      {consultando && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/40 backdrop-blur-sm">
+          <div className="flex flex-col items-center gap-4 rounded bg-white p-6 shadow-lg">
+            <div className="flex h-8 w-8 rounded-full border-4 border-blue-600 border-t-transparent animate-spin" />
+            <p className="text-sm font-medium text-gray-900">Consultando o Paxtu…</p>
+            <p className="text-xs text-gray-500">Isso pode demorar alguns instantes.</p>
+          </div>
+        </div>
+      )}
       {/* Etapa 1: Credenciais */}
       {(!etapa || etapa === "credenciais") && (
         <div className="rounded-lg border border-azul/20 bg-white p-4 shadow-sm">

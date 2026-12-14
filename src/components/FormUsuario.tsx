@@ -5,7 +5,6 @@ import { aoDigitarNome, aoSairNome } from "@/lib/nome";
 export type ValoresUsuario = {
   nome?: string;
   email?: string;
-  registro?: string | null;
   ativo?: boolean;
   acessocadastros?: boolean;
 };
@@ -25,16 +24,6 @@ export function FormUsuario(props: {
       <label className="text-sm">Nome *
         <input name="nome" required defaultValue={v.nome ?? ""} className={campo} onChange={aoDigitarNome} onBlur={aoSairNome} />
       </label>
-      <label className="text-sm">Registro
-        <input
-          name="registro"
-          required
-          maxLength={15}
-          autoComplete="off"
-          defaultValue={v.registro ?? ""}
-          className={`${campo} sm:max-w-40`}
-        />
-      </label>
       <label className="text-sm sm:col-span-2">E-mail *
         <input name="email" type="email" required defaultValue={v.email ?? ""} className={campo} />
         <span className="block text-xs text-gray-500">O login do usuário usa este e-mail; ao alterar, o acesso também muda.</span>
@@ -53,10 +42,6 @@ export function FormUsuario(props: {
           <span className="block text-xs text-gray-500">Anote e repasse ao usuário. Ele será obrigado a trocá-la no primeiro acesso.</span>
         </label>
       )}
-      <label className="flex items-center gap-2 text-sm sm:col-span-2">
-        <input name="acessocadastros" type="checkbox" defaultChecked={v.acessocadastros ?? false} />
-        Permite acesso aos Cadastros (usuários, ramos, funções, situações, avaliações e questionários)
-      </label>
       <label className="flex items-center gap-2 text-sm sm:col-span-2">
         <input name="ativo" type="checkbox" defaultChecked={v.ativo ?? true} />
         Ativo (ao desmarcar, o sistema registra a data e quem inativou)

@@ -24,7 +24,7 @@ export default async function Usuarios({
   const { erro, ok } = await searchParams;
   const { data } = await supabase
     .from("usuario")
-    .select("idusuario, nome, email, registro, ativo, acessocadastros, datainativacao")
+    .select("idusuario, nome, email, ativo, acessocadastros, datainativacao")
     .order("nome");
   const usuarios = data ?? [];
 
@@ -54,7 +54,7 @@ export default async function Usuarios({
           <table className="w-full text-left text-sm">
             <thead className="bg-azul text-white">
               <tr>
-                {["Nome", "Registro", "E-mail", "Cadastros", "Status", "Acessos", ""].map((h) => (
+                {["Nome", "E-mail", "Cadastros", "Status", "Acessos", ""].map((h) => (
                   <th key={h} className="p-2 font-medium">{h}</th>
                 ))}
               </tr>
@@ -62,13 +62,12 @@ export default async function Usuarios({
             <tbody className="divide-y">
               {!usuarios.length ? (
                 <tr>
-                  <td colSpan={7} className="p-4 text-sm text-gray-600">Nenhum usuário cadastrado.</td>
+                  <td colSpan={6} className="p-4 text-sm text-gray-600">Nenhum usuário cadastrado.</td>
                 </tr>
               ) : (
                 usuarios.map((x) => (
                   <tr key={x.idusuario}>
                     <td className="p-2">{x.nome}</td>
-                    <td className="whitespace-nowrap p-2 text-gray-600">{x.registro ?? "—"}</td>
                     <td className="p-2 text-gray-600">{x.email}</td>
                     <td className="p-2">{x.acessocadastros ? "Sim" : "Não"}</td>
                     <td className="p-2">

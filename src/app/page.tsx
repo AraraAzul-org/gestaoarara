@@ -23,13 +23,13 @@ import {
 
 export const instant = false;
 
-const SEM_SITUACAO = "Sem situaÃ§Ã£o";
+const SEM_SITUACAO = "Sem situação";
 const SEM_RAMO = "Sem ramo";
 
 type ClienteSupabase = Awaited<ReturnType<typeof createClient>>;
 
 async function carregarCampanhaIniciada(supabase: ClienteSupabase) {
-  // Quando hÃ¡ mais de uma campanha iniciada, usa a de data inicial mais recente.
+  // Quando há mais de uma campanha iniciada, usa a de data inicial mais recente.
   const { data: campanhaData } = await supabase
     .from("campanha")
     .select("*")
@@ -61,8 +61,8 @@ function dadosPizzaCampanha({
   const metricas = metricasCampanha(campanha, blocos, distribuicoes);
   const total = Math.max(0, metricas.total, metricas.entregues, metricas.vendidos);
   const entregues = Math.min(total, Math.max(0, metricas.entregues));
-  // Acertados sÃ£o os bilhetes vendidos; entregues pendentes sÃ£o os recebidos
-  // pelo responsÃ¡vel e ainda nÃ£o vendidos. "Aguardando" sÃ£o os nÃ£o entregues.
+  // Acertados são os bilhetes vendidos; entregues pendentes são os recebidos
+  // pelo responsável e ainda não vendidos. "Aguardando" são os não entregues.
   const acertados = Math.min(entregues, Math.max(0, metricas.vendidos));
 
   return {
@@ -74,25 +74,25 @@ function dadosPizzaCampanha({
   };
 }
 
-// Ramos juvenis sÃ£o fixos, independentemente do cadastro da tabela public.ramo.
+// Ramos juvenis são fixos, independentemente do cadastro da tabela public.ramo.
 const RAMOS_JOVENS: Array<{ id: number; rotulo: string }> = [
   { id: RAMO_JOVEM.filhotes, rotulo: "Filhotes" },
   { id: RAMO_JOVEM.lobinho, rotulo: "Lobinho" },
   { id: RAMO_JOVEM.escoteiro, rotulo: "Escoteiro" },
-  { id: RAMO_JOVEM.senior, rotulo: "SÃªnior" },
+  { id: RAMO_JOVEM.senior, rotulo: "Sênior" },
   { id: RAMO_JOVEM.pioneiro, rotulo: "Pioneiro" },
 ];
 
-// Ordem fixa das situaÃ§Ãµes no grÃ¡fico da Home. SituaÃ§Ãµes fora desta lista
-// (e "Sem situaÃ§Ã£o") vÃ£o para o fim, em ordem alfabÃ©tica.
+// Ordem fixa das situações no gráfico da Home. Situações fora desta lista
+// (e "Sem situação") vão para o fim, em ordem alfabética.
 const ORDEM_SITUACOES = [
-  "FormaÃ§Ã£o nÃ£o iniciada",
+  "Formação não iniciada",
   "Curso Preliminar",
-  "NÃ­vel Preliminar",
-  "Curso IntermediÃ¡rio",
-  "NÃ­vel IntermediÃ¡rio",
-  "Curso AvanÃ§ado",
-  "NÃ­vel AvanÃ§ado",
+  "Nível Preliminar",
+  "Curso Intermediário",
+  "Nível Intermediário",
+  "Curso Avançado",
+  "Nível Avançado",
 ];
 
 const posicaoSituacao = (rotulo: string) => {
@@ -168,7 +168,7 @@ type SemPromessa = {
 const mesDaData = (iso: string | null) => (iso ? Number(String(iso).slice(5, 7)) : null);
 
 const anos = (valor: number | null) =>
-  valor === null ? "â€”" : `${valor} ${valor === 1 ? "ano" : "anos"}`;
+  valor === null ? "—" : `${valor} ${valor === 1 ? "ano" : "anos"}`;
 
 export default async function Home() {
   const supabase = await createClient();
@@ -180,8 +180,8 @@ export default async function Home() {
     return (
       <Shell>
         <main className="max-w-xl p-6">
-          <h1 className="text-xl font-semibold text-azul">Acesso nÃ£o liberado</h1>
-          <p className="mt-2 text-sm">O e-mail {email} nÃ£o estÃ¡ cadastrado ou estÃ¡ inativo. Fale com a diretoria do grupo.</p>
+          <h1 className="text-xl font-semibold text-azul">Acesso não liberado</h1>
+          <p className="mt-2 text-sm">O e-mail {email} não está cadastrado ou está inativo. Fale com a diretoria do grupo.</p>
         </main>
       </Shell>
     );
@@ -190,7 +190,7 @@ export default async function Home() {
   if (!eu.acessos.has("inicio")) redirect(primeiraRota(eu.acessos));
 
   const verResultados = eu.dirigente || eu.podeResultados;
-  // Escotistas acompanham o grÃ¡fico de jovens do prÃ³prio ramo. Dirigentes e os
+  // Escotistas acompanham o gráfico de jovens do próprio ramo. Dirigentes e os
   // demais perfis veem todos os ramos, sem filtro.
   const verJovens = eu.escotista || verResultados;
   const ramoEscolhido = eu.escotista ? eu.idramo : null;
@@ -265,7 +265,7 @@ export default async function Home() {
     .map(([rotulo, dados]) => ({
       rotulo,
       quantidade: dados.quantidade,
-      tempoMedio: tempoMedioDesde(dados.datas) ?? "â€”",
+      tempoMedio: tempoMedioDesde(dados.datas) ?? "—",
     }))
     .sort(
       (a, b) =>
@@ -343,11 +343,11 @@ export default async function Home() {
   const total = (itensRamo: ItemDistribuicao[]) =>
     itensRamo.reduce((soma, item) => soma + item.quantidade, 0);
 
-  // Escotistas do grupo veem, na home, quem completa anos de promessa no mÃªs
-  // atual no mesmo ramo. Sem filtro de situaÃ§Ã£o: apenas mÃªs e ramo.
+  // Escotistas do grupo veem, na home, quem completa anos de promessa no mês
+  // atual no mesmo ramo. Sem filtro de situação: apenas mês e ramo.
   let promessas: LinhaPromessa[] = [];
   let semPromessa: SemPromessa[] = [];
-  let nomeRamoEscotista = "â€”";
+  let nomeRamoEscotista = "—";
   if (eu.escotista) {
     const idramo = eu.idramo ?? -1;
     const mes = mesAtualBR();
@@ -373,7 +373,7 @@ export default async function Home() {
         : Promise.resolve({ data: null }),
     ]);
 
-    nomeRamoEscotista = ramo.data?.nome ?? "â€”";
+    nomeRamoEscotista = ramo.data?.nome ?? "—";
 
     const linhasAdultos: LinhaPromessa[] = ((adultosBruto.data ?? []) as PromessaAdulto[])
       .filter((a) => mesDaData(a.datapromessa) === mes)
@@ -410,8 +410,8 @@ export default async function Home() {
       a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }),
     );
 
-    // Mesma regra da tela Promessas: quem nÃ£o tem promessa (ou acolhida, no
-    // caso dos filhotes), independentemente do mÃªs.
+    // Mesma regra da tela Promessas: quem não tem promessa (ou acolhida, no
+    // caso dos filhotes), independentemente do mês.
     semPromessa = [
       ...((adultosBruto.data ?? []) as PromessaAdulto[])
         .filter((a) => !a.datapromessa)
@@ -439,14 +439,14 @@ export default async function Home() {
       <main className="w-full p-4 lg:p-6">
         <h1 className="text-xl font-semibold text-azul">{eu.nome}</h1>
         <p className="text-sm text-gray-600">
-          {eu.cargo?.descricao} Â· {avaliacao.data ? `AvaliaÃ§Ã£o ${avaliacao.data.descricao}` : "Nenhuma avaliaÃ§Ã£o aberta"}
+          {eu.cargo?.descricao} · {avaliacao.data ? `Avaliação ${avaliacao.data.descricao}` : "Nenhuma avaliação aberta"}
         </p>
 
         {pizzaCampanha && <GraficoPizzaCampanha dados={pizzaCampanha} />}
 
         {!eu.membrogrupo && (
           <p className="mt-6 rounded border border-gray-200 bg-white p-4 text-sm text-gray-700">
-            Seu acesso estÃ¡ limitado a <strong>Meus Assessorados</strong>, no menu lateral.
+            Seu acesso está limitado a <strong>Meus Assessorados</strong>, no menu lateral.
           </p>
         )}
 
@@ -455,14 +455,14 @@ export default async function Home() {
             {verResultados && (
               <section className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
                 <div className="flex flex-wrap items-center gap-2 border-b-2 border-amarelo bg-azul p-3 text-white">
-                  <h2 className="flex-1 text-sm font-semibold">Pessoas por situaÃ§Ã£o</h2>
+                  <h2 className="flex-1 text-sm font-semibold">Associados por Situação</h2>
                   <span className="rounded bg-white/90 px-2 py-0.5 text-xs font-medium text-gray-800">
-                    {pessoas.length} {pessoas.length === 1 ? "pessoa" : "pessoas"}
+                    {pessoas.length} {pessoas.length === 1 ? "associado" : "associados"} - Tipo: Voluntário
                   </span>
                 </div>
                 <div className="p-4">
                   {!itens.length ? (
-                    <p className="text-sm text-gray-600">Nenhuma pessoa cadastrada.</p>
+                    <p className="text-sm text-gray-600">Nenhum associado cadastrado.</p>
                   ) : (
                     <GraficoDistribuicao itens={itens} />
                   )}
@@ -473,9 +473,9 @@ export default async function Home() {
             {eu.dirigente && (
               <section className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
                 <div className="flex flex-wrap items-center gap-2 border-b-2 border-amarelo bg-azul p-3 text-white">
-                  <h2 className="flex-1 text-sm font-semibold">Pessoas por Ramos</h2>
+                  <h2 className="flex-1 text-sm font-semibold">Associados por Ramos</h2>
                   <span className="rounded bg-white/90 px-2 py-0.5 text-xs font-medium text-gray-800">
-                    {total(adultosPorRamo)} {total(adultosPorRamo) === 1 ? "adulto" : "adultos"}
+                    {total(adultosPorRamo)} {total(adultosPorRamo) === 1 ? "associado" : "associados"} - Tipo: Voluntário
                   </span>
                 </div>
                 <div className="p-4">
@@ -494,7 +494,7 @@ export default async function Home() {
               <div className="p-4">
                 {eu.escotista && (
                   <p className="mb-3 text-xs text-gray-600">
-                    Ramo do seu usuÃ¡rio: <strong>{rotuloRamoEscolhido}</strong>
+                    Ramo do seu usuário: <strong>{rotuloRamoEscolhido}</strong>
                   </p>
                 )}
                 <GraficoDistribuicao itens={jovensPorRamo} unidade="jovem" unidadePlural="jovens" />
@@ -507,14 +507,14 @@ export default async function Home() {
           <section className="mt-6 overflow-hidden rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white shadow-sm">
             <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 bg-gray-50/60 px-4 py-2.5">
               <h2 className="flex-1 text-sm font-semibold text-gray-800">Lista de Espera por ramo</h2>
-              <span className="text-xs text-gray-500">Somente status â€œ{fichaEsperaStatusNome.data?.nome ?? "Aguardando"}â€</span>
+              <span className="text-xs text-gray-500">Somente status &quot;{fichaEsperaStatusNome.data?.nome ?? "Aguardando"}&quot;</span>
               <span className="rounded bg-white px-2 py-0.5 text-xs font-medium text-gray-700 ring-1 ring-gray-200">
-                {total(fichaEsperaPorRamo)} {total(fichaEsperaPorRamo) === 1 ? "inscriÃ§Ã£o" : "inscriÃ§Ãµes"}
+                {total(fichaEsperaPorRamo)} {total(fichaEsperaPorRamo) === 1 ? "inscrição" : "inscrições"}
               </span>
             </div>
             <div className="p-4">
               <p className="mb-3 text-xs text-gray-600">
-                Alcateia = Lobinho Â· Tropa Escoteira = Escoteiro Â· Tropa SÃªnior = SÃªnior.
+                Alcateia = Lobinho · Tropa Escoteira = Escoteiro · Tropa Sênior = Sênior.
               </p>
               <GraficoBarrasFichaEspera itens={fichaEsperaPorRamo} />
             </div>
@@ -533,7 +533,7 @@ export default async function Home() {
             </div>
             {!promessas.length ? (
               <p className="px-4 py-8 text-center text-sm text-gray-500">
-                Nenhuma promessa registrada neste mÃªs no ramo {nomeRamoEscotista}.
+                Nenhuma promessa registrada neste mês no ramo {nomeRamoEscotista}.
               </p>
             ) : (
               <div className="overflow-x-auto">
@@ -544,7 +544,7 @@ export default async function Home() {
                       <th className="px-4 py-2 font-medium">Tipo</th>
                       <th className="px-4 py-2 font-medium">Registro</th>
                       <th className="px-4 py-2 font-medium">Data</th>
-                      <th className="px-4 py-2 font-medium">DeduÃ§Ã£o</th>
+                      <th className="px-4 py-2 font-medium">Dedução</th>
                       <th className="px-4 py-2 text-right font-medium">Anos de promessa</th>
                       <th className="px-4 py-2 text-right font-medium">Anos no ramo</th>
                     </tr>
@@ -554,7 +554,7 @@ export default async function Home() {
                       <tr key={`${p.tipo}-${p.registro ?? p.nome}-${indice}`}>
                         <td className="px-4 py-2 font-medium text-gray-900">{p.nome}</td>
                         <td className="whitespace-nowrap px-4 py-2 text-gray-600">{p.tipo}</td>
-                        <td className="whitespace-nowrap px-4 py-2 text-gray-600">{p.registro ?? "â€”"}</td>
+                        <td className="whitespace-nowrap px-4 py-2 text-gray-600">{p.registro ?? "—"}</td>
                         <td className="whitespace-nowrap px-4 py-2 text-gray-600">{dataBR(p.data)}</td>
                         <td className="whitespace-nowrap px-4 py-2 text-gray-600">{anos(p.deducao)}</td>
                         <td className="whitespace-nowrap px-4 py-2 text-right text-gray-700">{anos(p.anosPromessa)}</td>
@@ -578,12 +578,12 @@ export default async function Home() {
               </span>
             </div>
             <p className="px-4 pt-2 text-xs text-gray-600">
-              Adultos e jovens ativos do seu ramo sem promessa registrada; para filhotes, sem acolhida. Esta lista nÃ£o Ã©
-              afetada pelo mÃªs.
+              Adultos e jovens ativos do seu ramo sem promessa registrada; para filhotes, sem acolhida. Esta lista não é
+              afetada pelo mês.
             </p>
             {!semPromessa.length ? (
               <p className="px-4 py-8 text-center text-sm text-gray-500">
-                NinguÃ©m do ramo {nomeRamoEscotista} estÃ¡ sem promessa ou acolhida.
+                Ninguém do ramo {nomeRamoEscotista} está sem promessa ou acolhida.
               </p>
             ) : (
               <div className="overflow-x-auto">
@@ -594,8 +594,8 @@ export default async function Home() {
                       <th className="px-4 py-2 font-medium">Tipo</th>
                       <th className="px-4 py-2 font-medium">Registro</th>
                       <th className="px-4 py-2 font-medium">Data do registro</th>
-                      <th className="px-4 py-2 font-medium">Tempo atÃ© hoje</th>
-                      <th className="px-4 py-2 font-medium">SituaÃ§Ã£o</th>
+                      <th className="px-4 py-2 font-medium">Tempo até hoje</th>
+                      <th className="px-4 py-2 font-medium">Situação</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
@@ -603,7 +603,7 @@ export default async function Home() {
                       <tr key={`${p.tipo}-${p.registro ?? p.nome}-${indice}`}>
                         <td className="px-4 py-2 font-medium text-gray-900">{p.nome}</td>
                         <td className="whitespace-nowrap px-4 py-2 text-gray-600">{p.tipo}</td>
-                        <td className="whitespace-nowrap px-4 py-2 text-gray-600">{p.registro ?? "â€”"}</td>
+                        <td className="whitespace-nowrap px-4 py-2 text-gray-600">{p.registro ?? "—"}</td>
                         <td className="whitespace-nowrap px-4 py-2 text-gray-600">{dataBR(p.dataRegistro)}</td>
                         <td className="whitespace-nowrap px-4 py-2 text-gray-700">{tempoDesde(p.dataRegistro)}</td>
                         <td className="whitespace-nowrap px-4 py-2 text-amber-700">{p.situacao}</td>

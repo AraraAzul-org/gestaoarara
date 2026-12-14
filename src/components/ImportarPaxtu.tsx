@@ -40,11 +40,11 @@ export function ImportarPaxtu() {
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           <label className="flex flex-col gap-1">
             <span className={rotulo}>Usuário do Paxtu *</span>
-            <input name="usuario" required autoComplete="off" className={campo} />
+            <input name="usuario" required autoComplete="new-password" className={campo} />
           </label>
           <label className="flex flex-col gap-1">
             <span className={rotulo}>Senha do Paxtu *</span>
-            <input name="senha" type="password" required autoComplete="off" className={campo} />
+            <input name="senha" type="password" required autoComplete="new-password" className={campo} />
           </label>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">

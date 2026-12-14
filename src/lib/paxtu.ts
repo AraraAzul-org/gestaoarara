@@ -163,6 +163,14 @@ function opcaoSelecionada(html: string, nome: string): string | null {
   return opt ? decodificar(opt[1]).trim() : null;
 }
 
+// Valor (code) da opção selecionada de um select.
+function valorSelecionado(html: string, nome: string): string | null {
+  const bloco = html.match(new RegExp(`<select[^>]*name="${nome}"[\\s\\S]*?</select>`))?.[0];
+  if (!bloco) return null;
+  const opt = bloco.match(/<option[^>]*selected[^>]*>/);
+  return opt ? (opt[0].match(/value="([^"]*)"/) || [])[1] ?? null : null;
+}
+
 // As cidades são carregadas por AJAX: resolve o código pelo endpoint do Paxtu.
 async function nomeCidade(s: SessaoPaxtu, uf: string | null, codigo: string | null) {
   if (!uf || !codigo) return null;
@@ -194,8 +202,8 @@ export async function carregarPerfil(s: SessaoPaxtu, id: number): Promise<Perfil
   const uf = v.get("region") ?? null;
   const ufNasc = v.get("birth-region") ?? null;
   const [cidade, cidadeNasc] = await Promise.all([
-    nomeCidade(s, uf, v.get("city") ?? null),
-    nomeCidade(s, ufNasc, v.get("birth-city") ?? null),
+    nomeCidade(s, uf, valorSelecionado(html, "city") ?? v.get("city") ?? null),
+    nomeCidade(s, ufNasc, valorSelecionado(html, "birth-city") ?? v.get("birth-city") ?? null),
   ]);
 
   const enderecoPartes = [
@@ -211,7 +219,7 @@ export async function carregarPerfil(s: SessaoPaxtu, id: number): Promise<Perfil
     .replace(/\*/g, "")
     .trim();
 
-  const sexoBruto = (v.get("gender") ?? "").toUpperCase();
+  const sexoBruto = (valorSelecionado(html, "gender") ?? v.get("gender") ?? "").toUpperCase();
 
   return {
     id,

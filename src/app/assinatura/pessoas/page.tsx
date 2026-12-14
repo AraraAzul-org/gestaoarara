@@ -85,6 +85,11 @@ export default async function PessoasAssinaturaPage({
         <p className="mt-1 text-sm text-gray-600">
           Cadastro isolado do módulo de assinatura. Sem vínculo com Ficha de Espera ou cadastros existentes.
         </p>
+        <div className="mt-3">
+          <Link href="/assinatura/pessoas/importar" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+            Importar Paxtu
+          </Link>
+        </div>
 
         {params.erro && <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{params.erro}</p>}
         {params.ok && <p className="mt-3 rounded bg-green-50 p-2 text-sm text-green-800">{params.ok}</p>}

@@ -48,7 +48,7 @@ function primeiro<T>(v: T | T[] | null): T | null {
 export default async function DocumentosAssinaturaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ de?: string; ate?: string; template?: string; status?: string }>;
+  searchParams: Promise<{ de?: string; ate?: string; template?: string; status?: string; pessoa?: string }>;
 }) {
   const supabase = await createClient();
   const eu = await carregarEu(supabase);
@@ -60,13 +60,22 @@ export default async function DocumentosAssinaturaPage({
   const ate = (sp.ate ?? "").trim();
   const templateId = Number(sp.template ?? 0);
   const status = (sp.status ?? "").trim();
-  const temFiltro = !!(de || ate || (templateId > 0) || status);
+  const pessoaId = Number(sp.pessoa ?? 0);
+  const temFiltro = !!(de || ate || (templateId > 0) || status || pessoaId > 0);
 
   const { data: templatesData } = await supabase
     .from("assinatura_template")
     .select("id, nome")
     .order("nome");
   const templates = (templatesData ?? []) as { id: number; nome: string }[];
+
+  // Lista de pessoas para o filtro (apenas ativas, por nome).
+  const { data: pessoasData } = await supabase
+    .from("assinatura_pessoa")
+    .select("id, nome")
+    .eq("ativo", true)
+    .order("nome");
+  const pessoas = (pessoasData ?? []) as { id: number; nome: string }[];
 
   let rows: DocumentoRow[] = [];
   if (temFiltro) {
@@ -91,6 +100,7 @@ export default async function DocumentosAssinaturaPage({
       if (loteIds) q = q.in("lote_id", loteIds);
       if (templateId > 0) q = q.eq("template_id", templateId);
       if (status) q = q.eq("status", status);
+      if (pessoaId > 0) q = q.eq("pessoa_id", pessoaId);
       const { data } = await q;
       rows = (data ?? []) as DocumentoRow[];
     }
@@ -101,17 +111,28 @@ export default async function DocumentosAssinaturaPage({
       <main className="p-4">
         <h1 className="text-xl font-semibold text-azul">Documentos (Assinatura)</h1>
         <p className="mt-1 text-sm text-gray-600">
-          Consulta dos documentos gerados nos lotes. Informe pelo menos um filtro: período (pela data final),
-          template ou status.
+          Consulta dos documentos gerados nos lotes. Informe pelo menos um filtro: per——odo (pela data final),
+          template, status ou pessoa.
         </p>
 
         <form className="mt-4 flex flex-wrap items-end gap-3 rounded border border-gray-200 bg-white p-3">
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Data final — de</span>
+            <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Pessoa</span>
+            <select name="pessoa" defaultValue={pessoaId ? String(pessoaId) : ""} className="min-w-[220px] rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm">
+              <option value="">Todas</option>
+              {pessoas.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nome}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Data final &quot;de&quot;</span>
             <input type="date" name="de" defaultValue={de} className="rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm" />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Data final — até</span>
+            <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Data final &quot;até&quot;</span>
             <input type="date" name="ate" defaultValue={ate} className="rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm" />
           </label>
           <label className="flex flex-col gap-1">
@@ -144,7 +165,7 @@ export default async function DocumentosAssinaturaPage({
 
         {!temFiltro ? (
           <p className="mt-4 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-            Nenhum documento listado. Informe a data final, o template ou o status e clique em <strong>Filtrar</strong>.
+            Nenhum documento listado. Informe a data final, o template, o status ou a pessoa e clique em <strong>Filtrar</strong>.
           </p>
         ) : (
           <>
@@ -153,9 +174,10 @@ export default async function DocumentosAssinaturaPage({
               <table className="min-w-full text-sm">
                 <thead className="bg-gray-50 text-left text-gray-700">
                   <tr>
-                    <th className="px-3 py-2">Responsável</th>
+                    <th className="px-3 py-2">Responsǭvel</th>
+                    <th className="px-3 py-2">Pessoa</th>
                     <th className="px-3 py-2">Template</th>
-                    <th className="px-3 py-2">Data início</th>
+                    <th className="px-3 py-2">Data in——cio</th>
                     <th className="px-3 py-2">Data final</th>
                     <th className="px-3 py-2">Status</th>
                     <th className="px-3 py-2">PDF</th>
@@ -169,6 +191,7 @@ export default async function DocumentosAssinaturaPage({
                     return (
                       <tr key={d.id} className="border-t">
                         <td className="px-3 py-2 font-medium text-gray-900">{pessoa?.nome ?? "—"}</td>
+                        <td className="px-3 py-2">{pessoa?.nome ?? "—"}</td>
                         <td className="px-3 py-2">{template?.nome ?? "—"}</td>
                         <td className="px-3 py-2 whitespace-nowrap">
                           {lote?.data_documento ? new Date(lote.data_documento + "T00:00:00").toLocaleDateString("pt-BR") : "—"}
@@ -191,7 +214,7 @@ export default async function DocumentosAssinaturaPage({
                     );
                   })}
                   {!rows.length && (
-                    <tr><td className="px-3 py-4 text-gray-500" colSpan={6}>Nenhum documento encontrado com esses filtros.</td></tr>
+                    <tr><td className="px-3 py-4 text-gray-500" colSpan={7}>Nenhum documento encontrado com esses filtros.</td></tr>
                   )}
                 </tbody>
               </table>

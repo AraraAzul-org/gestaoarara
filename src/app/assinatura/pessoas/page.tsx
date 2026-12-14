@@ -19,7 +19,13 @@ export const instant = false;
 export default async function PessoasAssinaturaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; ok?: string; erro?: string; editar?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    tipo?: string;
+    ok?: string;
+    erro?: string;
+    editar?: string;
+  }>;
 }) {
   const supabase = await createClient();
   const eu = await carregarEu(supabase);
@@ -30,6 +36,22 @@ export default async function PessoasAssinaturaPage({
   const termo = (params.q ?? "").trim().slice(0, 120);
   const editarId = Number(params.editar ?? 0);
 
+  // Carrega tipos de pessoa para o filtro e default "Voluntário".
+  const { data: tiposData } = await supabase
+    .from("assinatura_tipo_pessoa")
+    .select("id, nome, ativo")
+    .order("nome");
+  const tipos = (tiposData ?? []) as AssinaturaTipoPessoa[];
+  const tipoVoluntario = tipos.find((t) => t.nome === "Voluntário");
+  const tipoSelecionado = Number(params.tipo ?? tipoVoluntario?.id ?? 0);
+
+  // IDs das pessoas vinculadas ao tipo selecionado.
+  const { data: vincTiposFiltrados } = await supabase
+    .from("assinatura_pessoa_tipo")
+    .select("pessoa_id")
+    .eq("tipo_pessoa_id", tipoSelecionado || 0);
+  const idsTipo = new Set((vincTiposFiltrados ?? []).map((v) => v.pessoa_id));
+
   let pessoasQuery = supabase
     .from("assinatura_pessoa")
     .select(
@@ -37,21 +59,20 @@ export default async function PessoasAssinaturaPage({
     )
     .order("nome");
   if (termo) pessoasQuery = pessoasQuery.ilike("nome", `%${termo}%`);
+  if (tipoSelecionado > 0 && idsTipo.size > 0) {
+    pessoasQuery = pessoasQuery.in("id", Array.from(idsTipo));
+  }
 
   const [
     { data: pessoasData },
-    { data: tiposData },
     { data: funcoesData },
-    { data: vincTipos },
     { data: vincFuncoes },
     { data: usuariosData },
     { data: secoesData },
     { data: situacoesData },
   ] = await Promise.all([
     pessoasQuery,
-    supabase.from("assinatura_tipo_pessoa").select("id, nome, ativo").order("nome"),
     supabase.from("cargo").select("idcargo, descricao").order("descricao"),
-    supabase.from("assinatura_pessoa_tipo").select("pessoa_id, tipo_pessoa_id"),
     supabase.from("assinatura_pessoa_cargo").select("pessoa_id, idcargo"),
     supabase.from("usuario").select("idusuario, nome").eq("ativo", true).order("nome"),
     supabase.from("secao").select("idsecao, nome, idramo, ramo:idramo(nome)").order("nome"),
@@ -59,10 +80,11 @@ export default async function PessoasAssinaturaPage({
   ]);
 
   const pessoas = (pessoasData ?? []) as AssinaturaPessoa[];
-  const tipos = (tiposData ?? []) as AssinaturaTipoPessoa[];
   const funcoes = (funcoesData ?? []) as AssinaturaFuncao[];
 
   const tiposPorPessoa = new Map<number, number[]>();
+  // Vinculos de tipo apenas para exibir na tabela (todos os tipos da pessoa).
+  const { data: vincTipos } = await supabase.from("assinatura_pessoa_tipo").select("pessoa_id, tipo_pessoa_id");
   for (const v of (vincTipos ?? []) as AssinaturaPessoaTipo[]) {
     const arr = tiposPorPessoa.get(v.pessoa_id) ?? [];
     arr.push(v.tipo_pessoa_id);
@@ -164,6 +186,17 @@ export default async function PessoasAssinaturaPage({
 
         <form className="mt-4 flex flex-wrap items-end gap-2">
           <label className="flex flex-col gap-1">
+            <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Tipo de pessoal</span>
+            <select name="tipo" defaultValue={tipoSelecionado ? String(tipoSelecionado) : ""} className="rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm min-w-[200px]">
+              <option value="">Todos</option>
+              {tipos.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.nome}{!t.ativo ? " (inativo)" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
             <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Buscar por nome</span>
             <input
               name="q"
@@ -175,7 +208,11 @@ export default async function PessoasAssinaturaPage({
           <button className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
             Buscar
           </button>
-          {termo && <Link href="/assinatura/pessoas" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Limpar</Link>}
+          {(termo || tipoSelecionado > 0) && (
+            <Link href="/assinatura/pessoas" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+              Limpar
+            </Link>
+          )}
         </form>
 
         <p className="mt-4 text-xs text-gray-600">{pessoas.length} pessoa(s).</p>
@@ -237,7 +274,9 @@ export default async function PessoasAssinaturaPage({
               ))}
               {!pessoas.length && (
                 <tr>
-                  <td className="px-3 py-4 text-gray-500" colSpan={9}>Nenhuma pessoa encontrada.</td>
+                  <td className="px-3 py-4 text-gray-500" colSpan={9}>
+                    Nenhuma pessoa encontrada.
+                  </td>
                 </tr>
               )}
             </tbody>

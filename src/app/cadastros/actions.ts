@@ -23,9 +23,11 @@ export async function salvarSimples(f: FormData) {
   const { supabase, cfg, tabela } = await preparar(f);
   const dados: Record<string, string | boolean> = {};
   for (const c of cfg.campos) {
-    if (c.tipo === "bool") dados[c.nome] = f.get(c.nome) === "on";
-    else {
+    if (c.tipo === "bool") {
+      dados[c.nome] = f.get(c.nome) === "on";
+    } else {
       const v = String(f.get(c.nome) ?? "").trim();
+      if (!v && c.opcional) continue;
       if (!v) voltar(cfg.rota, "erro", `Informe: ${c.rotulo}.`);
       dados[c.nome] = v;
     }

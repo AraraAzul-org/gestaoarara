@@ -42,7 +42,7 @@ function Campos({
             <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
             <select
               name={c.nome}
-              required
+              required={!c.opcional}
               defaultValue={valores ? String(valores[c.nome] ?? "") : ""}
               className={campo}
             >
@@ -57,7 +57,7 @@ function Campos({
             <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
             <input
               name={c.nome}
-              required
+              required={!c.opcional}
               autoComplete="off"
               defaultValue={valores ? String(valores[c.nome]) : ""}
               className={campo}

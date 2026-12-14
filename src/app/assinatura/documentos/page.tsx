@@ -205,7 +205,7 @@ export default async function DocumentosAssinaturaPage({
                             href={`/api/assinatura/documentos/${d.id}/preview`}
                             target="_blank"
                             rel="noreferrer"
-                            className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50"
+                            className="rounded bg-azul px-3 py-1 text-xs font-medium text-white hover:bg-azul-escuro"
                           >
                             PDF
                           </a>

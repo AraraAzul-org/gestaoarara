@@ -48,9 +48,12 @@ export type DetalheImportacao = {
 
 export type EstadoCandidatos = { erro?: string; candidatos?: CandidatoPaxtu[] } | null;
 
+type Modo = "importar" | "atualizar";
+
 export function ImportarPaxtu() {
   const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
+  const [modo, setModo] = useState<Modo>("importar");
   const [etapa, setEtapa] = useState<"credenciais" | "selecao" | "conferencia">("credenciais");
   const [candidatos, setCandidatos] = useState<CandidatoPaxtu[]>([]);
   const [selecionados, setSelecionados] = useState<Set<number>>(new Set());
@@ -59,8 +62,6 @@ export function ImportarPaxtu() {
   const [consultando, setConsultando] = useState(false);
   const [erroCandidatos, setErroCandidatos] = useState<string | null>(null);
   const [somenteDiferencas, setSomenteDiferencas] = useState(false);
-  // Quais associados já cadastrados devem ter os dados atualizados (nasc., naturalidade, CPF, fone).
-  const [idsParaAtualizar, setIdsParaAtualizar] = useState<Set<number>>(new Set());
 
   const selecionadosCount = selecionados.size;
 
@@ -73,8 +74,36 @@ export function ImportarPaxtu() {
         setErroCandidatos(res.erro);
         setCandidatos([]);
       } else {
-        setCandidatos(res?.candidatos ?? []);
-        setEtapa("selecao");
+        const lista = res?.candidatos ?? [];
+        setCandidatos(lista);
+
+        if (modo === "atualizar") {
+          // Só quem já está cadastrado e tem diferença segue para conferência.
+          const jaCadastrados = lista.filter((c) => c.jaCadastrado);
+          if (!jaCadastrados.length) {
+            setMsg({
+              tipo: "erro",
+              texto: "Não há associados já cadastrados para atualizar.",
+            });
+            setCandidatos([]);
+            return;
+          }
+          // Seleciona todos os já cadastrados para ir direto à comparação.
+          setSelecionados(new Set(jaCadastrados.map((c) => c.id)));
+          setEtapa("conferencia");
+        } else {
+          // Importar: se todos já cadastrados, avisa e não avança.
+          const naoCadastrados = lista.filter((c) => !c.jaCadastrado);
+          if (!naoCadastrados.length) {
+            setMsg({
+              tipo: "erro",
+              texto: "Todos os associados consultados já estão cadastrados. Não há novas pessoas para importar.",
+            });
+            setCandidatos([]);
+            return;
+          }
+          setEtapa("selecao");
+        }
       }
     } catch {
       setErroCandidatos("Não foi possível consultar o Paxtu.");
@@ -89,8 +118,6 @@ export function ImportarPaxtu() {
   async function carregarDetalhesComComparacao() {
     const ids = Array.from(selecionados);
     if (!ids.length) return;
-    // Inicializa "atualizar dados" com os já cadastrados selecionados.
-    setIdsParaAtualizar(new Set(ids.filter((id) => candidatos.some((c) => c.id === id && c.jaCadastrado))));
     const entrada: DetalheImportacao[] = ids.map((id) => {
       const c = candidatos.find((x) => x.id === id);
       return {
@@ -142,7 +169,7 @@ export function ImportarPaxtu() {
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/40 backdrop-blur-sm">
           <div className="flex flex-col items-center gap-4 rounded bg-white p-6 shadow-lg">
             <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
-            <p className="text-sm font-medium text-gray-900">Consultando o Paxtu…</p>
+            <p className="text-sm font-medium text-gray-900">Consultando o Paxtu</p>
             <p className="text-xs text-gray-500">Isso pode demorar alguns instantes.</p>
           </div>
         </div>
@@ -154,10 +181,38 @@ export function ImportarPaxtu() {
           <p className="mt-1 text-sm text-gray-600">
             Informe suas credenciais do Paxtu para acessar a lista de associados.
           </p>
+          <label className="mt-3 block flex items-center gap-2 text-sm text-gray-700">
+            <input
+              type="radio"
+              name="modo"
+              value="importar"
+              checked={modo === "importar"}
+              onChange={() => setModo("importar")}
+              className="h-4 w-4 accent-azul"
+            />
+            Importar novos associados
+          </label>
+          <label className="ml-6 block flex items-center gap-2 text-sm text-gray-700">
+            <input
+              type="radio"
+              name="modo"
+              value="atualizar"
+              checked={modo === "atualizar"}
+              onChange={() => setModo("atualizar")}
+              className="h-4 w-4 accent-azul"
+            />
+            Atualizar dados de associados já cadastrados
+          </label>
+          <p className="mt-2 text-xs text-gray-500">
+            Importar: traz os associados que ainda não estão no cadastro.{" "}
+            Atualizar: lista apenas quem já está cadastrado e permite atualizar
+            nascimento, naturalidade, CPF e telefone.
+          </p>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
               const formData = new FormData(e.currentTarget);
+              formData.append("modo", modo);
               await consultar(formData);
             }}
             className="mt-3 flex flex-wrap items-end gap-2"
@@ -201,9 +256,8 @@ export function ImportarPaxtu() {
           )}
         </div>
       )}
-
-      {/* Passo 2: Seleção de candidatos */}
-      {etapa === "selecao" && (
+      {/* Passo 2: Seleção de candidatos (somente modo importar) */}
+      {modo === "importar" && etapa === "selecao" && (
         <>
           <div className="mt-6 flex flex-wrap items-end gap-3">
             <div className="flex-1">
@@ -235,7 +289,6 @@ export function ImportarPaxtu() {
                   <th className="px-3 py-2">CPF</th>
                   <th className="px-3 py-2">Registro</th>
                   <th className="px-3 py-2">Situação</th>
-                  <th className="px-3 py-2">Atualizar dados?</th>
                 </tr>
               </thead>
               <tbody>
@@ -270,25 +323,6 @@ export function ImportarPaxtu() {
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2">
-                      <input
-                        type="checkbox"
-                        name="atualizar"
-                        value={String(c.id)}
-                        checked={
-                          c.jaCadastrado ? idsParaAtualizar.has(c.id) : false
-                        }
-                        onChange={() => {
-                          if (!c.jaCadastrado) return;
-                          const novo = new Set(idsParaAtualizar);
-                          if (novo.has(c.id)) novo.delete(c.id);
-                          else novo.add(c.id);
-                          setIdsParaAtualizar(novo);
-                        }}
-                        className="h-4 w-4 accent-azul"
-                        disabled={!c.jaCadastrado}
-                      />
-                    </td>
                   </tr>
                 ))}
                 {!candidatos.length && (
@@ -310,27 +344,25 @@ export function ImportarPaxtu() {
             <button type="button" className={btnSec} onClick={() => setEtapa("selecao")}>
               ← Voltar para seleção
             </button>
-            <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={somenteDiferencas}
-                onChange={(e) => setSomenteDiferencas(e.target.checked)}
-                className="h-4 w-4 accent-azul"
-              />
-              Mostrar somente quem tem informação diferente para atualizar
-            </label>
+            {modo === "importar" && (
+              <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={somenteDiferencas}
+                  onChange={(e) => setSomenteDiferencas(e.target.checked)}
+                  className="h-4 w-4 accent-azul"
+                />
+                Mostrar somente quem tem informação diferente para atualizar
+              </label>
+            )}
             <form action={importarPessoas} className="flex flex-wrap gap-2 ml-auto">
               <input type="hidden" name="ids" value={JSON.stringify(Array.from(selecionados))} />
-              <input
-                type="hidden"
-                name="idsParaAtualizar"
-                value={JSON.stringify(Array.from(idsParaAtualizar))}
-              />
               <input
                 type="hidden"
                 name="detalhes"
                 value={JSON.stringify(detalhes)}
               />
+              <input type="hidden" name="modo" value={modo} />
               <button type="submit" className={btn} disabled={!detalhes.length}>
                 Importar {detalhes.length} pessoa(s)
               </button>

@@ -50,6 +50,8 @@ export type DetalheImportacao = {
 
 export type EstadoCandidatos = { erro?: string; candidatos?: CandidatoPaxtu[] } | null;
 
+export type Modo = "importar" | "atualizar";
+
 export type EstadoDetalhes = { erro?: string; detalhes?: DetalheImportacao[] } | null;
 
 async function autorizado() {
@@ -111,9 +113,12 @@ function temDiferenca(p: PessoaExistente, d: DetalheImportacao): boolean {
   );
 }
 
-export async function buscarCandidatos(formData: FormData): Promise<EstadoCandidatos> {
+export async function buscarCandidatos(
+  formData: FormData,
+): Promise<EstadoCandidatos> {
   const usuario = String(formData.get("usuario") ?? "").trim();
   const senha = String(formData.get("senha") ?? "").trim();
+  const modo = (String(formData.get("modo") ?? "importar") as Modo) ?? "importar";
 
   if (!usuario || !senha) {
     return { erro: "Informe usuário e senha do Paxtu." };
@@ -173,6 +178,10 @@ export async function buscarCandidatos(formData: FormData): Promise<EstadoCandid
   // Limpa sessão do Paxtu (cookies curtos).
   s.cookies.clear();
 
+  // Filtro por modo de operação.
+  if (modo === "atualizar") {
+    return { candidatos: candidatos.filter((c) => c.jaCadastrado) };
+  }
   return { candidatos };
 }
 

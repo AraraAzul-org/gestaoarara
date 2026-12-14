@@ -78,6 +78,9 @@ export function ImportarPaxtu() {
       setErroCandidatos("Não foi possível consultar o Paxtu.");
     } finally {
       setConsultando(false);
+      // Limpa credenciais após o envio: nada fica gravado/pré-preenchido
+      setUsuario("");
+      setSenha("");
     }
   }
 
@@ -134,13 +137,20 @@ export function ImportarPaxtu() {
           <p className="mt-1 text-sm text-gray-600">
             Informe suas credenciais do Paxtu para acessar a lista de associados.
           </p>
-          <form action={consultar} className="mt-3 flex flex-wrap items-end gap-2">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const formData = new FormData(e.currentTarget);
+              await consultar(formData);
+            }}
+            className="mt-3 flex flex-wrap items-end gap-2"
+          >
             <label className="flex flex-col gap-1">
               <span className={rotulo}>Usuário do Paxtu *</span>
               <input
                 name="usuario"
                 required
-                autoComplete="new-password"
+                autoComplete="off"
                 value={usuario}
                 onChange={(e) => setUsuario(e.target.value)}
                 className={campo}
@@ -153,7 +163,8 @@ export function ImportarPaxtu() {
                 name="senha"
                 required
                 type="password"
-                defaultValue={senha}
+                autoComplete="new-password"
+                value={senha}
                 onChange={(e) => setSenha(e.target.value)}
                 className={campo}
               />

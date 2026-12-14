@@ -196,6 +196,19 @@ export default async function Home() {
   const ramoEscolhido = eu.escotista ? eu.idramo : null;
   const verFichaEspera = eu.acessos.has("fichaespera");
 
+  // O dashboard considera apenas pessoas com Tipo de Pessoal = Voluntário.
+  const { data: tipoPessoaVoluntario } = await supabase
+    .from("assinatura_tipo_pessoa")
+    .select("id")
+    .eq("nome", "Voluntário")
+    .maybeSingle();
+  const idTipoVoluntario = Number(tipoPessoaVoluntario?.id ?? 2);
+  const { data: pessoasVoluntarias } = await supabase
+    .from("assinatura_pessoa_tipo")
+    .select("pessoa_id")
+    .eq("tipo_pessoa_id", idTipoVoluntario);
+  const idsVoluntarios = new Set((pessoasVoluntarias ?? []).map((v) => v.pessoa_id));
+
   const [pessoasBrutas, situacoes, avaliacao, ramos, jovensBruto, secoesBruto, campanhaIniciada, fichaEsperaBruta, fichaEsperaStatusNome] = await Promise.all([
     verResultados
       ? supabase
@@ -203,6 +216,7 @@ export default async function Home() {
           .select("idusuario, nome, idramo, idsituacao, datasituacao, membrogrupo")
           .eq("ativo", true)
           .eq("membrogrupo", true)
+          .in("id", idsVoluntarios.size ? Array.from(idsVoluntarios) : [-1])
       : Promise.resolve({ data: [] as PessoaBruta[] }),
     verResultados
       ? supabase.from("situacao").select("idsituacao, situacao")

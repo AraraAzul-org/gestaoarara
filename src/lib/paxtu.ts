@@ -207,7 +207,7 @@ export async function carregarPerfil(s: SessaoPaxtu, id: number): Promise<Perfil
     v.get("postal-code") ? `CEP ${v.get("postal-code")}` : null,
   ].filter(Boolean);
 
-  const profissao = (v.get("search-occupation") ?? opcaoSelecionada(html, "occupation") ?? "")
+  const profissao = (opcaoSelecionada(html, "occupation") ?? v.get("search-occupation") ?? "")
     .replace(/\*/g, "")
     .trim();
 

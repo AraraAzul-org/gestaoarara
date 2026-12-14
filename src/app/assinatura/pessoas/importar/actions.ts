@@ -222,6 +222,15 @@ export async function importarPessoas(formData: FormData) {
     redirect("/assinatura/pessoas/importar?erro=Nenhum associado selecionado.");
   }
 
+  const idsParaAtualizarStr = String(formData.get("idsParaAtualizar") ?? "[]");
+  let idsParaAtualizar: number[];
+  try {
+    idsParaAtualizar = JSON.parse(idsParaAtualizarStr);
+  } catch {
+    idsParaAtualizar = [];
+  }
+  const setParaAtualizar = new Set(idsParaAtualizar);
+
   const detalhesRaw = formData.get("detalhes") as string;
   let entrada: DetalheImportacao[];
   try {
@@ -235,6 +244,9 @@ export async function importarPessoas(formData: FormData) {
     redirect("/assinatura/pessoas/importar?erro=Nenhum associado selecionado.");
   }
 
+  let criados = 0;
+  let atualizados = 0;
+  let ignorados = 0;
   for (const d of paraImportar) {
     const c = cpfDigitos(d.cpf);
     let existente: { id: number } | null = null;
@@ -262,12 +274,22 @@ export async function importarPessoas(formData: FormData) {
     };
 
     if (existente) {
-      await supabase.from("assinatura_pessoa").update(dados).eq("id", existente.id);
+      if (setParaAtualizar.has(d.id)) {
+        await supabase.from("assinatura_pessoa").update(dados).eq("id", existente.id);
+        atualizados += 1;
+      } else {
+        ignorados += 1;
+      }
     } else {
       await supabase.from("assinatura_pessoa").insert(dados);
+      criados += 1;
     }
   }
 
   revalidatePath("/assinatura/pessoas");
-  redirect(`/assinatura/pessoas/importar?ok=${encodeURIComponent(`${paraImportar.length} pessoa(s) importada(s) com sucesso.`)}`);
+  redirect(
+    `/assinatura/pessoas/importar?ok=${encodeURIComponent(
+      `${criados} criada(s), ${atualizados} atualizada(s), ${ignorados} já cadastrada(s) mantida(s).`
+    )}`,
+  );
 }

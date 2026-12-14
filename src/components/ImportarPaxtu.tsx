@@ -59,6 +59,8 @@ export function ImportarPaxtu() {
   const [consultando, setConsultando] = useState(false);
   const [erroCandidatos, setErroCandidatos] = useState<string | null>(null);
   const [somenteDiferencas, setSomenteDiferencas] = useState(false);
+  // Quais associados já cadastrados devem ter os dados atualizados (nasc., naturalidade, CPF, fone).
+  const [idsParaAtualizar, setIdsParaAtualizar] = useState<Set<number>>(new Set());
 
   const selecionadosCount = selecionados.size;
 
@@ -87,6 +89,8 @@ export function ImportarPaxtu() {
   async function carregarDetalhesComComparacao() {
     const ids = Array.from(selecionados);
     if (!ids.length) return;
+    // Inicializa "atualizar dados" com os já cadastrados selecionados.
+    setIdsParaAtualizar(new Set(ids.filter((id) => candidatos.some((c) => c.id === id && c.jaCadastrado))));
     const entrada: DetalheImportacao[] = ids.map((id) => {
       const c = candidatos.find((x) => x.id === id);
       return {
@@ -231,6 +235,7 @@ export function ImportarPaxtu() {
                   <th className="px-3 py-2">CPF</th>
                   <th className="px-3 py-2">Registro</th>
                   <th className="px-3 py-2">Situação</th>
+                  <th className="px-3 py-2">Atualizar dados?</th>
                 </tr>
               </thead>
               <tbody>
@@ -265,6 +270,25 @@ export function ImportarPaxtu() {
                         </span>
                       )}
                     </td>
+                    <td className="px-3 py-2">
+                      <input
+                        type="checkbox"
+                        name="atualizar"
+                        value={String(c.id)}
+                        checked={
+                          c.jaCadastrado ? idsParaAtualizar.has(c.id) : false
+                        }
+                        onChange={() => {
+                          if (!c.jaCadastrado) return;
+                          const novo = new Set(idsParaAtualizar);
+                          if (novo.has(c.id)) novo.delete(c.id);
+                          else novo.add(c.id);
+                          setIdsParaAtualizar(novo);
+                        }}
+                        className="h-4 w-4 accent-azul"
+                        disabled={!c.jaCadastrado}
+                      />
+                    </td>
                   </tr>
                 ))}
                 {!candidatos.length && (
@@ -297,6 +321,11 @@ export function ImportarPaxtu() {
             </label>
             <form action={importarPessoas} className="flex flex-wrap gap-2 ml-auto">
               <input type="hidden" name="ids" value={JSON.stringify(Array.from(selecionados))} />
+              <input
+                type="hidden"
+                name="idsParaAtualizar"
+                value={JSON.stringify(Array.from(idsParaAtualizar))}
+              />
               <input
                 type="hidden"
                 name="detalhes"

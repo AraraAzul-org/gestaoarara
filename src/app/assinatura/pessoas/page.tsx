@@ -69,6 +69,7 @@ export default async function PessoasAssinaturaPage({
     { data: vincFuncoes },
     { data: usuariosData },
     { data: secoesData },
+    { data: ramosData },
     { data: situacoesData },
   ] = await Promise.all([
     pessoasQuery,
@@ -76,6 +77,7 @@ export default async function PessoasAssinaturaPage({
     supabase.from("assinatura_pessoa_cargo").select("pessoa_id, idcargo"),
     supabase.from("usuario").select("idusuario, nome").eq("ativo", true).order("nome"),
     supabase.from("secao").select("idsecao, nome, idramo, ramo:idramo(nome)").order("nome"),
+    supabase.from("ramo").select("idramo, nome").order("nome"),
     supabase.from("situacao").select("idsituacao, situacao").order("idsituacao"),
   ]);
 
@@ -99,7 +101,7 @@ export default async function PessoasAssinaturaPage({
 
   const tipoNome = new Map(tipos.map((t) => [t.id, t.nome]));
   const funcaoNome = new Map(funcoes.map((f) => [f.idcargo, f.descricao]));
-  const usuarioNome = new Map((usuariosData ?? []).map((u) => [Number(u.idusuario), String(u.nome)]));
+  const ramoNome = new Map((ramosData ?? []).map((r) => [Number(r.idramo), String(r.nome)]));
   const usuarios = (usuariosData ?? []).map((u) => ({ id: Number(u.idusuario), nome: String(u.nome) }));
 
   const secoes = ((secoesData ?? []) as Array<{
@@ -226,7 +228,7 @@ export default async function PessoasAssinaturaPage({
                 <th className="px-3 py-2">Fone</th>
                 <th className="px-3 py-2">Tipos</th>
                 <th className="px-3 py-2">Funções</th>
-                <th className="px-3 py-2">Usuário</th>
+                <th className="px-3 py-2">Ramo</th>
                 <th className="px-3 py-2">Status</th>
                 <th className="px-3 py-2">Ações</th>
               </tr>
@@ -244,7 +246,7 @@ export default async function PessoasAssinaturaPage({
                   <td className="px-3 py-2">
                     {(funcoesPorPessoa.get(p.id) ?? []).map((id) => funcaoNome.get(id)).filter(Boolean).join(", ") || "—"}
                   </td>
-                  <td className="px-3 py-2">{p.idusuario ? (usuarioNome.get(p.idusuario) ?? `#${p.idusuario}`) : "—"}</td>
+                  <td className="px-3 py-2">{p.idramo ? (ramoNome.get(p.idramo) ?? "—") : "—"}</td>
                   <td className="px-3 py-2">{p.ativo ? "Ativo" : "Inativo"}</td>
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-2">

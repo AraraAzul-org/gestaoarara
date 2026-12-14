@@ -49,6 +49,7 @@ export const ITENS_MENU: ItemMenu[] = [
   { chave: "loja_consulta", rotulo: "Consulta de pedidos", href: "/loja/consulta", grupo: "Loja" },
   { chave: "loja_compras", rotulo: "Compras", href: "/loja/compras", grupo: "Loja" },
   { chave: "loja_faltantes", rotulo: "Faltantes", href: "/loja/faltantes", grupo: "Loja" },
+  { chave: "estoque", rotulo: "Estoque", href: "/estoque", grupo: "Loja" },
   {
     chave: "entregablocos",
     rotulo: "Entrega de blocos",

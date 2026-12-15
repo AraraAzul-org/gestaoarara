@@ -98,9 +98,12 @@ export default async function Jovens({
     <Shell>
       <main className="w-full p-4">
         <h1 className="text-xl font-semibold text-azul">Cadastro de jovens</h1>
-        <div className="mt-2">
+        <div className="mt-2 flex gap-2">
           <Link href="/jovens/importar-paxtu" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
             Importar do Paxtu
+          </Link>
+          <Link href="/jovens/vinculo-pessoa" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+            Vincular Pessoa
           </Link>
         </div>
 

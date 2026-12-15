@@ -91,7 +91,6 @@ export function ImportarPaxtu() {
         setCandidatos(lista);
 
         if (modo === "atualizar") {
-          // Só quem já está cadastrado segue para conferência.
           const jaCadastrados = lista.filter((c) => c.jaCadastrado);
           if (!jaCadastrados.length) {
             setMsg({
@@ -101,7 +100,6 @@ export function ImportarPaxtu() {
             setCandidatos([]);
             return;
           }
-          // Seleciona todos os já cadastrados e carrega detalhes para comparação.
           setSelecionados(new Set(jaCadastrados.map((c) => c.id)));
 
           const entrada: DetalheImportacao[] = jaCadastrados.map((c) => ({
@@ -139,7 +137,6 @@ export function ImportarPaxtu() {
             setMsg({ tipo: "erro", texto: "Não foi possível comparar com os cadastros existentes." });
           }
         } else {
-          // Importar: se todos já cadastrados, avisa e não avança.
           const naoCadastrados = lista.filter((c) => !c.jaCadastrado);
           if (!naoCadastrados.length) {
             setMsg({
@@ -156,7 +153,6 @@ export function ImportarPaxtu() {
       setErroCandidatos("Não foi possível consultar o Paxtu.");
     } finally {
       setConsultando(false);
-      // Limpa credenciais após o envio: nada fica gravado/pré-preenchido
       setUsuario("");
       setSenha("");
     }
@@ -211,7 +207,7 @@ export function ImportarPaxtu() {
       <div className="mb-4">
         <a href="/assinatura/pessoas" className={btnSec}>Voltar</a>
       </div>
-      {/* Overlay de carregamento durante a consulta ao Paxtu */}
+
       {consultando && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/40 backdrop-blur-sm">
           <div className="flex flex-col items-center gap-4 rounded bg-white p-6 shadow-lg">
@@ -221,8 +217,8 @@ export function ImportarPaxtu() {
           </div>
         </div>
       )}
-      {/* Etapa 1: Credenciais */}
-      {(!etapa || etapa === "credenciais") && (
+
+      {!etapa || etapa === "credenciais" ? (
         <div className="rounded-lg border border-azul/20 bg-white p-4 shadow-sm">
           <h2 className="text-xl font-semibold text-azul">1. Credenciais do Paxtu</h2>
           <p className="mt-1 text-sm text-gray-600">
@@ -299,14 +295,12 @@ export function ImportarPaxtu() {
             </span>
           </form>
           {erroCandidatos && (
-            <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">
-              {erroCandidatos}
-            </p>
+            <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{erroCandidatos}</p>
           )}
         </div>
-      )}
-      {/* Passo 2: Seleção de candidatos (somente modo importar) */}
-      {modo === "importar" && etapa === "selecao" && (
+      ) : null}
+
+      {etapa === "selecao" && modo === "importar" ? (
         <>
           <div className="mt-6 flex flex-wrap items-end gap-3">
             <div className="flex-1">
@@ -385,9 +379,9 @@ export function ImportarPaxtu() {
             </table>
           </div>
         </>
-      )}
-      {/* Passo 3: Conferência */}
-      {etapa === "conferencia" && (
+      ) : null}
+
+      {etapa === "conferencia" ? (
         <>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <button type="button" className={btnSec} onClick={() => setEtapa("selecao")}>
@@ -418,11 +412,7 @@ export function ImportarPaxtu() {
             </button>
             <form action={importarPessoas} className="flex flex-wrap gap-2 ml-auto">
               <input type="hidden" name="ids" value={JSON.stringify(Array.from(selecionados))} />
-              <input
-                type="hidden"
-                name="detalhes"
-                value={JSON.stringify(detalhes)}
-              />
+              <input type="hidden" name="detalhes" value={JSON.stringify(detalhes)} />
               <input type="hidden" name="modo" value={modo} />
               <button type="submit" className={btn} disabled={selecionados.size === 0}>
                 Importar {selecionados.size} pessoa(s)
@@ -439,6 +429,10 @@ export function ImportarPaxtu() {
                   <th className="px-3 py-2">Nascimento</th>
                   <th className="px-3 py-2">Sexo</th>
                   <th className="px-3 py-2">Naturalidade</th>
+                  <th className="px-3 py-2">E-mail</th>
+                  <th className="px-3 py-2">Fone</th>
+                  <th className="px-3 py-2">Endereço</th>
+                  <th className="px-3 py-2">Registro</th>
                   <th className="px-3 py-2">Profissão</th>
                   <th className="px-3 py-2">Ação</th>
                 </tr>
@@ -458,6 +452,18 @@ export function ImportarPaxtu() {
                       <td className="px-3 py-2 text-xs text-gray-600">{d.dadosSistema?.sexo ?? "—"}</td>
                       <td className="px-3 py-2 text-xs text-gray-600">
                         {d.dadosSistema?.naturalidade ?? "—"}
+                      </td>
+                      <td className="px-3 py-2 text-xs text-gray-600">
+                        {d.dadosSistema?.email ?? "—"}
+                      </td>
+                      <td className="px-3 py-2 text-xs text-gray-600">
+                        {d.dadosSistema?.fone ?? "—"}
+                      </td>
+                      <td className="px-3 py-2 text-xs text-gray-600">
+                        {d.dadosSistema?.endereco_completo ?? "—"}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-600">
+                        {d.dadosSistema?.numero_registro || "—"}
                       </td>
                       <td className="px-3 py-2 text-xs text-gray-600">
                         {d.dadosSistema?.profissao ?? "—"}
@@ -485,6 +491,10 @@ export function ImportarPaxtu() {
                       <td className="px-3 py-2">{d.data_nascimento ?? "—"}</td>
                       <td className="px-3 py-2">{d.sexo ?? "—"}</td>
                       <td className="px-3 py-2">{d.naturalidade ?? "—"}</td>
+                      <td className="px-3 py-2">{d.email ?? "—"}</td>
+                      <td className="px-3 py-2">{d.fone ?? "—"}</td>
+                      <td className="px-3 py-2">{d.endereco_completo ?? "—"}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">{d.numero_registro || "—"}</td>
                       <td className="px-3 py-2">{d.profissao ?? "—"}</td>
                       <td className="px-3 py-2">
                         {d.jaCadastrado ? (
@@ -502,7 +512,7 @@ export function ImportarPaxtu() {
                 ))}
                 {!listaParaExibir.length && (
                   <tr>
-                    <td className="px-3 py-4 text-gray-500" colSpan={8}>
+                    <td className="px-3 py-4 text-gray-500" colSpan={12}>
                       {somenteDiferencas
                         ? "Nenhum associado com informação diferente para atualizar."
                         : "Nenhum associado para conferir."}
@@ -513,8 +523,9 @@ export function ImportarPaxtu() {
             </table>
           </div>
         </>
-      )}
-            {msg && (
+      ) : null}
+
+      {msg && (
         <div className={`mt-4 rounded px-3 py-2 text-sm ${msg.tipo === "erro" ? "bg-red-50 text-red-700 border border-red-200" : "bg-green-50 text-green-800 border border-green-200"}`}>
           {msg.texto}
         </div>

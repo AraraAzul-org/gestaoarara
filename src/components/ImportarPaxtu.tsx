@@ -19,7 +19,6 @@ export type CandidatoPaxtu = {
   email: string | null;
   data_nascimento: string | null;
   sexo: string | null;
-  naturalidade: string | null;
   fone: string | null;
   endereco_completo: string | null;
   profissao: string | null;
@@ -36,7 +35,6 @@ export type DetalheImportacao = {
   cpf: string | null;
   data_nascimento: string | null;
   sexo: string | null;
-  naturalidade: string | null;
   fone: string | null;
   endereco_completo: string | null;
   profissao: string | null;
@@ -51,7 +49,6 @@ export type DetalheImportacao = {
     cpf: string | null;
     data_nascimento: string | null;
     sexo: string | null;
-    naturalidade: string | null;
     fone: string | null;
     endereco_completo: string | null;
     profissao: string | null;
@@ -74,8 +71,6 @@ export function ImportarPaxtu() {
   const [msg, setMsg] = useState<{ tipo: "erro" | "ok"; texto: string } | null>(null);
   const [consultando, setConsultando] = useState(false);
   const [erroCandidatos, setErroCandidatos] = useState<string | null>(null);
-  const [somenteDiferencas, setSomenteDiferencas] = useState(false);
-
   const selecionadosCount = selecionados.size;
 
   async function consultar(formData: FormData) {
@@ -109,7 +104,6 @@ export function ImportarPaxtu() {
             cpf: c.cpf ?? null,
             data_nascimento: c.data_nascimento ?? null,
             sexo: c.sexo ?? null,
-            naturalidade: c.naturalidade ?? null,
             fone: c.fone ?? null,
             endereco_completo: c.endereco_completo ?? null,
             profissao: c.profissao ?? null,
@@ -131,7 +125,6 @@ export function ImportarPaxtu() {
               return;
             }
             setDetalhes(res?.detalhes ?? []);
-            setSomenteDiferencas(false);
             setEtapa("conferencia");
           } catch {
             setMsg({ tipo: "erro", texto: "Não foi possível comparar com os cadastros existentes." });
@@ -170,7 +163,6 @@ export function ImportarPaxtu() {
         cpf: c?.cpf ?? null,
         data_nascimento: c?.data_nascimento ?? null,
         sexo: c?.sexo ?? null,
-        naturalidade: c?.naturalidade ?? null,
         fone: c?.fone ?? null,
         endereco_completo: c?.endereco_completo ?? null,
         profissao: c?.profissao ?? null,
@@ -191,16 +183,13 @@ export function ImportarPaxtu() {
         return;
       }
       setDetalhes(res?.detalhes ?? []);
-      setSomenteDiferencas(false);
       setEtapa("conferencia");
     } catch {
       setMsg({ tipo: "erro", texto: "Não foi possível comparar com os cadastros existentes." });
     }
   }
 
-  const listaParaExibir = somenteDiferencas
-    ? detalhes.filter((d) => d.temDiferenca)
-    : detalhes;
+  const listaParaExibir = detalhes.filter((d) => d.temDiferenca);
 
   return (
     <div className="max-w-7xl mx-auto p-4">
@@ -251,7 +240,7 @@ export function ImportarPaxtu() {
           <p className="mt-2 text-xs text-gray-500">
             Importar: traz os associados que ainda não estão no cadastro.{" "}
             Atualizar: lista apenas quem já está cadastrado e permite atualizar
-            nascimento, naturalidade, CPF e telefone.
+            nascimento, CPF e telefone.
           </p>
           <form
             onSubmit={async (e) => {
@@ -387,17 +376,6 @@ export function ImportarPaxtu() {
             <button type="button" className={btnSec} onClick={() => setEtapa("selecao")}>
               ← Voltar para seleção
             </button>
-            {modo === "importar" && (
-              <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={somenteDiferencas}
-                  onChange={(e) => setSomenteDiferencas(e.target.checked)}
-                  className="h-4 w-4 accent-azul"
-                />
-                Mostrar somente quem tem informação diferente para atualizar
-              </label>
-            )}
             <div className="flex-1"></div>
             <button
               type="button"
@@ -428,7 +406,6 @@ export function ImportarPaxtu() {
                   <th className="px-3 py-2">CPF</th>
                   <th className="px-3 py-2">Nascimento</th>
                   <th className="px-3 py-2">Sexo</th>
-                  <th className="px-3 py-2">Naturalidade</th>
                   <th className="px-3 py-2">E-mail</th>
                   <th className="px-3 py-2">Fone</th>
                   <th className="px-3 py-2">Endereço</th>
@@ -450,9 +427,6 @@ export function ImportarPaxtu() {
                         {d.dadosSistema?.data_nascimento ?? "—"}
                       </td>
                       <td className="px-3 py-2 text-xs text-gray-600">{d.dadosSistema?.sexo ?? "—"}</td>
-                      <td className="px-3 py-2 text-xs text-gray-600">
-                        {d.dadosSistema?.naturalidade ?? "—"}
-                      </td>
                       <td className="px-3 py-2 text-xs text-gray-600">
                         {d.dadosSistema?.email ?? "—"}
                       </td>
@@ -490,7 +464,6 @@ export function ImportarPaxtu() {
                       <td className="px-3 py-2 whitespace-nowrap">{d.cpf || "—"}</td>
                       <td className="px-3 py-2">{d.data_nascimento ?? "—"}</td>
                       <td className="px-3 py-2">{d.sexo ?? "—"}</td>
-                      <td className="px-3 py-2">{d.naturalidade ?? "—"}</td>
                       <td className="px-3 py-2">{d.email ?? "—"}</td>
                       <td className="px-3 py-2">{d.fone ?? "—"}</td>
                       <td className="px-3 py-2">{d.endereco_completo ?? "—"}</td>
@@ -512,10 +485,8 @@ export function ImportarPaxtu() {
                 ))}
                 {!listaParaExibir.length && (
                   <tr>
-                    <td className="px-3 py-4 text-gray-500" colSpan={12}>
-                      {somenteDiferencas
-                        ? "Nenhum associado com informação diferente para atualizar."
-                        : "Nenhum associado para conferir."}
+                    <td className="px-3 py-4 text-gray-500" colSpan={11}>
+                      Nenhuma diferença encontrada para atualizar.
                     </td>
                   </tr>
                 )}

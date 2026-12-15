@@ -16,7 +16,6 @@ export type AssinaturaPessoa = {
   email: string | null;
   data_nascimento: string | null;
   sexo: string | null;
-  naturalidade: string | null;
   fone: string | null;
   endereco_completo: string | null;
   profissao: string | null;

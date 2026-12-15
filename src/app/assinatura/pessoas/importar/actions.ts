@@ -21,7 +21,6 @@ export type CandidatoPaxtu = {
   email: string | null;
   data_nascimento: string | null;
   sexo: string | null;
-  naturalidade: string | null;
   fone: string | null;
   endereco_completo: string | null;
   profissao: string | null;
@@ -38,7 +37,6 @@ export type DetalheImportacao = {
   cpf: string | null;
   data_nascimento: string | null;
   sexo: string | null;
-  naturalidade: string | null;
   fone: string | null;
   endereco_completo: string | null;
   profissao: string | null;
@@ -54,7 +52,6 @@ export type DetalheImportacao = {
     cpf: string | null;
     data_nascimento: string | null;
     sexo: string | null;
-    naturalidade: string | null;
     fone: string | null;
     endereco_completo: string | null;
     profissao: string | null;
@@ -88,7 +85,6 @@ type PessoaExistente = {
   email: string | null;
   data_nascimento: string | null;
   sexo: string | null;
-  naturalidade: string | null;
   fone: string | null;
   endereco_completo: string | null;
   profissao: string | null;
@@ -123,7 +119,6 @@ function temDiferenca(p: PessoaExistente, d: DetalheImportacao): boolean {
     !cmp(p.email, d.email) ||
     !cmp(p.data_nascimento, d.data_nascimento) ||
     !cmp(p.sexo, d.sexo) ||
-    !cmp(p.naturalidade, d.naturalidade) ||
     !cmp(p.fone, d.fone) ||
     !cmp(p.endereco_completo, d.endereco_completo) ||
     !cmp(p.profissao, d.profissao) ||
@@ -179,7 +174,6 @@ export async function buscarCandidatos(
         email: perfil.email,
         data_nascimento: perfil.nascimento,
         sexo: perfil.sexo,
-        naturalidade: perfil.naturalidade,
         fone: perfil.fone,
         endereco_completo: perfil.endereco,
         profissao: perfil.profissao,
@@ -249,7 +243,6 @@ export async function buscarDetalhes(formData: FormData): Promise<EstadoDetalhes
         cpf: existente.cpf,
         data_nascimento: existente.data_nascimento,
         sexo: existente.sexo,
-        naturalidade: existente.naturalidade,
         fone: existente.fone,
         endereco_completo: existente.endereco_completo,
         profissao: existente.profissao,
@@ -316,7 +309,6 @@ export async function importarPessoas(formData: FormData) {
       cpf: c,
       data_nascimento: d.data_nascimento ?? null,
       sexo: d.sexo ?? null,
-      naturalidade: d.naturalidade ?? null,
       fone: d.fone ?? null,
       endereco_completo: d.endereco_completo ?? null,
       profissao: d.profissao ?? null,

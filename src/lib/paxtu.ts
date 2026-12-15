@@ -138,7 +138,6 @@ export type PerfilPaxtu = {
   email: string | null;
   nascimento: string | null;
   sexo: string | null;
-  naturalidade: string | null;
   fone: string | null;
   endereco: string | null;
   profissao: string | null;
@@ -229,7 +228,6 @@ export async function carregarPerfil(s: SessaoPaxtu, id: number): Promise<Perfil
     email: v.get("main-email") ?? null,
     nascimento: v.get("birthdate") ?? null,
     sexo: sexoBruto === "F" ? "Feminino" : sexoBruto === "M" ? "Masculino" : null,
-    naturalidade: cidadeNasc ?? null,
     fone: v.get("cellphone") ?? null,
     endereco: enderecoPartes.length ? enderecoPartes.join(" - ") : null,
     profissao: profissao || null,

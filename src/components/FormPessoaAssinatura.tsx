@@ -21,7 +21,6 @@ export type PessoaFormValores = {
   email?: string | null;
   data_nascimento?: string | null;
   sexo?: string | null;
-  naturalidade?: string | null;
   fone?: string | null;
   endereco_completo?: string | null;
   profissao?: string | null;
@@ -104,10 +103,6 @@ export function FormPessoaAssinatura({
             <option value="">(não informado)</option>
             {SEXOS.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className={rotulo}>Naturalidade</span>
-          <input name="naturalidade" defaultValue={valores?.naturalidade ?? ""} className={campo} />
         </label>
         <label className="flex flex-col gap-1">
           <span className={rotulo}>Fone</span>

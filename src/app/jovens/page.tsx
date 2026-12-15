@@ -102,9 +102,6 @@ export default async function Jovens({
           <Link href="/jovens/importar-paxtu" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
             Importar do Paxtu
           </Link>
-          <Link href="/jovens/vinculo-pessoa" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
-            Vincular Pessoa
-          </Link>
         </div>
 
         {erro && <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{erro}</p>}

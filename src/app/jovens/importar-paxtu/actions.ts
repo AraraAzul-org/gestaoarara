@@ -25,6 +25,19 @@ export type CandidatoJovemPaxtu = {
   profissao: string | null;
   numero_registro: string | null;
   ramo: string | null;
+  responsavelNome: string | null;
+  responsavelCpf: string | null;
+  responsavelDados: {
+    nome: string;
+    cpf: string | null;
+    registro: string | null;
+    nascimento: string | null;
+    sexo: string | null;
+    email: string | null;
+    fone: string | null;
+    endereco: string | null;
+    profissao: string | null;
+  } | null;
   ativo: boolean;
   jaCadastrado: boolean;
 };
@@ -40,6 +53,9 @@ export type DetalheJovemImportacao = {
   profissao: string | null;
   numero_registro: string | null;
   ramo: string | null;
+  responsavelNome: string | null;
+  responsavelCpf: string | null;
+  responsavelDados: CandidatoJovemPaxtu["responsavelDados"];
   ativo: boolean;
   jaCadastrado: boolean;
   temDiferenca: boolean;
@@ -48,9 +64,8 @@ export type DetalheJovemImportacao = {
     registro: string | null;
     cpf: string | null;
     data_nascimento: string | null;
-    sexo: string | null;
-    idsecao: number | null;
-    idramo: number | null;
+    responsavelNome: string | null;
+    responsavelCpf: string | null;
   };
 };
 
@@ -76,24 +91,42 @@ type JovemExistente = {
   registro: string;
   cpf: string | null;
   datanascimento: string | null;
-  sexo: string | null;
-  idsecao: number | null;
-  idramo: number | null;
+  idpessoa: number | null;
+  responsavelNome: string | null;
+  responsavelCpf: string | null;
 };
 
 async function jaCadastradosMap(supabase: Awaited<ReturnType<typeof autorizado>>["supabase"]) {
   const { data } = await supabase
     .from("jovem")
-    .select("idjovem, nome, registro, cpf, datanascimento, sexo, idsecao, idramo");
+    .select("idjovem, nome, registro, cpf, datanascimento, idpessoa");
+  const jovens = (data ?? []) as JovemExistente[];
+
+  const pessoaIds = [...new Set(jovens.map((j) => j.idpessoa).filter((id): id is number => !!id))];
+  const pessoasPorId = new Map<number, { nome: string; cpf: string | null }>();
+  if (pessoaIds.length) {
+    const { data: pessoas } = await supabase
+      .from("assinatura_pessoa")
+      .select("id, nome, cpf")
+      .in("id", pessoaIds);
+    for (const p of (pessoas ?? []) as Array<{ id: number; nome: string; cpf: string | null }>) {
+      pessoasPorId.set(Number(p.id), { nome: p.nome, cpf: p.cpf });
+    }
+  }
+  for (const j of jovens) {
+    const responsavel = j.idpessoa ? pessoasPorId.get(Number(j.idpessoa)) : null;
+    j.responsavelNome = responsavel?.nome ?? null;
+    j.responsavelCpf = responsavel?.cpf ?? null;
+  }
+
   const porRegistro = new Map<string, JovemExistente>();
   const porCpf = new Map<string, JovemExistente>();
   const porNome = new Map<string, JovemExistente>();
-  for (const j of data ?? []) {
-    const row = j as JovemExistente;
-    if (row.registro) porRegistro.set(String(row.registro), row);
-    const c = cpfDigitos(row.cpf);
-    if (c) porCpf.set(c, row);
-    if (row.nome) porNome.set(String(row.nome).trim().toLowerCase(), row);
+  for (const j of jovens) {
+    if (j.registro) porRegistro.set(String(j.registro), j);
+    const c = cpfDigitos(j.cpf);
+    if (c) porCpf.set(c, j);
+    if (j.nome) porNome.set(String(j.nome).trim().toLowerCase(), j);
   }
   return { porRegistro, porCpf, porNome };
 }
@@ -104,12 +137,17 @@ function temDiferenca(p: JovemExistente, d: DetalheJovemImportacao): boolean {
     const B = (b ?? "").trim();
     return A === B;
   };
+  const pCpf = cpfDigitos(p.cpf);
+  const dCpf = cpfDigitos(d.cpf);
+  const pCpfResp = cpfDigitos(p.responsavelCpf);
+  const dCpfResp = cpfDigitos(d.responsavelCpf);
   return (
     !cmp(p.nome, d.nome) ||
     !cmp(p.registro, d.numero_registro) ||
-    !cmp(p.cpf, d.cpf) ||
+    !cmp(pCpf, dCpf) ||
     !cmp(p.datanascimento, d.data_nascimento) ||
-    !cmp(p.sexo, d.sexo)
+    !cmp(p.responsavelNome, d.responsavelNome) ||
+    !cmp(pCpfResp, dCpfResp)
   );
 }
 
@@ -161,6 +199,21 @@ export async function buscarCandidatos(formData: FormData): Promise<EstadoCandid
       profissao: perfil.profissao,
       numero_registro: perfil.registro || a.registro,
       ramo: a.ramo || null,
+      responsavelNome: perfil.responsavel?.nome ?? null,
+      responsavelCpf: perfil.responsavel?.cpf ?? null,
+      responsavelDados: perfil.responsavel?.nome
+        ? {
+            nome: perfil.responsavel.nome,
+            cpf: perfil.responsavel.cpf,
+            registro: perfil.responsavel.registro,
+            nascimento: perfil.responsavel.nascimento,
+            sexo: perfil.responsavel.sexo,
+            email: perfil.responsavel.email,
+            fone: perfil.responsavel.fone,
+            endereco: perfil.responsavel.endereco,
+            profissao: perfil.responsavel.profissao,
+          }
+        : null,
       ativo: true,
       jaCadastrado: Boolean(
         (a.registro && porRegistro.has(String(a.registro))) ||
@@ -218,9 +271,8 @@ export async function buscarDetalhes(formData: FormData): Promise<EstadoDetalhes
         registro: existente.registro,
         cpf: existente.cpf,
         data_nascimento: existente.datanascimento,
-        sexo: existente.sexo,
-        idsecao: existente.idsecao,
-        idramo: existente.idramo,
+        responsavelNome: existente.responsavelNome,
+        responsavelCpf: existente.responsavelCpf,
       };
     }
     detalhes.push(item);
@@ -252,44 +304,111 @@ export async function importarJovens(formData: FormData) {
 
   let criados = 0;
   let atualizados = 0;
-  const ignorados = 0;
+  let ignorados = 0;
+  const pessoasCriadas: string[] = [];
+
   for (const d of paraImportar) {
-    let existente: { idjovem: number } | null = null;
-    if (d.numero_registro) {
-      existente = (
-        await supabase.from("jovem").select("idjovem").eq("registro", d.numero_registro).maybeSingle()
-      ).data;
-    }
-    if (!existente && d.cpf) {
-      existente = (
-        await supabase.from("jovem").select("idjovem").eq("cpf", d.cpf).maybeSingle()
-      ).data;
+    if (!d.numero_registro) {
+      ignorados += 1;
+      continue;
     }
 
-    const dados = {
+    let idjovem: number | null = null;
+    const cpfJovem = cpfDigitos(d.cpf);
+    const { data: porRegistro } = await supabase
+      .from("jovem")
+      .select("idjovem")
+      .eq("registro", d.numero_registro)
+      .maybeSingle();
+    if (porRegistro) idjovem = Number(porRegistro.idjovem);
+    if (!idjovem && cpfJovem) {
+      const { data: porCpf } = await supabase
+        .from("jovem")
+        .select("idjovem")
+        .eq("cpf", cpfJovem)
+        .maybeSingle();
+      if (porCpf) idjovem = Number(porCpf.idjovem);
+    }
+    if (!idjovem && d.nome) {
+      const { data: porNome } = await supabase
+        .from("jovem")
+        .select("idjovem")
+        .eq("nome", d.nome)
+        .maybeSingle();
+      if (porNome) idjovem = Number(porNome.idjovem);
+    }
+
+    // Responsável: procura em Pessoas pelo CPF; se não existir, cria com o que o Paxtu trouxe.
+    let idpessoa: number | null = null;
+    const cpfResponsavel = cpfDigitos(d.responsavelCpf);
+    if (cpfResponsavel) {
+      const { data: pessoa } = await supabase
+        .from("assinatura_pessoa")
+        .select("id")
+        .eq("cpf", cpfResponsavel)
+        .maybeSingle();
+      if (pessoa) idpessoa = Number(pessoa.id);
+    }
+    if (!idpessoa && d.responsavelDados?.nome) {
+      const r = d.responsavelDados;
+      const { data: nova, error: erroPessoa } = await supabase
+        .from("assinatura_pessoa")
+        .insert({
+          nome: r.nome,
+          cpf: cpfResponsavel,
+          email: r.email ?? null,
+          data_nascimento: r.nascimento ?? null,
+          sexo: r.sexo ?? null,
+          fone: r.fone ?? null,
+          endereco_completo: r.endereco ?? null,
+          profissao: r.profissao ?? null,
+          numero_registro: r.registro ?? null,
+          ativo: true,
+          linha: null,
+          membrogrupo: false,
+        })
+        .select("id")
+        .single();
+      if (!erroPessoa && nova) {
+        idpessoa = Number(nova.id);
+        pessoasCriadas.push(`${r.nome} (id ${idpessoa}, CPF ${cpfResponsavel ?? "não informado"})`);
+      }
+    }
+
+    const dados: {
+      nome: string;
+      registro: string;
+      cpf: string | null;
+      datanascimento: string | null;
+      ativo: boolean;
+      idpessoa?: number | null;
+    } = {
       nome: d.nome,
-      registro: d.numero_registro ?? null,
-      cpf: d.cpf ?? null,
+      registro: d.numero_registro,
+      cpf: cpfJovem,
       datanascimento: d.data_nascimento ?? null,
-      sexo: d.sexo ?? null,
-      idsecao: null, // Precisa ser mapeado da seção/ramo do Paxtu
-      idramo: null, // Precisa ser mapeado do ramo do Paxtu
       ativo: d.ativo ?? true,
     };
+    if (idpessoa) dados.idpessoa = idpessoa;
 
-    if (existente) {
-      await supabase.from("jovem").update(dados).eq("idjovem", existente.idjovem);
+    if (idjovem) {
+      await supabase.from("jovem").update(dados).eq("idjovem", idjovem);
       atualizados += 1;
     } else {
-      await supabase.from("jovem").insert(dados);
-      criados += 1;
+      const { error } = await supabase.from("jovem").insert(dados);
+      if (!error) criados += 1;
+      else ignorados += 1;
     }
   }
 
   revalidatePath("/jovens");
-  redirect(
-    `/jovens/importar-paxtu?ok=${encodeURIComponent(
-      `${criados} criada(s), ${atualizados} atualizada(s), ${ignorados} já cadastrada(s) mantida(s).`
-    )}`,
-  );
+  revalidatePath("/assinatura/pessoas");
+
+  const partes = [`${criados} jovem(ns) criado(s), ${atualizados} atualizado(s), ${ignorados} ignorado(s).`];
+  if (pessoasCriadas.length) {
+    partes.push(
+      `Pessoa(s) criada(s) como responsável — revise os dados pendentes no cadastro de Pessoas: ${pessoasCriadas.join("; ")}.`,
+    );
+  }
+  redirect(`/jovens/importar-paxtu?ok=${encodeURIComponent(partes.join(" "))}`);
 }

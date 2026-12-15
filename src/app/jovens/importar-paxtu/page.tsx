@@ -1,9 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, Suspense, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { mascaraCpf } from "@/lib/assinatura";
-import { buscarCandidatos, buscarDetalhes, importarJovens } from "./actions";
+import {
+  buscarCandidatos,
+  buscarDetalhes,
+  importarJovens,
+  type CandidatoJovemPaxtu,
+  type DetalheJovemImportacao,
+  type EstadoCandidatos,
+} from "./actions";
 
 const campo =
   "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20";
@@ -13,117 +21,86 @@ const btn =
 const btnSec =
   "rounded border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50";
 
-export type CandidatoJovemPaxtu = {
-  id: number;
-  nome: string;
-  cpf: string | null;
-  data_nascimento: string | null;
-  sexo: string | null;
-  fone: string | null;
-  endereco_completo: string | null;
-  profissao: string | null;
-  numero_registro: string | null;
-  ramo: string | null;
-  ativo: boolean;
-  jaCadastrado: boolean;
-};
-
-export type DetalheJovemImportacao = {
-  id: number;
-  nome: string;
-  cpf: string | null;
-  data_nascimento: string | null;
-  sexo: string | null;
-  fone: string | null;
-  endereco_completo: string | null;
-  profissao: string | null;
-  numero_registro: string | null;
-  ramo: string | null;
-  ativo: boolean;
-  jaCadastrado: boolean;
-  temDiferenca: boolean;
-  dadosSistema?: {
-    nome: string | null;
-    registro: string | null;
-    cpf: string | null;
-    data_nascimento: string | null;
-    sexo: string | null;
-    idsecao: number | null;
-    idramo: number | null;
-  };
-};
-
-export type EstadoCandidatos = { erro?: string; candidatos?: CandidatoJovemPaxtu[] } | null;
-
-export function ImportarPaxtuJovem() {
+function ImportarPaxtuJovemConteudo() {
+  const searchParams = useSearchParams();
+  const okMsg = searchParams.get("ok");
+  const erroMsg = searchParams.get("erro");
+  const [modo, setModo] = useState<"importar" | "atualizar">("importar");
   const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
   const [etapa, setEtapa] = useState<"credenciais" | "selecao" | "conferencia">("credenciais");
-  const [candidatos, setCandidatos] = useState<CandidatoJovemPaxtu[]>([]);
   const [selecionados, setSelecionados] = useState<Set<number>>(new Set());
   const [detalhes, setDetalhes] = useState<DetalheJovemImportacao[]>([]);
   const [msg, setMsg] = useState<{ tipo: "erro" | "ok"; texto: string } | null>(null);
   const [consultando, setConsultando] = useState(false);
   const [erroCandidatos, setErroCandidatos] = useState<string | null>(null);
 
-  const selecionadosCount = selecionados.size;
-
   async function consultar(formData: FormData) {
     setConsultando(true);
     setErroCandidatos(null);
+    setMsg(null);
     try {
       const res: EstadoCandidatos = await buscarCandidatos(formData);
       if (res?.erro) {
         setErroCandidatos(res.erro);
-        setCandidatos([]);
-      } else {
-        const lista = res?.candidatos ?? [];
-        setCandidatos(lista);
-
-        const jaCadastrados = lista.filter((c) => c.jaCadastrado);
-        if (!jaCadastrados.length) {
-          setMsg({
-            tipo: "erro",
-            texto: "Não há beneficiários já cadastrados para atualizar.",
-          });
-          setCandidatos([]);
-          return;
-        }
-        setSelecionados(new Set(jaCadastrados.map((c) => c.id)));
-
-        const entrada: DetalheJovemImportacao[] = jaCadastrados.map((c) => ({
-          id: c.id,
-          nome: c.nome,
-          email: null,
-          cpf: c.cpf ?? null,
-          data_nascimento: c.data_nascimento ?? null,
-          sexo: c.sexo ?? null,
-          fone: c.fone ?? null,
-          endereco_completo: c.endereco_completo ?? null,
-          profissao: c.profissao ?? null,
-          numero_registro: c.numero_registro ?? null,
-          ramo: c.ramo ?? null,
-          ativo: c.ativo,
-          jaCadastrado: c.jaCadastrado,
-          temDiferenca: false,
-        }));
-
-        const formData = new FormData();
-        formData.append("detalhes", JSON.stringify(entrada));
-        jaCadastrados.forEach((c) => formData.append("ids", String(c.id)));
-
-        try {
-          const res = await buscarDetalhes(formData);
-          if (res?.erro) {
-            setMsg({ tipo: "erro", texto: res.erro });
-            return;
-          }
-          setDetalhes(res?.detalhes ?? []);
-          setEtapa("conferencia");
-        } catch {
-          setMsg({ tipo: "erro", texto: "Não foi possível comparar com os cadastros existentes." });
-        }
+        return;
       }
+
+      const lista = res?.candidatos ?? [];
+      const filtrados =
+        modo === "atualizar"
+          ? lista.filter((c) => c.jaCadastrado)
+          : lista.filter((c) => !c.jaCadastrado);
+
+      if (!filtrados.length) {
+        setMsg({
+          tipo: "erro",
+          texto:
+            modo === "atualizar"
+              ? "Não há jovens cadastrados com dados para atualizar."
+              : "Não há novos jovens no Paxtu para importar.",
+        });
+        return;
+      }
+
+      const paraDetalhes = (c: CandidatoJovemPaxtu): DetalheJovemImportacao => ({
+        id: c.id,
+        nome: c.nome,
+        cpf: c.cpf ?? null,
+        data_nascimento: c.data_nascimento ?? null,
+        sexo: c.sexo ?? null,
+        fone: c.fone ?? null,
+        endereco_completo: c.endereco_completo ?? null,
+        profissao: c.profissao ?? null,
+        numero_registro: c.numero_registro ?? null,
+        ramo: c.ramo ?? null,
+        responsavelNome: c.responsavelNome ?? null,
+        responsavelCpf: c.responsavelCpf ?? null,
+        responsavelDados: c.responsavelDados ?? null,
+        ativo: c.ativo,
+        jaCadastrado: c.jaCadastrado,
+        temDiferenca: false,
+      });
+
+      if (modo === "importar") {
+        setDetalhes(filtrados.map(paraDetalhes));
+        setSelecionados(new Set());
+        setEtapa("selecao");
+        return;
+      }
+
+      const entrada = filtrados.map(paraDetalhes);
+      const fd = new FormData();
+      fd.append("detalhes", JSON.stringify(entrada));
+      filtrados.forEach((c) => fd.append("ids", String(c.id)));
+      const det = await buscarDetalhes(fd);
+      if (det?.erro) {
+        setMsg({ tipo: "erro", texto: det.erro });
+        return;
+      }
+      setDetalhes(det?.detalhes ?? []);
+      setSelecionados(new Set());
+      setEtapa("conferencia");
     } catch {
       setErroCandidatos("Não foi possível consultar o Paxtu.");
     } finally {
@@ -133,45 +110,8 @@ export function ImportarPaxtuJovem() {
     }
   }
 
-  async function carregarDetalhesComComparacao() {
-    const ids = Array.from(selecionados);
-    if (!ids.length) return;
-    const entrada: DetalheJovemImportacao[] = ids.map((id) => {
-      const c = candidatos.find((x) => x.id === id);
-      return {
-        id: c?.id ?? id,
-        nome: c?.nome ?? "",
-        email: null,
-        cpf: c?.cpf ?? null,
-        data_nascimento: c?.data_nascimento ?? null,
-        sexo: c?.sexo ?? null,
-        fone: c?.fone ?? null,
-        endereco_completo: c?.endereco_completo ?? null,
-        profissao: c?.profissao ?? null,
-        numero_registro: c?.numero_registro ?? null,
-        ramo: c?.ramo ?? null,
-        ativo: c?.ativo ?? true,
-        jaCadastrado: c?.jaCadastrado ?? false,
-        temDiferenca: false,
-      };
-    });
-    const formData = new FormData();
-    formData.append("detalhes", JSON.stringify(entrada));
-    ids.forEach((id) => formData.append("ids", String(id)));
-    try {
-      const res = await buscarDetalhes(formData);
-      if (res?.erro) {
-        setMsg({ tipo: "erro", texto: res.erro });
-        return;
-      }
-      setDetalhes(res?.detalhes ?? []);
-      setEtapa("conferencia");
-    } catch {
-      setMsg({ tipo: "erro", texto: "Não foi possível comparar com os cadastros existentes." });
-    }
-  }
-
-  const listaParaExibir = detalhes.filter((d) => d.temDiferenca);
+  const listaParaExibir =
+    modo === "atualizar" ? detalhes.filter((d) => d.temDiferenca) : detalhes;
 
   return (
     <div className="max-w-7xl mx-auto p-4">
@@ -194,6 +134,34 @@ export function ImportarPaxtuJovem() {
           <h2 className="text-xl font-semibold text-azul">1. Credenciais do Paxtu</h2>
           <p className="mt-1 text-sm text-gray-600">
             Informe suas credenciais do Paxtu para acessar a lista de beneficiários.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-4">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+              <input
+                type="radio"
+                name="modo"
+                value="importar"
+                checked={modo === "importar"}
+                onChange={() => setModo("importar")}
+                className="h-4 w-4 accent-azul"
+              />
+              Importar novos Jovens
+            </label>
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+              <input
+                type="radio"
+                name="modo"
+                value="atualizar"
+                checked={modo === "atualizar"}
+                onChange={() => setModo("atualizar")}
+                className="h-4 w-4 accent-azul"
+              />
+              Atualizar dados
+            </label>
+          </div>
+          <p className="mt-2 text-xs text-gray-500">
+            Importar: traz jovens que ainda não estão cadastrados. Atualizar: compara os jovens já
+            cadastrados com o Paxtu e permite corrigir nome, CPF, registro, nascimento e responsável.
           </p>
           <form
             onSubmit={async (e) => {
@@ -241,29 +209,35 @@ export function ImportarPaxtuJovem() {
         </div>
       ) : null}
 
-      {etapa === "conferencia" ? (
+      {(etapa === "conferencia" || etapa === "selecao") ? (
         <>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <h2 className="mt-6 text-xl font-semibold text-azul">
+            {modo === "atualizar" ? "2. Conferência de diferenças" : "2. Novos jovens do Paxtu"}
+          </h2>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
             <button type="button" className={btnSec} onClick={() => setEtapa("credenciais")}>
               ← Voltar para credenciais
             </button>
-            <div className="flex-1"></div>
             <button
               type="button"
               className={btnSec}
               onClick={() => {
                 const todos = new Set(listaParaExibir.map((d) => d.id));
-                const todosSelecionados = listaParaExibir.every((d) => selecionados.has(d.id));
+                const todosSelecionados =
+                  listaParaExibir.length > 0 && listaParaExibir.every((d) => selecionados.has(d.id));
                 setSelecionados(todosSelecionados ? new Set() : todos);
               }}
+              disabled={listaParaExibir.length === 0}
             >
-              {listaParaExibir.every((d) => selecionados.has(d.id)) ? "Desmarcar todos" : "Marcar todos"}
+              {listaParaExibir.length > 0 && listaParaExibir.every((d) => selecionados.has(d.id))
+                ? "Desmarcar todos"
+                : "Marcar todos"}
             </button>
-            <form action={importarJovens} className="flex flex-wrap gap-2 ml-auto">
+            <form action={importarJovens} className="ml-auto flex flex-wrap gap-2">
               <input type="hidden" name="ids" value={JSON.stringify(Array.from(selecionados))} />
               <input type="hidden" name="detalhes" value={JSON.stringify(detalhes)} />
               <button type="submit" className={btn} disabled={selecionados.size === 0}>
-                Importar {selecionados.size} jovem(ns)
+                {modo === "atualizar" ? "Atualizar" : "Importar"} {selecionados.size} jovem(ns)
               </button>
             </form>
           </div>
@@ -274,36 +248,46 @@ export function ImportarPaxtuJovem() {
                   <th className="px-3 py-2">Selecionar</th>
                   <th className="px-3 py-2">Nome</th>
                   <th className="px-3 py-2">CPF</th>
-                  <th className="px-3 py-2">Nascimento</th>
-                  <th className="px-3 py-2">Sexo</th>
-                  <th className="px-3 py-2">Fone</th>
                   <th className="px-3 py-2">Registro</th>
-                  <th className="px-3 py-2">Ação</th>
+                  <th className="px-3 py-2">Nascimento</th>
+                  <th className="px-3 py-2">Responsável</th>
+                  <th className="px-3 py-2">CPF Responsável</th>
                 </tr>
               </thead>
               <tbody>
                 {listaParaExibir.map((d) => (
-                  <>
-                    <tr key={`sistema-${d.id}`} className="border-t bg-gray-50/50">
-                      <td className="px-3 py-2"></td>
-                      <td className="px-3 py-2 text-xs text-gray-500 font-medium">Sistema</td>
-                      <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-600">
-                        {d.dadosSistema?.cpf || "—"}
-                      </td>
-                      <td className="px-3 py-2 text-xs text-gray-600">
-                        {d.dadosSistema?.data_nascimento ?? "—"}
-                      </td>
-                      <td className="px-3 py-2 text-xs text-gray-600">{d.dadosSistema?.sexo ?? "—"}</td>
-                      <td className="px-3 py-2 text-xs text-gray-600">
-                        {d.dadosSistema?.registro ?? "—"}
-                      </td>
-                      <td className="px-3 py-2"></td>
-                    </tr>
-                    <tr key={`paxtu-${d.id}`} className="border-t">
+                  <Fragment key={d.id}>
+                    {modo === "atualizar" && (
+                      <tr className="border-t bg-gray-50/50">
+                        <td className="px-3 py-2 text-[10px] font-semibold uppercase text-gray-500">
+                          Sistema
+                        </td>
+                        <td className="px-3 py-2 text-xs text-gray-600">
+                          {d.dadosSistema?.nome ?? "—"}
+                        </td>
+                        <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-600">
+                          {d.dadosSistema?.cpf ? mascaraCpf(d.dadosSistema.cpf) : "—"}
+                        </td>
+                        <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-600">
+                          {d.dadosSistema?.registro ?? "—"}
+                        </td>
+                        <td className="px-3 py-2 text-xs text-gray-600">
+                          {d.dadosSistema?.data_nascimento ?? "—"}
+                        </td>
+                        <td className="px-3 py-2 text-xs text-gray-600">
+                          {d.dadosSistema?.responsavelNome ?? "—"}
+                        </td>
+                        <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-600">
+                          {d.dadosSistema?.responsavelCpf
+                            ? mascaraCpf(d.dadosSistema.responsavelCpf)
+                            : "—"}
+                        </td>
+                      </tr>
+                    )}
+                    <tr className="border-t">
                       <td className="px-3 py-2">
                         <input
                           type="checkbox"
-                          name="ids"
                           value={String(d.id)}
                           checked={selecionados.has(d.id)}
                           onChange={() => {
@@ -316,29 +300,24 @@ export function ImportarPaxtuJovem() {
                         />
                       </td>
                       <td className="px-3 py-2 font-medium text-gray-900">{d.nome}</td>
-                      <td className="px-3 py-2 whitespace-nowrap">{d.cpf || "—"}</td>
-                      <td className="px-3 py-2">{d.data_nascimento ?? "—"}</td>
-                      <td className="px-3 py-2">{d.sexo ?? "—"}</td>
-                      <td className="px-3 py-2">{d.fone ?? "—"}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        {d.cpf ? mascaraCpf(d.cpf) : "—"}
+                      </td>
                       <td className="px-3 py-2 whitespace-nowrap">{d.numero_registro || "—"}</td>
-                      <td className="px-3 py-2">
-                        {d.jaCadastrado ? (
-                          <span className="rounded bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">
-                            {d.temDiferenca ? "Atualizar (diferença)" : "Atualizar"}
-                          </span>
-                        ) : (
-                          <span className="rounded bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
-                            Criar novo
-                          </span>
-                        )}
+                      <td className="px-3 py-2">{d.data_nascimento ?? "—"}</td>
+                      <td className="px-3 py-2">{d.responsavelNome ?? "—"}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        {d.responsavelCpf ? mascaraCpf(d.responsavelCpf) : "—"}
                       </td>
                     </tr>
-                  </>
+                  </Fragment>
                 ))}
                 {!listaParaExibir.length && (
                   <tr>
-                    <td className="px-3 py-4 text-gray-500" colSpan={8}>
-                      Nenhuma diferença encontrada para atualizar.
+                    <td className="px-3 py-4 text-gray-500" colSpan={7}>
+                      {modo === "atualizar"
+                        ? "Nenhuma diferença encontrada para atualizar."
+                        : "Nenhum novo jovem encontrado no Paxtu."}
                     </td>
                   </tr>
                 )}
@@ -348,13 +327,23 @@ export function ImportarPaxtuJovem() {
         </>
       ) : null}
 
-      {msg && (
-        <div className={`mt-4 rounded px-3 py-2 text-sm ${msg.tipo === "erro" ? "bg-red-50 text-red-700 border border-red-200" : "bg-green-50 text-green-800 border border-green-200"}`}>
-          {msg.texto}
+      {(msg || okMsg || erroMsg) && (
+        <div className={`mt-4 rounded border px-3 py-2 text-sm ${
+          (msg?.tipo === "erro" || erroMsg)
+            ? "border-red-200 bg-red-50 text-red-700"
+            : "border-green-200 bg-green-50 text-green-800"
+        }`}>
+          {erroMsg || okMsg || msg?.texto}
         </div>
       )}
     </div>
   );
 }
 
-export default ImportarPaxtuJovem;
+export default function ImportarPaxtuJovem() {
+  return (
+    <Suspense fallback={<div className="p-4 text-sm text-gray-600">Carregando...</div>}>
+      <ImportarPaxtuJovemConteudo />
+    </Suspense>
+  );
+}

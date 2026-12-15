@@ -22,7 +22,6 @@ type JovemComPessoa = {
   nome: string;
   registro: string;
   datanascimento: string | null;
-  sexo: string | null;
   ativo: boolean;
   idpessoa: number | null;
   pessoaNome: string | null;
@@ -38,7 +37,7 @@ export default async function VinculoPessoaPage() {
 
   const { data: jovensData, error } = await supabase
     .from("jovem")
-    .select("idjovem, nome, registro, datanascimento, sexo, ativo, idpessoa")
+    .select("idjovem, nome, registro, datanascimento, ativo, idpessoa")
     .eq("ativo", true)
     .order("nome");
 

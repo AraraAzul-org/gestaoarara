@@ -47,6 +47,19 @@ export type DetalheImportacao = {
   ativo: boolean;
   jaCadastrado: boolean;
   temDiferenca: boolean;
+  // Dados existentes no sistema de gestão (para exibição lado a lado com o Paxtu)
+  dadosSistema?: {
+    nome: string | null;
+    email: string | null;
+    cpf: string | null;
+    data_nascimento: string | null;
+    sexo: string | null;
+    naturalidade: string | null;
+    fone: string | null;
+    endereco_completo: string | null;
+    profissao: string | null;
+    numero_registro: string | null;
+  };
 };
 
 export type EstadoCandidatos = { erro?: string; candidatos?: CandidatoPaxtu[] } | null;
@@ -228,7 +241,22 @@ export async function buscarDetalhes(formData: FormData): Promise<EstadoDetalhes
     const jaCadastrado = !!existente;
     const temDiferencaFlag = jaCadastrado ? temDiferenca(existente, d) : false;
 
-    detalhes.push({ ...d, jaCadastrado, temDiferenca: temDiferencaFlag });
+    const item: DetalheImportacao = { ...d, jaCadastrado, temDiferenca: temDiferencaFlag };
+    if (jaCadastrado && existente) {
+      item.dadosSistema = {
+        nome: existente.nome,
+        email: existente.email ?? null,
+        cpf: existente.cpf,
+        data_nascimento: existente.data_nascimento,
+        sexo: existente.sexo,
+        naturalidade: existente.naturalidade,
+        fone: existente.fone,
+        endereco_completo: existente.endereco_completo,
+        profissao: existente.profissao,
+        numero_registro: existente.numero_registro,
+      };
+    }
+    detalhes.push(item);
   }
 
   return { detalhes };

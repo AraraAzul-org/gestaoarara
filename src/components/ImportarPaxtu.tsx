@@ -45,6 +45,18 @@ export type DetalheImportacao = {
   ativo: boolean;
   jaCadastrado: boolean;
   temDiferenca: boolean;
+  dadosSistema?: {
+    nome: string | null;
+    email: string | null;
+    cpf: string | null;
+    data_nascimento: string | null;
+    sexo: string | null;
+    naturalidade: string | null;
+    fone: string | null;
+    endereco_completo: string | null;
+    profissao: string | null;
+    numero_registro: string | null;
+  };
 };
 
 export type EstadoCandidatos = { erro?: string; candidatos?: CandidatoPaxtu[] } | null;
@@ -381,15 +393,29 @@ export function ImportarPaxtu() {
             <button type="button" className={btnSec} onClick={() => setEtapa("selecao")}>
               ← Voltar para seleção
             </button>
-            <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={somenteDiferencas}
-                onChange={(e) => setSomenteDiferencas(e.target.checked)}
-                className="h-4 w-4 accent-azul"
-              />
-              Mostrar somente quem tem informação diferente para atualizar
-            </label>
+            {modo === "importar" && (
+              <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={somenteDiferencas}
+                  onChange={(e) => setSomenteDiferencas(e.target.checked)}
+                  className="h-4 w-4 accent-azul"
+                />
+                Mostrar somente quem tem informação diferente para atualizar
+              </label>
+            )}
+            <div className="flex-1"></div>
+            <button
+              type="button"
+              className={btnSec}
+              onClick={() => {
+                const todos = new Set(listaParaExibir.map((d) => d.id));
+                const todosSelecionados = listaParaExibir.every((d) => selecionados.has(d.id));
+                setSelecionados(todosSelecionados ? new Set() : todos);
+              }}
+            >
+              {listaParaExibir.every((d) => selecionados.has(d.id)) ? "Desmarcar todos" : "Marcar todos"}
+            </button>
             <form action={importarPessoas} className="flex flex-wrap gap-2 ml-auto">
               <input type="hidden" name="ids" value={JSON.stringify(Array.from(selecionados))} />
               <input
@@ -419,40 +445,60 @@ export function ImportarPaxtu() {
               </thead>
               <tbody>
                 {listaParaExibir.map((d) => (
-                  <tr key={d.id} className="border-t">
-                    <td className="px-3 py-2">
-                      <input
-                        type="checkbox"
-                        name="ids"
-                        value={String(d.id)}
-                        checked={selecionados.has(d.id)}
-                        onChange={() => {
-                          const novo = new Set(selecionados);
-                          if (novo.has(d.id)) novo.delete(d.id);
-                          else novo.add(d.id);
-                          setSelecionados(novo);
-                        }}
-                        className="h-4 w-4 accent-azul"
-                      />
-                    </td>
-                    <td className="px-3 py-2 font-medium text-gray-900">{d.nome}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">{d.cpf || "—"}</td>
-                    <td className="px-3 py-2">{d.data_nascimento ?? "—"}</td>
-                    <td className="px-3 py-2">{d.sexo ?? "—"}</td>
-                    <td className="px-3 py-2">{d.naturalidade ?? "—"}</td>
-                    <td className="px-3 py-2">{d.profissao ?? "—"}</td>
-                    <td className="px-3 py-2">
-                      {d.jaCadastrado ? (
-                        <span className="rounded bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">
-                          {d.temDiferenca ? "Atualizar (diferença)" : "Atualizar"}
-                        </span>
-                      ) : (
-                        <span className="rounded bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
-                          Criar novo
-                        </span>
-                      )}
-                    </td>
-                  </tr>
+                  <>
+                    <tr key={`sistema-${d.id}`} className="border-t bg-gray-50/50">
+                      <td className="px-3 py-2"></td>
+                      <td className="px-3 py-2 text-xs text-gray-500 font-medium">Sistema</td>
+                      <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-600">
+                        {d.dadosSistema?.cpf || "—"}
+                      </td>
+                      <td className="px-3 py-2 text-xs text-gray-600">
+                        {d.dadosSistema?.data_nascimento ?? "—"}
+                      </td>
+                      <td className="px-3 py-2 text-xs text-gray-600">{d.dadosSistema?.sexo ?? "—"}</td>
+                      <td className="px-3 py-2 text-xs text-gray-600">
+                        {d.dadosSistema?.naturalidade ?? "—"}
+                      </td>
+                      <td className="px-3 py-2 text-xs text-gray-600">
+                        {d.dadosSistema?.profissao ?? "—"}
+                      </td>
+                      <td className="px-3 py-2"></td>
+                    </tr>
+                    <tr key={`paxtu-${d.id}`} className="border-t">
+                      <td className="px-3 py-2">
+                        <input
+                          type="checkbox"
+                          name="ids"
+                          value={String(d.id)}
+                          checked={selecionados.has(d.id)}
+                          onChange={() => {
+                            const novo = new Set(selecionados);
+                            if (novo.has(d.id)) novo.delete(d.id);
+                            else novo.add(d.id);
+                            setSelecionados(novo);
+                          }}
+                          className="h-4 w-4 accent-azul"
+                        />
+                      </td>
+                      <td className="px-3 py-2 font-medium text-gray-900">{d.nome}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">{d.cpf || "—"}</td>
+                      <td className="px-3 py-2">{d.data_nascimento ?? "—"}</td>
+                      <td className="px-3 py-2">{d.sexo ?? "—"}</td>
+                      <td className="px-3 py-2">{d.naturalidade ?? "—"}</td>
+                      <td className="px-3 py-2">{d.profissao ?? "—"}</td>
+                      <td className="px-3 py-2">
+                        {d.jaCadastrado ? (
+                          <span className="rounded bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700">
+                            {d.temDiferenca ? "Atualizar (diferença)" : "Atualizar"}
+                          </span>
+                        ) : (
+                          <span className="rounded bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
+                            Criar novo
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  </>
                 ))}
                 {!listaParaExibir.length && (
                   <tr>
@@ -468,7 +514,7 @@ export function ImportarPaxtu() {
           </div>
         </>
       )}
-      {msg && (
+            {msg && (
         <div className={`mt-4 rounded px-3 py-2 text-sm ${msg.tipo === "erro" ? "bg-red-50 text-red-700 border border-red-200" : "bg-green-50 text-green-800 border border-green-200"}`}>
           {msg.texto}
         </div>

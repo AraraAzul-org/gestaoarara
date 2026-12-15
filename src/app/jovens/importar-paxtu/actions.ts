@@ -252,7 +252,7 @@ export async function importarJovens(formData: FormData) {
 
   let criados = 0;
   let atualizados = 0;
-  let ignorados = 0;
+  const ignorados = 0;
   for (const d of paraImportar) {
     let existente: { idjovem: number } | null = null;
     if (d.numero_registro) {

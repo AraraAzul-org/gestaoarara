@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { mascaraCpf } from "@/lib/assinatura";
 import { buscarCandidatos, buscarDetalhes, importarJovens } from "./actions";
 
@@ -175,7 +176,7 @@ export function ImportarPaxtuJovem() {
   return (
     <div className="max-w-7xl mx-auto p-4">
       <div className="mb-4">
-        <a href="/jovens" className={btnSec}>Voltar</a>
+        <Link href="/jovens" className={btnSec}>Voltar</Link>
       </div>
 
       {consultando && (

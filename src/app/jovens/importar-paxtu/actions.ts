@@ -85,6 +85,14 @@ function cpfDigitos(cpf: string | null) {
   return cpf.replace(/\D/g, "") || null;
 }
 
+// Registro no sistema não usa hífen/dígito verificador; compara só a base numérica.
+function registroBase(registro: string | null) {
+  const raw = (registro ?? "").trim();
+  if (!raw) return null;
+  const base = raw.split("-")[0].replace(/\D/g, "");
+  return base || null;
+}
+
 type JovemExistente = {
   idjovem: number;
   nome: string;
@@ -124,6 +132,8 @@ async function jaCadastradosMap(supabase: Awaited<ReturnType<typeof autorizado>>
   const porNome = new Map<string, JovemExistente>();
   for (const j of jovens) {
     if (j.registro) porRegistro.set(String(j.registro), j);
+    const regBase = registroBase(j.registro);
+    if (regBase) porRegistro.set(regBase, j);
     const c = cpfDigitos(j.cpf);
     if (c) porCpf.set(c, j);
     if (j.nome) porNome.set(String(j.nome).trim().toLowerCase(), j);
@@ -139,11 +149,13 @@ function temDiferenca(p: JovemExistente, d: DetalheJovemImportacao): boolean {
   };
   const pCpf = cpfDigitos(p.cpf);
   const dCpf = cpfDigitos(d.cpf);
+  const pReg = registroBase(p.registro);
+  const dReg = registroBase(d.numero_registro);
   const pCpfResp = cpfDigitos(p.responsavelCpf);
   const dCpfResp = cpfDigitos(d.responsavelCpf);
   return (
     !cmp(p.nome, d.nome) ||
-    !cmp(p.registro, d.numero_registro) ||
+    !cmp(pReg, dReg) ||
     !cmp(pCpf, dCpf) ||
     !cmp(p.datanascimento, d.data_nascimento) ||
     !cmp(p.responsavelNome, d.responsavelNome) ||
@@ -187,6 +199,8 @@ export async function buscarCandidatos(formData: FormData): Promise<EstadoCandid
     }
 
     const c = cpfDigitos(perfil.cpf);
+    const registro = perfil.registro || a.registro;
+    const regBase = registroBase(registro);
 
     candidatos.push({
       id: a.id,
@@ -197,7 +211,7 @@ export async function buscarCandidatos(formData: FormData): Promise<EstadoCandid
       fone: perfil.fone,
       endereco_completo: perfil.endereco,
       profissao: perfil.profissao,
-      numero_registro: perfil.registro || a.registro,
+      numero_registro: registro,
       ramo: a.ramo || null,
       responsavelNome: perfil.responsavel?.nome ?? null,
       responsavelCpf: perfil.responsavel?.cpf ?? null,
@@ -216,7 +230,8 @@ export async function buscarCandidatos(formData: FormData): Promise<EstadoCandid
         : null,
       ativo: true,
       jaCadastrado: Boolean(
-        (a.registro && porRegistro.has(String(a.registro))) ||
+        (registro && porRegistro.has(String(registro))) ||
+        (regBase && porRegistro.has(regBase)) ||
         (c && porCpf.has(c)) ||
         (perfil.nome && porNome.has(String(perfil.nome).trim().toLowerCase())) ||
         (a.nome && porNome.has(String(a.nome).trim().toLowerCase()))
@@ -255,6 +270,10 @@ export async function buscarDetalhes(formData: FormData): Promise<EstadoDetalhes
 
     let existente: JovemExistente | undefined | null = null;
     if (d.numero_registro) existente = porRegistro.get(String(d.numero_registro)) ?? null;
+    if (!existente) {
+      const regBase = registroBase(d.numero_registro);
+      if (regBase) existente = porRegistro.get(regBase) ?? null;
+    }
     if (!existente) {
       const c = cpfDigitos(d.cpf);
       if (c) existente = porCpf.get(c) ?? null;
@@ -315,12 +334,22 @@ export async function importarJovens(formData: FormData) {
 
     let idjovem: number | null = null;
     const cpfJovem = cpfDigitos(d.cpf);
+    const registro = d.numero_registro;
+    const regBase = registroBase(registro);
     const { data: porRegistro } = await supabase
       .from("jovem")
       .select("idjovem")
-      .eq("registro", d.numero_registro)
+      .eq("registro", registro)
       .maybeSingle();
     if (porRegistro) idjovem = Number(porRegistro.idjovem);
+    if (!idjovem && regBase && regBase !== registro) {
+      const { data: porRegistroBase } = await supabase
+        .from("jovem")
+        .select("idjovem")
+        .eq("registro", regBase)
+        .maybeSingle();
+      if (porRegistroBase) idjovem = Number(porRegistroBase.idjovem);
+    }
     if (!idjovem && cpfJovem) {
       const { data: porCpf } = await supabase
         .from("jovem")
@@ -384,7 +413,7 @@ export async function importarJovens(formData: FormData) {
       idpessoa?: number | null;
     } = {
       nome: d.nome,
-      registro: d.numero_registro,
+      registro: registroBase(d.numero_registro) ?? d.numero_registro,
       cpf: cpfJovem,
       datanascimento: d.data_nascimento ?? null,
       ativo: d.ativo ?? true,

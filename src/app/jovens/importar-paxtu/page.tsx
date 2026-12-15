@@ -3,6 +3,7 @@
 import { Fragment, Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useFormStatus } from "react-dom";
 import { mascaraCpf } from "@/lib/assinatura";
 import {
   buscarCandidatos,
@@ -17,9 +18,22 @@ const campo =
   "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20";
 const rotulo = "text-[11px] font-medium uppercase tracking-wide text-gray-600";
 const btn =
-  "rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro";
+  "rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro disabled:cursor-not-allowed disabled:opacity-60";
 const btnSec =
   "rounded border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50";
+
+function BotaoEnviar({ modo, quantidade }: { modo: "importar" | "atualizar"; quantidade: number }) {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" className={btn} disabled={pending || quantidade === 0}>
+      {pending
+        ? modo === "atualizar"
+          ? "Atualizando..."
+          : "Importando..."
+        : `${modo === "atualizar" ? "Atualizar" : "Importar"} ${quantidade} jovem(ns)`}
+    </button>
+  );
+}
 
 function ImportarPaxtuJovemConteudo() {
   const searchParams = useSearchParams();
@@ -116,7 +130,7 @@ function ImportarPaxtuJovemConteudo() {
   return (
     <div className="max-w-7xl mx-auto p-4">
       <div className="mb-4">
-        <Link href="/jovens" className={btnSec}>Voltar</Link>
+        <Link href="/jovens" className={btn}>Voltar</Link>
       </div>
 
       {consultando && (
@@ -215,7 +229,7 @@ function ImportarPaxtuJovemConteudo() {
             {modo === "atualizar" ? "2. Conferência de diferenças" : "2. Novos jovens do Paxtu"}
           </h2>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <button type="button" className={btnSec} onClick={() => setEtapa("credenciais")}>
+            <button type="button" className={btn} onClick={() => setEtapa("credenciais")}>
               ← Voltar para credenciais
             </button>
             <button
@@ -236,9 +250,7 @@ function ImportarPaxtuJovemConteudo() {
             <form action={importarJovens} className="ml-auto flex flex-wrap gap-2">
               <input type="hidden" name="ids" value={JSON.stringify(Array.from(selecionados))} />
               <input type="hidden" name="detalhes" value={JSON.stringify(detalhes)} />
-              <button type="submit" className={btn} disabled={selecionados.size === 0}>
-                {modo === "atualizar" ? "Atualizar" : "Importar"} {selecionados.size} jovem(ns)
-              </button>
+              <BotaoEnviar modo={modo} quantidade={selecionados.size} />
             </form>
           </div>
           <div className="mt-3 overflow-x-auto rounded border border-gray-200 bg-white">

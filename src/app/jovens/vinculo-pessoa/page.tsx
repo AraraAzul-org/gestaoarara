@@ -168,9 +168,6 @@ export default async function VinculoPessoaPage() {
                           name="idpessoa"
                           defaultValue={String(j.idpessoa ?? "")}
                           className="rounded border border-gray-300 bg-white px-2 py-1 text-sm"
-                          onChange={(e) => {
-                            e.target.form?.requestSubmit();
-                          }}
                         >
                           <option value="">Selecionar pessoa</option>
                           {pessoas
@@ -210,11 +207,18 @@ async function vincularPessoa(formData: FormData) {
   const idpessoa = Number(formData.get("idpessoa"));
 
   if (!idjovem || !idpessoa) {
-    redirect("/jovens/vinculo-pessoa?erro=Dados inválidos");
+    redirect("/jovens/vinculo-pessoa");
   }
 
-  await supabase.from("jovem").update({ idpessoa }).eq("idjovem", idjovem);
+  const { error } = await supabase
+    .from("jovem")
+    .update({ idpessoa })
+    .eq("idjovem", idjovem);
+
+  if (error) {
+    redirect("/jovens/vinculo-pessoa");
+  }
 
   revalidatePath("/jovens/vinculo-pessoa");
-  redirect("/jovens/vinculo-pessoa?ok=Vínculo atualizado com sucesso.");
+  redirect("/jovens/vinculo-pessoa");
 }

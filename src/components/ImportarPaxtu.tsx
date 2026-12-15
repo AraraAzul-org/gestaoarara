@@ -381,17 +381,15 @@ export function ImportarPaxtu() {
             <button type="button" className={btnSec} onClick={() => setEtapa("selecao")}>
               ← Voltar para seleção
             </button>
-            {modo === "importar" && (
-              <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={somenteDiferencas}
-                  onChange={(e) => setSomenteDiferencas(e.target.checked)}
-                  className="h-4 w-4 accent-azul"
-                />
-                Mostrar somente quem tem informação diferente para atualizar
-              </label>
-            )}
+            <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={somenteDiferencas}
+                onChange={(e) => setSomenteDiferencas(e.target.checked)}
+                className="h-4 w-4 accent-azul"
+              />
+              Mostrar somente quem tem informação diferente para atualizar
+            </label>
             <form action={importarPessoas} className="flex flex-wrap gap-2 ml-auto">
               <input type="hidden" name="ids" value={JSON.stringify(Array.from(selecionados))} />
               <input
@@ -400,8 +398,8 @@ export function ImportarPaxtu() {
                 value={JSON.stringify(detalhes)}
               />
               <input type="hidden" name="modo" value={modo} />
-              <button type="submit" className={btn} disabled={!detalhes.length}>
-                Importar {detalhes.length} pessoa(s)
+              <button type="submit" className={btn} disabled={selecionados.size === 0}>
+                Importar {selecionados.size} pessoa(s)
               </button>
             </form>
           </div>
@@ -409,6 +407,7 @@ export function ImportarPaxtu() {
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50 text-left text-gray-700">
                 <tr>
+                  <th className="px-3 py-2">Selecionar</th>
                   <th className="px-3 py-2">Nome</th>
                   <th className="px-3 py-2">CPF</th>
                   <th className="px-3 py-2">Nascimento</th>
@@ -421,6 +420,21 @@ export function ImportarPaxtu() {
               <tbody>
                 {listaParaExibir.map((d) => (
                   <tr key={d.id} className="border-t">
+                    <td className="px-3 py-2">
+                      <input
+                        type="checkbox"
+                        name="ids"
+                        value={String(d.id)}
+                        checked={selecionados.has(d.id)}
+                        onChange={() => {
+                          const novo = new Set(selecionados);
+                          if (novo.has(d.id)) novo.delete(d.id);
+                          else novo.add(d.id);
+                          setSelecionados(novo);
+                        }}
+                        className="h-4 w-4 accent-azul"
+                      />
+                    </td>
                     <td className="px-3 py-2 font-medium text-gray-900">{d.nome}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{d.cpf || "—"}</td>
                     <td className="px-3 py-2">{d.data_nascimento ?? "—"}</td>
@@ -442,7 +456,7 @@ export function ImportarPaxtu() {
                 ))}
                 {!listaParaExibir.length && (
                   <tr>
-                    <td className="px-3 py-4 text-gray-500" colSpan={7}>
+                    <td className="px-3 py-4 text-gray-500" colSpan={8}>
                       {somenteDiferencas
                         ? "Nenhum associado com informação diferente para atualizar."
                         : "Nenhum associado para conferir."}

@@ -135,7 +135,7 @@ function CartaoCampanha({ campanha }: { campanha: ReturnType<typeof gruposDeCamp
           href={`/campanhas/${campanha.idcampanha}`}
           className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro"
         >
-          Blocos
+          Movimento
         </Link>
       </div>
     </li>

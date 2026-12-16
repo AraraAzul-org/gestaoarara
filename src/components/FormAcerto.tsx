@@ -12,6 +12,7 @@ export function FormAcerto({
   action,
   idcampanha,
   idbloco,
+  iddistribuicao,
   quantRetirada,
   valorBilhete,
   dataacerto,
@@ -19,6 +20,7 @@ export function FormAcerto({
   action: (formData: FormData) => Promise<void>;
   idcampanha: number;
   idbloco: number;
+  iddistribuicao?: number;
   quantRetirada: number;
   valorBilhete: number;
   dataacerto: string;
@@ -32,9 +34,12 @@ export function FormAcerto({
     <form action={action} className="mt-2 grid gap-3 rounded-lg border border-gray-200 bg-gray-50/60 p-3">
       <input type="hidden" name="idcampanha" value={idcampanha} />
       <input type="hidden" name="idbloco" value={idbloco} />
+      {iddistribuicao !== undefined && (
+        <input type="hidden" name="iddistribuicao" value={iddistribuicao} />
+      )}
       <p className="text-xs text-gray-600">
-        Retiradas: <strong>{quantRetirada}</strong> · valor do bilhete:{" "}
-        <strong>{formatarReais(valorBilhete)}</strong>. Você pode acertar apenas parte das rifas.
+        Retiradas/entregues: <strong>{quantRetirada}</strong> · valor do bilhete:{" "}
+        <strong>{formatarReais(valorBilhete)}</strong>. Você pode acertar apenas parte.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className={rotulo}>
@@ -58,7 +63,7 @@ export function FormAcerto({
       <p className="text-sm text-gray-700">
         Valor do acerto ({quantidade} × {formatarReais(valorBilhete)}):{" "}
         <strong className="text-azul">{formatarReais(valor)}</strong> · Devolvido:{" "}
-        <strong>{devolvido}</strong> rifa(s)
+        <strong>{devolvido}</strong>
       </p>
       <p className="rounded border-l-4 border-l-amarelo bg-amarelo-claro p-2 text-xs text-gray-700">
         O que não foi vendido volta como devolvido. O valor do acerto é a quantidade vendida

@@ -313,11 +313,16 @@ export default async function Ajuda() {
                você escolher o contato e enviar. Nada é enviado automaticamente.
             </li>
             <li>
-              <strong>Cadastro de Campanha:</strong> cria a campanha de rifas com título, período, data do sorteio,
-              bilhete em reais, prêmios e descritivo. Na lista editável informe as <strong>folhas</strong> por bloco e
-              clique em <strong>Gerar blocos</strong> (em branco gera 1 bloco). A folha inicial e a final ficam gravadas;
-              o total de folhas e o valor total aparecem no rodapé. Depois de gerar, blocos novos entram pelo detalhe da
-              campanha e não recalculam os anteriores. Para <strong>finalizar</strong>, descreva os ganhadores.
+              <strong>Cadastro de Campanha:</strong> cria a campanha com título, período, data do sorteio,
+              bilhete em reais, prêmios e descritivo. Escolha o <strong>Tipo de controle</strong>:
+              <strong>Bloco</strong> (rifa tradicional com blocos, folhas e numeração) ou
+              <strong>Ingresso</strong> (quantidade total planejada, sem blocos nem numeração). No modo
+              Bloco, na lista editável informe as <strong>folhas</strong> por bloco e clique em
+              <strong>Gerar blocos</strong> (em branco gera 1 bloco). A folha inicial e a final ficam
+              gravadas; o total de folhas e o valor total aparecem no rodapé. Depois de gerar, blocos
+              novos entram pelo detalhe da campanha e não recalculam os anteriores. No modo Ingresso,
+              informe a <strong>Quantidade total planejada</strong> de ingressos. Para
+              <strong>finalizar</strong>, descreva os ganhadores.
             </li>
             <li>
               <strong>Avaliações:</strong> uma avaliação nasce como <strong>Rascunho</strong> e passa a{" "}
@@ -344,26 +349,46 @@ export default async function Ajuda() {
 
         <Secao id="campanhas" titulo="Campanhas e rifas" rota="/campanhas">
           <p>
-            Três telas complementares: <strong>Cadastro de Campanha</strong> e <strong>Gestão de Campanha</strong> (ambas
-            no submenu Campanha) e <strong>Entrega de blocos</strong> (tela própria, sem botão nas telas de campanhas).
+            Três telas complementares: <strong>Cadastro de Campanha</strong> e
+            <strong>Gestão de Campanha</strong> (ambas no submenu Campanha) e
+            <strong>Entrega de blocos</strong> (tela própria, sem botão nas telas de campanhas). Cada
+            campanha pode ser do tipo <strong>Bloco</strong> (com blocos e numeração) ou
+            <strong>Ingresso</strong> (quantidade total planejada, entregas avulsas por quantidade).
           </p>
           <Itens>
             <li>
-              <strong>Cadastro:</strong> o valor do bilhete é obrigatório e aparece com máscara <code>R$ ...</code>.
-              <strong> Valor do bloco = valor do bilhete × folhas do bloco</strong>. Cada bloco tem sua própria quantidade de folhas e
-              sua numeração inicial/final. A lista permite editar folhas e numeração antes de gerar; após gerar, use o
-              detalhe da campanha para incluir, editar ou excluir blocos disponíveis.
+              <strong>Cadastro:</strong> o valor do bilhete é obrigatório e aparece com máscara
+              <code>R$ ...</code>. No modo Bloco,
+              <strong>Valor do bloco = valor do bilhete × folhas do bloco</strong>. Cada bloco tem sua
+              própria quantidade de folhas e sua numeração inicial/final. A lista permite editar folhas
+              e numeração antes de gerar; após gerar, use o detalhe da campanha para incluir, editar ou
+              excluir blocos disponíveis. No modo Ingresso, o valor total é
+              <strong>valor do bilhete × quantidade total planejada</strong>.
             </li>
             <li>
-              <strong>Consulta:</strong> campanhas em aberto vêm primeiro e finalizadas depois. Os cartões mostram
-              bilhetes, entregues, aguardando acerto, acertados, valor acertado e devolvidos. Abra <strong>Blocos</strong>{" "}
-              para o detalhe com a numeração gravada de cada bloco.
+              <strong>Consulta:</strong> campanhas em aberto vêm primeiro e finalizadas depois. Os
+              cartões mostram bilhetes, entregues, aguardando acerto, acertados, valor acertado e
+              devolvidos. Abra <strong>Movimento</strong> para o detalhe da campanha.
             </li>
             <li>
-              <strong>Entrega:</strong> escolha a campanha no seletor. Para cada bloco use <strong>Retirar</strong> (sempre
-              do bloco inteiro) ou <strong>Acertar</strong>: o formulário abre em uma tela própria e fecha ao concluir; a
-              lista de blocos só atualiza as informações das linhas. Depois do acerto o botão fica <strong>Encerrado</strong>.
-              A situação <strong>Aguardando</strong> indica bloco retirado e ainda não acertado.
+              <strong>Movimento (Bloco):</strong> no detalhe, para cada bloco use
+              <strong>Retirar</strong> (sempre do bloco inteiro) ou <strong>Acertar</strong>: o
+              formulário abre em uma tela própria e fecha ao concluir; a lista de blocos só atualiza
+              as informações das linhas. Depois do acerto o botão fica <strong>Encerrado</strong>. A
+              situação <strong>Aguardando</strong> indica bloco retirado e ainda não acertado.
+            </li>
+            <li>
+              <strong>Movimento (Ingresso):</strong> no detalhe, use
+              <strong>Registrar entrega</strong> para informar a quantidade entregue, a pessoa e a
+              data; cada confirmação gera uma nova linha na grade. Depois use
+              <strong>Acertar</strong> para informar a quantidade vendida e o valor acertado. A
+              situação <strong>Aguardando</strong> indica entrega registrada e ainda não acertada.
+            </li>
+            <li>
+              <strong>Entrega de blocos (tela própria):</strong> escolha a campanha no seletor. No modo
+              Bloco, para cada bloco use <strong>Retirar</strong> ou <strong>Acertar</strong>. No modo
+              Ingresso, use <strong>Registrar entrega</strong> e depois <strong>Acertar</strong> nas
+              entregas registradas.
             </li>
             <li>
               No campo de pessoa, digite ou escolha um nome da lista: o tipo vem entre parênteses, como{" "}

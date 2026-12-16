@@ -11,8 +11,12 @@ export type LinhaBloco = {
   fim: number;
 };
 
+export type TipoControle = "bloco" | "ingresso";
+
 export type Campanha = {
   idcampanha: number;
+  tipo: TipoControle;
+  quantidadetotal: number;
   titulo: string;
   datainicial: string;
   datafinal: string;
@@ -131,8 +135,14 @@ export function metricasCampanha(
   const acertados = distribuicoes.filter((d) => d.dataacerto && d.situacao === "acertado");
   const aguardando = comResponsavel.filter((d) => !d.dataacerto);
 
+  // No modo Ingresso o total planejado vem da campanha (sem blocos pré-gerados).
+  const total =
+    campanha.tipo === "ingresso"
+      ? inteiro(campanha.quantidadetotal)
+      : totalFolhas(blocos);
+
   return {
-    total: totalFolhas(blocos),
+    total,
     entregues: soma(comResponsavel, "quantrifas"),
     aguardando: soma(aguardando, "quantrifas"),
     vendidos: soma(acertados, "quantvendida"),

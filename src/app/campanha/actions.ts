@@ -8,6 +8,7 @@ import {
   STATUS_CAMPANHA,
   type LinhaBloco,
   type StatusCampanha,
+  type TipoControle,
 } from "@/lib/campanhas";
 import { numeroMoeda } from "@/lib/moeda";
 
@@ -54,6 +55,8 @@ export async function salvarCampanha(f: FormData) {
   const datainicial = txt("datainicial");
   const datafinal = txt("datafinal");
   const status = txt("status") as StatusCampanha;
+  const tipo = txt("tipo") as TipoControle;
+  const quantidadetotal = Number(txt("quantidadetotal") || 0);
   const valorbilhete = numeroMoeda(txt("valorbilhete"));
   const premiosTexto = txt("valorpremios");
   const ganhadores = txt("ganhadores");
@@ -80,8 +83,11 @@ export async function salvarCampanha(f: FormData) {
   if (linhas.some((l) => !Number.isInteger(l.inicio) || l.inicio <= 0 || !Number.isInteger(l.fim) || l.fim < l.inicio)) {
     sair("erro", "Confira a folha inicial e a folha final de cada bloco.");
   }
-  if (status !== "rascunho" && !linhas.length) {
+  if (tipo === "bloco" && status !== "rascunho" && !linhas.length) {
     sair("erro", "Cadastre ao menos um bloco na lista de blocos.");
+  }
+  if (tipo === "ingresso" && status !== "rascunho" && !(quantidadetotal > 0)) {
+    sair("erro", "Informe a quantidade total planejada de ingressos.");
   }
 
   const dados = {
@@ -95,8 +101,10 @@ export async function salvarCampanha(f: FormData) {
     descritivo: txt("descritivo") || null,
     status,
     ganhadores: ganhadores || null,
-    blocos: linhas,
-    numeracaoinicial: linhas.length ? linhas[0].inicio : Number(txt("numeracaoinicial")) || 1,
+    blocos: tipo === "bloco" ? linhas : [],
+    numeracaoinicial: tipo === "bloco" && linhas.length ? linhas[0].inicio : Number(txt("numeracaoinicial")) || 1,
+    tipo,
+    quantidadetotal: tipo === "ingresso" ? quantidadetotal : 0,
   };
 
   const { error } = Number.isInteger(id) && id > 0

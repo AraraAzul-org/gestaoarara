@@ -7,6 +7,7 @@ import {
   valorDoBloco,
   type BlocoCampanha,
   type Campanha,
+  type TipoControle,
 } from "@/lib/campanhas";
 import { formatarReais, mascararMoeda, numeroMoeda, textoMoeda } from "@/lib/moeda";
 import { semAcento } from "@/lib/texto";
@@ -63,15 +64,22 @@ export function FormCampanha({
     campanha?.valorpremios ? textoMoeda(campanha.valorpremios) : "",
   );
   const [ganhadores, setGanhadores] = useState(String(campanha?.ganhadores ?? ""));
+  const [tipoControle, setTipoControle] = useState<TipoControle>(
+    campanha ? (campanha.tipo as TipoControle) : "bloco",
+  );
   const [quantidadeBlocos, setQuantidadeBlocos] = useState("");
   const [folhasPorBloco, setFolhasPorBloco] = useState("");
   const [numeracaoInicial, setNumeracaoInicial] = useState(
     campanha && !jaGerou ? String(campanha.numeracaoinicial || "") : "",
   );
+  const [quantidadeTotal, setQuantidadeTotal] = useState(
+    campanha ? String(campanha.quantidadetotal || "") : "",
+  );
   const [erro, setErro] = useState("");
 
   const folhasTotais = linhas.reduce((soma, linha) => soma + (Number(linha.folhas) || 0), 0);
-  const valorTotal = Math.round(numeroMoeda(valorBilhete) * folhasTotais * 100) / 100;
+  const qtdPlanejada = tipoControle === "ingresso" ? Number(quantidadeTotal) || 0 : folhasTotais;
+  const valorTotal = Math.round(numeroMoeda(valorBilhete) * qtdPlanejada * 100) / 100;
   const primeiraNumeracao = linhas.length
     ? Number(linhas[0].inicio) || Number(numeracaoInicial) || 1
     : Number(numeracaoInicial) || 1;
@@ -140,10 +148,18 @@ export function FormCampanha({
       setErro("Informe os ganhadores para finalizar a campanha.");
       return;
     }
-    if (status !== "rascunho" && !linhas.length) {
+    if (tipoControle === "bloco" && status !== "rascunho" && !linhas.length) {
       evento.preventDefault();
       setErro("Cadastre ao menos um bloco na lista de blocos.");
       return;
+    }
+    if (tipoControle === "ingresso" && status !== "rascunho") {
+      const qtd = Number(quantidadeTotal) || 0;
+      if (!Number.isInteger(qtd) || qtd <= 0) {
+        evento.preventDefault();
+        setErro("Informe a quantidade total planejada de ingressos.");
+        return;
+      }
     }
     setErro("");
   }
@@ -153,21 +169,31 @@ export function FormCampanha({
   return (
     <form action={action} onSubmit={aoEnviar} className="mt-2 grid gap-4 sm:grid-cols-2">
       {campanha && <input type="hidden" name="id" value={campanha.idcampanha} />}
+      <input type="hidden" name="tipo" value={tipoControle} />
+      <input
+        type="hidden"
+        name="quantidadetotal"
+        value={tipoControle === "ingresso" ? String(Number(quantidadeTotal) || 0) : "0"}
+      />
       <input
         type="hidden"
         name="numeracaoinicial"
-        value={primeiraNumeracao}
+        value={tipoControle === "ingresso" ? "1" : primeiraNumeracao}
       />
       <input
         type="hidden"
         name="blocos"
-        value={JSON.stringify(
-          linhas.map((linha) => ({
-            folhas: Number(linha.folhas) || 0,
-            inicio: Number(linha.inicio) || 0,
-            fim: Number(linha.fim) || 0,
-          })),
-        )}
+        value={
+          tipoControle === "ingresso"
+            ? "[]"
+            : JSON.stringify(
+                linhas.map((linha) => ({
+                  folhas: Number(linha.folhas) || 0,
+                  inicio: Number(linha.inicio) || 0,
+                  fim: Number(linha.fim) || 0,
+                })),
+              )
+        }
       />
 
       <label className={`${rotulo} sm:col-span-2`}>
@@ -222,6 +248,27 @@ export function FormCampanha({
       </label>
 
       <label className={rotulo}>
+        Tipo de controle *
+        <select
+          name="tipo"
+          value={tipoControle}
+          onChange={(e) => {
+            setTipoControle(e.target.value as TipoControle);
+            if (e.target.value === "ingresso") setQuantidadeTotal("");
+          }}
+          className={campo}
+        >
+          <option value="bloco">Bloco</option>
+          <option value="ingresso">Ingresso</option>
+        </select>
+        <p className="text-[10px] text-gray-500 mt-0.5">
+          {tipoControle === "bloco"
+            ? "Gera blocos com numeração de folhas (rifa tradicional)."
+            : "Controle por quantidade entregue, sem blocos nem numeração de ingresso."}
+        </p>
+      </label>
+
+      <label className={rotulo}>
         Valor do bilhete (R$) *
         <input
           name="valorbilhete"
@@ -238,15 +285,33 @@ export function FormCampanha({
           className={`${campo} max-w-[175px] text-right tabular-nums`}
         />
       </label>
-      <label className={rotulo}>
-        Quantidade de bilhetes (total)
-        <input
-          readOnly
-          tabIndex={-1}
-          value={folhasTotais.toLocaleString("pt-BR")}
-          className={`${campo} max-w-[175px] bg-gray-50 text-right tabular-nums`}
-        />
-      </label>
+      {tipoControle === "bloco" ? (
+        <>
+          <label className={rotulo}>
+            Quantidade de bilhetes (total)
+            <input
+              readOnly
+              tabIndex={-1}
+              value={folhasTotais.toLocaleString("pt-BR")}
+              className={`${campo} max-w-[175px] bg-gray-50 text-right tabular-nums`}
+            />
+          </label>
+        </>
+      ) : (
+        <label className={rotulo}>
+          Quantidade total planejada (ingressos) *
+          <input
+            name="quantidadetotal"
+            type="number"
+            min={1}
+            required
+            value={quantidadeTotal}
+            onChange={(e) => setQuantidadeTotal(e.target.value)}
+            placeholder="Ex.: 500"
+            className={`${campo} max-w-[175px] text-right tabular-nums`}
+          />
+        </label>
+      )}
       <label className={rotulo}>
         Valor total da campanha (calculado)
         <input
@@ -292,7 +357,8 @@ export function FormCampanha({
         />
       </label>
 
-      <section className="rounded-lg border border-dashed border-indigo-300 bg-indigo-50/50 p-3 sm:col-span-2">
+      {tipoControle === "bloco" && (
+        <section className="rounded-lg border border-dashed border-indigo-300 bg-indigo-50/50 p-3 sm:col-span-2">
         <h3 className="text-sm font-semibold uppercase tracking-wide text-azul">
           Blocos e folhas da campanha
         </h3>
@@ -439,6 +505,7 @@ export function FormCampanha({
           </table>
         </div>
       </section>
+      )}
 
       {status === "finalizada" && (
         <label className={`${rotulo} sm:col-span-2`}>

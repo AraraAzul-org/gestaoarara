@@ -21,7 +21,7 @@ function voltar(rota: string, tipo: "ok" | "erro", msg: string): never {
 
 export async function salvarSimples(f: FormData) {
   const { supabase, cfg, tabela } = await preparar(f);
-  const dados: Record<string, string | boolean> = {};
+  const dados: Record<string, string | boolean | null> = {};
   for (const c of cfg.campos) {
     if (c.tipo === "imagem") {
       const file = f.get(c.nome) as File | null;
@@ -33,6 +33,8 @@ export async function salvarSimples(f: FormData) {
         dados[c.nome] = `\\x${hex}`;
         // Armazena o tipo MIME na coluna <nome>_tipo se existir na tabela.
         dados[`${c.nome}_tipo`] = file.type;
+        // Limpa a coluna legado de URL/caminho quando grava imagem binária.
+        dados[`${c.nome}_url`] = null;
       } else if (!c.opcional) {
         voltar(cfg.rota, "erro", `Informe: ${c.rotulo}.`);
       }

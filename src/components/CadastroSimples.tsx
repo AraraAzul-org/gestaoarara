@@ -28,11 +28,15 @@ function Campos({
     <>
       {campos.map((c) => {
         if (c.tipo === "imagem") {
-          const valor = valores?.[c.nome];
-          const existe = typeof valor === "string" && valor.length > 0;
-          const thumb = existe
-            ? `data:image/png;base64,${valor}`
-            : undefined;
+          const valorBytea = valores?.[c.nome];
+          const valorUrl = valores?.[`${c.nome}_url`];
+          // bytea pode vir como string base64 do Supabase; logo_url é o texto legado.
+          const byteaVal = typeof valorBytea === "string" && valorBytea.length > 0 ? valorBytea : null;
+          const urlVal = typeof valorUrl === "string" && valorUrl.length > 0 ? valorUrl : null;
+          const existe = Boolean(byteaVal || urlVal);
+          const thumb: string | undefined = byteaVal
+            ? `data:image/png;base64,${byteaVal}`
+            : urlVal ?? undefined;
           return (
             <label key={c.nome} className="flex min-w-48 flex-1 flex-col gap-1">
               <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>

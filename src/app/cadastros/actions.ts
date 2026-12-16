@@ -26,15 +26,21 @@ export async function salvarSimples(f: FormData) {
     if (c.tipo === "imagem") {
       const file = f.get(c.nome) as File | null;
       if (file && file.size > 0) {
-        const bytes = await file.arrayBuffer();
-        const hex = Array.from(new Uint8Array(bytes))
-          .map((b) => b.toString(16).padStart(2, "0"))
-          .join("");
-        dados[c.nome] = `\\x${hex}`;
-        // Armazena o tipo MIME na coluna <nome>_tipo se existir na tabela.
-        dados[`${c.nome}_tipo`] = file.type;
-        // Limpa a coluna legado de URL/caminho quando grava imagem binária.
-        dados[`${c.nome}_url`] = null;
+        try {
+          const bytes = await file.arrayBuffer();
+          const base64 = btoa(
+            Array.from(new Uint8Array(bytes))
+              .map((b) => String.fromCharCode(b))
+              .join(""),
+          );
+          dados[c.nome] = base64;
+          // Armazena o tipo MIME na coluna <nome>_tipo se existir na tabela.
+          dados[`${c.nome}_tipo`] = file.type || "image/png";
+          // Limpa a coluna legado de URL/caminho quando grava imagem binária.
+          dados[`${c.nome}_url`] = null;
+        } catch {
+          voltar(cfg.rota, "erro", "Não foi possível processar a imagem.");
+        }
       } else if (!c.opcional) {
         voltar(cfg.rota, "erro", `Informe: ${c.rotulo}.`);
       }

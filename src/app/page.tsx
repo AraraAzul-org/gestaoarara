@@ -1,4 +1,4 @@
-﻿import { redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { carregarSessao } from "@/lib/eu";
 import { primeiraRota } from "@/lib/menu";
@@ -357,6 +357,27 @@ export default async function Home() {
   const total = (itensRamo: ItemDistribuicao[]) =>
     itensRamo.reduce((soma, item) => soma + item.quantidade, 0);
 
+  const moedaBR = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  let estoquePorCategoria: { categoria: string; valor: number; quantidade: number }[] = [];
+  let totalEstoque = 0;
+  if (eu.dirigente) {
+    const { data: produtosEstoque } = await supabase
+      .from('produto')
+      .select('quant_estoque, preco, categoria:id_categoria(descricao)');
+    const mapa = new Map<string, { categoria: string; valor: number; quantidade: number }>();
+    for (const p of (produtosEstoque ?? []) as { quant_estoque: number; preco: number | string; categoria: { descricao: string } | { descricao: string }[] | null }[]) {
+      const cat = (Array.isArray(p.categoria) ? p.categoria[0]?.descricao : p.categoria?.descricao) ?? 'Sem categoria';
+      const qtde = Number(p.quant_estoque) || 0;
+      const valor = qtde * (Number(p.preco) || 0);
+      const atual = mapa.get(cat) ?? { categoria: cat, valor: 0, quantidade: 0 };
+      atual.quantidade += qtde;
+      atual.valor += valor;
+      mapa.set(cat, atual);
+      totalEstoque += valor;
+    }
+    estoquePorCategoria = [...mapa.values()].sort((a, b) => b.valor - a.valor);
+  }
+
   // Escotistas do grupo veem, na home, quem completa anos de promessa no mês
   // atual no mesmo ramo. Sem filtro de situação: apenas mês e ramo.
   let promessas: LinhaPromessa[] = [];
@@ -535,6 +556,47 @@ export default async function Home() {
           </section>
         )}
 
+        {eu.dirigente && (
+          <section className="mt-6 overflow-hidden rounded-lg border border-gray-200 shadow-sm">
+            <div className="flex flex-wrap items-center gap-2 border-b-2 border-amarelo bg-azul p-3 text-white">
+              <h2 className="flex-1 text-sm font-semibold">Estoque por categoria</h2>
+              <span className="rounded bg-white/90 px-2 py-0.5 text-xs font-medium text-gray-800">
+                Total geral: {moedaBR(totalEstoque)}
+              </span>
+            </div>
+            <div className="p-4">
+              {!estoquePorCategoria.length ? (
+                <p className="text-sm text-gray-500">Nenhum produto cadastrado na loja.</p>
+              ) : (
+                <>
+                  <div role="img" aria-label={`Gráfico de barras do estoque por categoria, total de ${moedaBR(totalEstoque)}`} className="mt-2 flex items-end justify-around gap-2 sm:gap-6">
+                    {estoquePorCategoria.map((item, indice) => {
+                      const maior = Math.max(1, ...estoquePorCategoria.map((i) => i.valor));
+                      const alturaMaxima = 160;
+                      const altura = item.valor === 0 ? 3 : Math.max(8, Math.round((item.valor / maior) * alturaMaxima));
+                      const cores = ["bg-sky-500", "bg-amber-500", "bg-emerald-600", "bg-indigo-500", "bg-rose-500", "bg-gray-400"];
+                      return (
+                        <div key={item.categoria} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1">
+                          <span className="text-sm font-semibold text-gray-900">{moedaBR(item.valor)}</span>
+                          <div style={{ height: `${altura}px` }} title={`${item.categoria}: ${moedaBR(item.valor)} (${item.quantidade} itens)`} className={`w-full max-w-16 rounded-t ${cores[indice % cores.length]} ${item.valor === 0 ? "opacity-20" : ""}`} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-2 flex justify-around gap-2 border-t border-gray-200 pt-3 sm:gap-6">
+                    {estoquePorCategoria.map((item) => (
+                      <div key={item.categoria} className="min-w-0 flex-1 text-center">
+                        <p className="text-xs font-semibold text-gray-800">{item.categoria}</p>
+                        <p className="text-[10px] text-gray-500">{item.quantidade} un.</p>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </section>
+        )}
+
         {eu.escotista && (
           <section className="mt-6 overflow-hidden rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white shadow-sm">
             <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 bg-gray-50/60 px-4 py-2.5">
@@ -633,4 +695,5 @@ export default async function Home() {
     </Shell>
   );
 }
+
 

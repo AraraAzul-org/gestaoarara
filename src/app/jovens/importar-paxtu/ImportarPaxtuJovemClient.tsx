@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Fragment, Suspense, useState } from "react";
 import Link from "next/link";
@@ -72,8 +72,8 @@ function ImportarPaxtuJovemConteudo() {
           tipo: "erro",
           texto:
             modo === "atualizar"
-              ? "NÃ£o hÃ¡ jovens cadastrados com dados para atualizar."
-              : "NÃ£o hÃ¡ novos jovens no Paxtu para importar.",
+              ? "Não há jovens cadastrados com dados para atualizar."
+              : "Não há novos jovens no Paxtu para importar.",
         });
         return;
       }
@@ -117,7 +117,7 @@ function ImportarPaxtuJovemConteudo() {
       setSelecionados(new Set());
       setEtapa("conferencia");
     } catch {
-      setErroCandidatos("NÃ£o foi possÃ­vel consultar o Paxtu.");
+      setErroCandidatos("Não foi possível consultar o Paxtu.");
     } finally {
       setConsultando(false);
       setUsuario("");
@@ -148,7 +148,7 @@ function ImportarPaxtuJovemConteudo() {
         <div className="rounded-lg border border-azul/20 bg-white p-4 shadow-sm">
           <h2 className="text-xl font-semibold text-azul">1. Credenciais do Paxtu</h2>
           <p className="mt-1 text-sm text-gray-600">
-            Informe suas credenciais do Paxtu para acessar a lista de beneficiÃ¡rios.
+            Informe suas credenciais do Paxtu para acessar a lista de beneficiários.
           </p>
           <div className="mt-3 flex flex-wrap gap-4">
             <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
@@ -175,8 +175,8 @@ function ImportarPaxtuJovemConteudo() {
             </label>
           </div>
           <p className="mt-2 text-xs text-gray-500">
-            Importar: traz jovens que ainda nÃ£o estÃ£o cadastrados. Atualizar: compara os jovens jÃ¡
-            cadastrados com o Paxtu e permite corrigir nome, CPF, registro, nascimento e responsÃ¡vel.
+            Importar: traz jovens que ainda não estão cadastrados. Atualizar: compara os jovens já
+            cadastrados com o Paxtu e permite corrigir nome, CPF, registro, nascimento e responsável.
           </p>
           <form
             onSubmit={async (e) => {
@@ -187,7 +187,7 @@ function ImportarPaxtuJovemConteudo() {
             className="mt-3 flex flex-wrap items-end gap-2"
           >
             <label className="flex flex-col gap-1">
-              <span className={rotulo}>UsuÃ¡rio do Paxtu *</span>
+              <span className={rotulo}>Usuário do Paxtu *</span>
               <input
                 name="usuario"
                 required
@@ -195,7 +195,7 @@ function ImportarPaxtuJovemConteudo() {
                 value={usuario}
                 onChange={(e) => setUsuario(e.target.value)}
                 className={campo}
-                placeholder="UsuÃ¡rio do Paxtu"
+                placeholder="Usuário do Paxtu"
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -218,15 +218,15 @@ function ImportarPaxtuJovemConteudo() {
                 value={registro}
                 onChange={(e) => setRegistro(e.target.value)}
                 className={campo}
-                placeholder="SÃ³ este jovem"
+                placeholder="Só este jovem"
               />
             </label>
             <button type="submit" className={btn} disabled={consultando}>
-              {consultando ? "Consultando o Paxtu..." : "Consultar beneficiÃ¡rios"}
+              {consultando ? "Consultando o Paxtu..." : "Consultar beneficiários"}
             </button>
             <span className="text-xs text-gray-600">
-              UsuÃ¡rio e senha sÃ£o usados somente nesta consulta: nada Ã© gravado no sistema e os
-              campos sÃ£o limpos apÃ³s o envio. Se informar o registro, a busca traz sÃ³ esse jovem.
+              Usuário e senha são usados somente nesta consulta: nada é gravado no sistema e os
+              campos são limpos após o envio. Se informar o registro, a busca traz só esse jovem.
             </span>
           </form>
           {erroCandidatos && (
@@ -238,11 +238,11 @@ function ImportarPaxtuJovemConteudo() {
       {(etapa === "conferencia" || etapa === "selecao") ? (
         <>
           <h2 className="mt-6 text-xl font-semibold text-azul">
-            {modo === "atualizar" ? "2. ConferÃªncia de diferenÃ§as" : "2. Novos jovens do Paxtu"}
+            {modo === "atualizar" ? "2. Conferência de diferenças" : "2. Novos jovens do Paxtu"}
           </h2>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button type="button" className={btn} onClick={() => setEtapa("credenciais")}>
-              â† Voltar para credenciais
+              ← Voltar para credenciais
             </button>
             <button
               type="button"
@@ -274,8 +274,8 @@ function ImportarPaxtuJovemConteudo() {
                   <th className="px-3 py-2">CPF</th>
                   <th className="px-3 py-2">Registro</th>
                   <th className="px-3 py-2">Nascimento</th>
-                  <th className="px-3 py-2">ResponsÃ¡vel</th>
-                  <th className="px-3 py-2">CPF ResponsÃ¡vel</th>
+                  <th className="px-3 py-2">Responsável</th>
+                  <th className="px-3 py-2">CPF Responsável</th>
                 </tr>
               </thead>
               <tbody>
@@ -287,24 +287,24 @@ function ImportarPaxtuJovemConteudo() {
                           Sistema
                         </td>
                         <td className="px-3 py-2 text-xs text-gray-600">
-                          {d.dadosSistema?.nome ?? "â€”"}
+                          {d.dadosSistema?.nome ?? "—"}
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-600">
-                          {d.dadosSistema?.cpf ? mascaraCpf(d.dadosSistema.cpf) : "â€”"}
+                          {d.dadosSistema?.cpf ? mascaraCpf(d.dadosSistema.cpf) : "—"}
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-600">
-                          {d.dadosSistema?.registro ?? "â€”"}
+                          {d.dadosSistema?.registro ?? "—"}
                         </td>
                         <td className="px-3 py-2 text-xs text-gray-600">
-                          {d.dadosSistema?.data_nascimento ?? "â€”"}
+                          {d.dadosSistema?.data_nascimento ?? "—"}
                         </td>
                         <td className="px-3 py-2 text-xs text-gray-600">
-                          {d.dadosSistema?.responsavelNome ?? "â€”"}
+                          {d.dadosSistema?.responsavelNome ?? "—"}
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-600">
                           {d.dadosSistema?.responsavelCpf
                             ? mascaraCpf(d.dadosSistema.responsavelCpf)
-                            : "â€”"}
+                            : "—"}
                         </td>
                       </tr>
                     )}
@@ -325,13 +325,13 @@ function ImportarPaxtuJovemConteudo() {
                       </td>
                       <td className="px-3 py-2 font-medium text-gray-900">{d.nome}</td>
                       <td className="px-3 py-2 whitespace-nowrap">
-                        {d.cpf ? mascaraCpf(d.cpf) : "â€”"}
+                        {d.cpf ? mascaraCpf(d.cpf) : "—"}
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap">{d.numero_registro || "â€”"}</td>
-                      <td className="px-3 py-2">{d.data_nascimento ?? "â€”"}</td>
-                      <td className="px-3 py-2">{d.responsavelNome ?? "â€”"}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">{d.numero_registro || "—"}</td>
+                      <td className="px-3 py-2">{d.data_nascimento ?? "—"}</td>
+                      <td className="px-3 py-2">{d.responsavelNome ?? "—"}</td>
                       <td className="px-3 py-2 whitespace-nowrap">
-                        {d.responsavelCpf ? mascaraCpf(d.responsavelCpf) : "â€”"}
+                        {d.responsavelCpf ? mascaraCpf(d.responsavelCpf) : "—"}
                       </td>
                     </tr>
                   </Fragment>
@@ -340,7 +340,7 @@ function ImportarPaxtuJovemConteudo() {
                   <tr>
                     <td className="px-3 py-4 text-gray-500" colSpan={7}>
                       {modo === "atualizar"
-                        ? "Nenhuma diferenÃ§a encontrada para atualizar."
+                        ? "Nenhuma diferença encontrada para atualizar."
                         : "Nenhum novo jovem encontrado no Paxtu."}
                     </td>
                   </tr>

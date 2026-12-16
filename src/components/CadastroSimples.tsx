@@ -16,11 +16,15 @@ const iconBtn =
 function Campos({
   campos,
   valores,
+  tabela,
+  cfgKey,
   comRotulo = false,
   opcoes,
 }: {
   campos: CampoCadastro[];
   valores?: Record<string, string | number | boolean>;
+  tabela?: string;
+  cfgKey?: string;
   comRotulo?: boolean;
   opcoes: Map<string, { valor: string; rotulo: string }[]>;
 }) {
@@ -28,34 +32,11 @@ function Campos({
     <>
       {campos.map((c) => {
         if (c.tipo === "imagem") {
-          const valorBytea = valores?.[c.nome];
-          const valorUrl = valores?.[`${c.nome}_url`];
-          const tipo = valores?.[`${c.nome}_tipo`];
-          // Coluna binária (bytea): decodifica para exibir thumbnail na lista.
-          // O Supabase pode retornar como string hex, array de números ou objeto Buffer.
-          let thumb: string | undefined;
-          if (typeof valorUrl === "string" && valorUrl.length > 0) {
-            thumb = valorUrl;
-          } else if (valorBytea) {
-            const bytes =
-              typeof valorBytea === "string"
-                ? valorBytea.startsWith("\\x")
-                  ? valorBytea.slice(2).match(/.{1,2}/g)?.map((h) => parseInt(h, 16)) ?? []
-                  : []
-                : Array.isArray(valorBytea)
-                  ? valorBytea
-                  : valorBytea &&
-                    typeof valorBytea === "object" &&
-                    "data" in valorBytea &&
-                    Array.isArray((valorBytea as { data: unknown[] }).data)
-                    ? (valorBytea as { data: number[] }).data
-                    : [];
-            if (bytes.length > 0 && typeof Buffer !== "undefined") {
-              const base64 = Buffer.from(bytes).toString("base64");
-              thumb = `data:image/${typeof tipo === "string" && tipo ? tipo : "png"};base64,${base64}`;
-            }
-          }
-          const existe = Boolean(thumb);
+          const id = cfgKey ? valores?.[cfgKey] : undefined;
+          const temImagem = Boolean(id);
+          // A imagem é servida por uma rota de API que lida com o bytea do banco.
+          // Isso evita erros de renderização no servidor ao decodificar binário.
+          const thumb = id ? `/api/cadastro-logo?tabela=${tabela}&id=${String(id)}` : undefined;
           return (
             <label key={c.nome} className="flex min-w-48 flex-1 flex-col gap-1">
               <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
@@ -65,7 +46,7 @@ function Campos({
                 accept="image/*"
                 className="block w-full text-sm text-gray-600 file:mr-2 file:rounded file:border-0 file:bg-azul file:px-3 file:py-1.5 file:text-white hover:file:bg-azul-escuro"
               />
-              {existe && thumb && (
+              {temImagem && thumb && (
                 <img
                   src={thumb}
                   alt={c.rotulo}
@@ -75,7 +56,7 @@ function Campos({
                   className="mt-1.5 h-12 w-12 rounded border border-gray-200 object-cover"
                 />
               )}
-              {existe && (
+              {temImagem && (
                 <p className="text-[10px] text-gray-500">
                   Imagem gravada no banco (clique no arquivo para trocar).
                 </p>
@@ -187,7 +168,7 @@ export async function CadastroSimples({
           className="mt-5 flex flex-wrap items-end gap-2 rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white p-4 shadow-sm"
         >
           <input type="hidden" name="tabela" value={tabela} />
-          <Campos campos={cfg.campos} comRotulo opcoes={opcoes} />
+          <Campos campos={cfg.campos} tabela={tabela} cfgKey={cfg.chave} comRotulo opcoes={opcoes} />
           <button className={btn}>Adicionar</button>
         </form>
 
@@ -203,7 +184,7 @@ export async function CadastroSimples({
               <form action={salvarSimples} className="flex min-w-0 flex-1 flex-wrap items-end gap-2">
                 <input type="hidden" name="tabela" value={tabela} />
                 <input type="hidden" name="id" value={String(l[cfg.chave])} />
-                <Campos campos={cfg.campos} valores={l} opcoes={opcoes} />
+                <Campos campos={cfg.campos} tabela={tabela} cfgKey={cfg.chave} valores={l} opcoes={opcoes} />
                 <button className={`${btn} acoes-linha`}>Salvar</button>
               </form>
               <details className="relative">

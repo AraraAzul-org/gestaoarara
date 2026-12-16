@@ -1,8 +1,8 @@
 // Lista canônica dos itens de menu. A chave é o que fica gravada em
 // public.usuario_menu e é usada tanto no menu quanto nos guards das rotas.
 // Ordem dos grupos na tela de liberações. Na barra lateral o Dashboard vem
-// primeiro e os grupos recolhíveis seguem em Avaliação, Cadastros, Lista de Espera, Assinaturas, Loja e Log.
-export const MENU_GRUPOS = ["Avaliação", "Cadastros", "Lista de Espera", "Assinaturas", "Loja", "Log", "Geral"] as const;
+// primeiro e os grupos recolhíveis seguem em Avaliação, Cadastros, Campanha, Lista de Espera, Assinaturas, Loja e Log.
+export const MENU_GRUPOS = ["Avaliação", "Cadastros", "Campanha", "Lista de Espera", "Assinaturas", "Loja", "Log", "Geral"] as const;
 
 export type ItemMenu = {
   chave: string;
@@ -19,7 +19,7 @@ export const ITENS_MENU: ItemMenu[] = [
   { chave: "jovens", rotulo: "Jovens", href: "/jovens", grupo: "Cadastros" },
   { chave: "promessas", rotulo: "Promessas", href: "/promessas", grupo: "Geral" },
   { chave: "lencos", rotulo: "Lenços", href: "/lencos", grupo: "Geral" },
-  { chave: "campanhas", rotulo: "Campanhas", href: "/campanhas", grupo: "Geral" },
+  { chave: "campanhas", rotulo: "Gestão de Campanha", href: "/campanhas", grupo: "Campanha" },
   { chave: "fichaespera", rotulo: "Ficha de Espera", href: "/ficha-espera", grupo: "Lista de Espera" },
   {
     chave: "fichaespera_mensagens",
@@ -71,9 +71,9 @@ export const ITENS_MENU: ItemMenu[] = [
   { chave: "fornecedores", rotulo: "Fornecedores", href: "/fornecedores", grupo: "Cadastros" },
   {
     chave: "campanha",
-    rotulo: "Campanha",
+    rotulo: "Cadastro de Campanha",
     href: "/campanha",
-    grupo: "Cadastros",
+    grupo: "Campanha",
   },
   { chave: "avaliacoes", rotulo: "Avaliações", href: "/avaliacoes", grupo: "Avaliação" },
   { chave: "perguntas", rotulo: "Questionários", href: "/perguntas", grupo: "Avaliação" },
@@ -116,7 +116,12 @@ export function primeiraRota(acessos: Set<string>) {
 }
 
 // As chaves de cadastro que passaram a existir como itens separados na tela de acessos.
-export const CHAVES_CADASTRO = ITENS_MENU.filter((item) => item.grupo === "Cadastros").map((item) => item.chave);
+// "campanha" saiu de Cadastros, mas continua sendo liberada por padrão junto
+// das chaves de cadastro, como era antes da criação do grupo Campanha.
+export const CHAVES_CADASTRO = [
+  ...ITENS_MENU.filter((item) => item.grupo === "Cadastros").map((item) => item.chave),
+  "campanha",
+];
 
 // Chaves básicas usadas quando um associado é criado. A tela de acessos abre
 // em seguida para que a direção ajuste antes de usar o cadastro.

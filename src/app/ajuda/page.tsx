@@ -119,11 +119,10 @@ export default async function Ajuda() {
             </li>
             <li>
               Use o menu lateral para navegar. O <strong>Dashboard</strong> é sempre o primeiro item. Depois vêm os
-              grupos recolhíveis em ordem alfabética: <strong>Avaliação</strong> (Meu PPF, Meus Assessorados, Minhas
-              Avaliações, Parecer e Resultados), <strong>Cadastros</strong> (Jovens, Associados, Ramos, Funções,
-              Situações, Fornecedores, Campanha, Avaliações, Questionários e Lenços) e <strong>Log</strong> (Log de Acesso
-              e Log de Backup). Clique no ▶ para abrir um grupo. Depois dos grupos ficam os itens comuns, como{" "}
-              <strong>Campanhas</strong> (consulta). A{" "}
+              grupos recolhíveis: <strong>Avaliação</strong> (Meu PPF, Meus Assessorados, Minhas Avaliações, Parecer e
+              Resultados), <strong>Cadastros</strong> (Jovens, Associados, Ramos, Funções, Situações, Fornecedores,
+              Avaliações, Questionários e Lenços), <strong>Campanha</strong> (Cadastro de Campanha e Gestão de Campanha) e{" "}
+              <strong>Log</strong> (Log de Acesso e Log de Backup). Clique no ▶ para abrir um grupo. A{" "}
               <strong>Entrega de blocos</strong> não aparece no menu nem nos cartões ou no detalhe da campanha. A consulta
               somente leitura de fornecedores fica fora de Cadastros, no item <strong>Fornecedores</strong> (somente leitura).
               O item com fundo branco e texto azul indica a tela atual.
@@ -268,8 +267,8 @@ export default async function Ajuda() {
         <Secao id="cadastros" titulo="Cadastros">
           <p>
             O submenu <strong>Cadastros</strong> reúne Jovens, Associados, Ramos, Funções, Situações, Fornecedores,
-            Campanha, Avaliações, Questionários e Lenços. Cada item pode ser liberado separadamente na tela
-            de acessos.
+            Avaliações, Questionários e Lenços. Cadastro de Campanha e Gestão de Campanha ficam no submenu{" "}
+            <strong>Campanha</strong>. Cada item pode ser liberado separadamente na tela de acessos.
           </p>
           <ul className="ml-5 list-disc space-y-2">
             <li>
@@ -314,7 +313,7 @@ export default async function Ajuda() {
                você escolher o contato e enviar. Nada é enviado automaticamente.
             </li>
             <li>
-              <strong>Campanha:</strong> cria a campanha de rifas com título, período, data do sorteio,
+              <strong>Cadastro de Campanha:</strong> cria a campanha de rifas com título, período, data do sorteio,
               bilhete em reais, prêmios e descritivo. Na lista editável informe as <strong>folhas</strong> por bloco e
               clique em <strong>Gerar blocos</strong> (em branco gera 1 bloco). A folha inicial e a final ficam gravadas;
               o total de folhas e o valor total aparecem no rodapé. Depois de gerar, blocos novos entram pelo detalhe da
@@ -345,8 +344,8 @@ export default async function Ajuda() {
 
         <Secao id="campanhas" titulo="Campanhas e rifas" rota="/campanhas">
           <p>
-            Três telas complementares: <strong>Campanha</strong> (cadastro, em Cadastros), <strong>Campanhas</strong>{" "}
-            (consulta, em Geral) e <strong>Entrega de blocos</strong> (tela própria, sem botão nas telas de campanhas).
+            Três telas complementares: <strong>Cadastro de Campanha</strong> e <strong>Gestão de Campanha</strong> (ambas
+            no submenu Campanha) e <strong>Entrega de blocos</strong> (tela própria, sem botão nas telas de campanhas).
           </p>
           <Itens>
             <li>
@@ -378,9 +377,9 @@ export default async function Ajuda() {
             </li>
           </Itens>
           <Nota>
-            A liberação <code>campanha</code> permite cadastrar e alterar em Cadastros; <code>campanhas</code> dá acesso
-            somente leitura à tela Campanhas; <code>entregablocos</code> permite retirar e acertar na tela própria de
-            entrega, sem mexer no cadastro.
+            A liberação <code>campanha</code> permite cadastrar e alterar em Cadastro de Campanha; <code>campanhas</code>{" "}
+            dá acesso somente leitura à tela Gestão de Campanha; <code>entregablocos</code> permite retirar e acertar na
+            tela própria de entrega, sem mexer no cadastro.
           </Nota>
         </Secao>
 

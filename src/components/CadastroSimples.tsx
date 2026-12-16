@@ -28,26 +28,11 @@ function Campos({
     <>
       {campos.map((c) => {
         if (c.tipo === "imagem") {
-          const valorBytea = valores?.[c.nome];
           const valorUrl = valores?.[`${c.nome}_url`];
-          // bytea pode vir como string base64 ou array de números do Supabase.
-          let byteaVal: string | null = null;
-          if (typeof valorBytea === "string" && valorBytea.length > 0) {
-            byteaVal = valorBytea;
-          } else if (Array.isArray(valorBytea) && valorBytea.length > 0) {
-            byteaVal = btoa(
-              valorBytea.reduce(
-                (acc, b) => acc + String.fromCharCode(Number(b) & 0xff),
-                "",
-              ),
-            );
-          }
-          const urlVal =
-            typeof valorUrl === "string" && valorUrl.length > 0 ? valorUrl : null;
-          const existe = Boolean(byteaVal || urlVal);
-          const thumb: string | undefined = byteaVal
-            ? `data:image/${valores?.[`${c.nome}_tipo`] ?? "png"};base64,${byteaVal}`
-            : urlVal ?? undefined;
+          const temImagem =
+            typeof valorUrl === "string" && valorUrl.length > 0;
+          // Coluna binária (bytea): não decodifica na listagem do servidor para
+          // evitar erros de renderização. O upload continua funcionando via action.
           return (
             <label key={c.nome} className="flex min-w-48 flex-1 flex-col gap-1">
               <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
@@ -57,17 +42,7 @@ function Campos({
                 accept="image/*"
                 className="block w-full text-sm text-gray-600 file:mr-2 file:rounded file:border-0 file:bg-azul file:px-3 file:py-1.5 file:text-white hover:file:bg-azul-escuro"
               />
-              {existe && thumb && (
-                <img
-                  src={thumb}
-                  alt={c.rotulo}
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                  }}
-                  className="mt-1.5 h-12 w-12 rounded border border-gray-200 object-cover"
-                />
-              )}
-              {existe && (
+              {temImagem && (
                 <p className="text-[10px] text-gray-500">
                   Imagem gravada no banco (clique no arquivo para trocar).
                 </p>

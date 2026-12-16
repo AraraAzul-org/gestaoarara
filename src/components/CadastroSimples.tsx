@@ -26,33 +26,69 @@ function Campos({
 }) {
   return (
     <>
-      {campos.map((c) =>
-        c.tipo === "bool" ? (
-          <label key={c.nome} className="flex items-center gap-2 self-end pb-1.5 text-sm text-gray-700">
-            <input
-              name={c.nome}
-              type="checkbox"
-              defaultChecked={!!valores?.[c.nome]}
-              className="size-4 rounded border-gray-300 accent-azul"
-            />
-            <span className={comRotulo ? undefined : "sr-only"}>{c.rotulo}</span>
-          </label>
-        ) : c.tipo === "selecao" ? (
-          <label key={c.nome} className="flex min-w-48 flex-1 flex-col gap-1">
-            <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
-            <select
-              name={c.nome}
-              required={!c.opcional}
-              defaultValue={valores ? String(valores[c.nome] ?? "") : ""}
-              className={campo}
-            >
-              <option value="" disabled>Selecione</option>
-              {(opcoes.get(c.nome) ?? []).map((o) => (
-                <option key={o.valor} value={o.valor}>{o.rotulo}</option>
-              ))}
-            </select>
-          </label>
-        ) : (
+      {campos.map((c) => {
+        if (c.tipo === "imagem") {
+          const valor = valores?.[c.nome];
+          const existe = typeof valor === "string" && valor.length > 0;
+          const thumb = existe
+            ? `data:image/png;base64,${valor}`
+            : undefined;
+          return (
+            <label key={c.nome} className="flex min-w-48 flex-1 flex-col gap-1">
+              <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
+              <input
+                name={c.nome}
+                type="file"
+                accept="image/*"
+                className="block w-full text-sm text-gray-600 file:mr-2 file:rounded file:border-0 file:bg-azul file:px-3 file:py-1.5 file:text-white hover:file:bg-azul-escuro"
+              />
+              {existe && (
+                <img
+                  src={thumb}
+                  alt={c.rotulo}
+                  className="mt-1.5 h-12 w-12 rounded border border-gray-200 object-cover"
+                />
+              )}
+              {existe && (
+                <p className="text-[10px] text-gray-500">
+                  Imagem gravada no banco (clique no arquivo para trocar).
+                </p>
+              )}
+            </label>
+          );
+        }
+        if (c.tipo === "bool") {
+          return (
+            <label key={c.nome} className="flex items-center gap-2 self-end pb-1.5 text-sm text-gray-700">
+              <input
+                name={c.nome}
+                type="checkbox"
+                defaultChecked={!!valores?.[c.nome]}
+                className="size-4 rounded border-gray-300 accent-azul"
+              />
+              <span className={comRotulo ? undefined : "sr-only"}>{c.rotulo}</span>
+            </label>
+          );
+        }
+        if (c.tipo === "selecao") {
+          return (
+            <label key={c.nome} className="flex min-w-48 flex-1 flex-col gap-1">
+              <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
+              <select
+                name={c.nome}
+                required={!c.opcional}
+                defaultValue={valores ? String(valores[c.nome] ?? "") : ""}
+                className={campo}
+              >
+                <option value="" disabled>Selecione</option>
+                {(opcoes.get(c.nome) ?? []).map((o) => (
+                  <option key={o.valor} value={o.valor}>{o.rotulo}</option>
+                ))}
+              </select>
+            </label>
+          );
+        }
+        return (
           <label key={c.nome} className="flex min-w-48 flex-1 flex-col gap-1">
             <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
             <input
@@ -63,8 +99,8 @@ function Campos({
               className={campo}
             />
           </label>
-        )
-      )}
+        );
+      })}
     </>
   );
 }

@@ -23,6 +23,21 @@ export async function salvarSimples(f: FormData) {
   const { supabase, cfg, tabela } = await preparar(f);
   const dados: Record<string, string | boolean> = {};
   for (const c of cfg.campos) {
+    if (c.tipo === "imagem") {
+      const file = f.get(c.nome) as File | null;
+      if (file && file.size > 0) {
+        const bytes = await file.arrayBuffer();
+        const hex = Array.from(new Uint8Array(bytes))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+        dados[c.nome] = `\\x${hex}`;
+        // Armazena o tipo MIME na coluna <nome>_tipo se existir na tabela.
+        dados[`${c.nome}_tipo`] = file.type;
+      } else if (!c.opcional) {
+        voltar(cfg.rota, "erro", `Informe: ${c.rotulo}.`);
+      }
+      continue;
+    }
     if (c.tipo === "bool") {
       dados[c.nome] = f.get(c.nome) === "on";
     } else {

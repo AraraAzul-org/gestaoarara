@@ -1,5 +1,5 @@
 export type CampoCadastro =
-  | { nome: string; rotulo: string; tipo: "texto" | "bool"; opcional?: boolean }
+  | { nome: string; rotulo: string; tipo: "texto" | "bool" | "imagem"; opcional?: boolean }
   | {
       nome: string;
       rotulo: string;
@@ -29,7 +29,7 @@ export const CADASTROS: Record<string, ConfigCadastro> = {
     ajuda: "Ramos do grupo escoteiro (Filhotes, Lobinho, Escoteiro...).",
     campos: [
       { nome: "nome", rotulo: "Nome", tipo: "texto" },
-      { nome: "logo", rotulo: "Logo (caminho/URL da imagem)", tipo: "texto", opcional: true },
+      { nome: "logo", rotulo: "Logo (imagem)", tipo: "imagem", opcional: true },
     ],
   },
   secao: {
@@ -48,7 +48,7 @@ export const CADASTROS: Record<string, ConfigCadastro> = {
         opcoesChave: "idramo",
         opcoesRotulo: "nome",
       },
-      { nome: "logo", rotulo: "Logo (caminho/URL da imagem)", tipo: "texto", opcional: true },
+      { nome: "logo", rotulo: "Logo (imagem)", tipo: "imagem", opcional: true },
     ],
   },
   cargo: {

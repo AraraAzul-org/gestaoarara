@@ -166,6 +166,7 @@ function temDiferenca(p: JovemExistente, d: DetalheJovemImportacao): boolean {
 export async function buscarCandidatos(formData: FormData): Promise<EstadoCandidatos> {
   const usuario = String(formData.get("usuario") ?? "").trim();
   const senha = String(formData.get("senha") ?? "").trim();
+  const registroFiltro = registroBase(String(formData.get("registro") ?? "").trim());
 
   if (!usuario || !senha) {
     return { erro: "Informe usuário e senha do Paxtu." };
@@ -191,6 +192,8 @@ export async function buscarCandidatos(formData: FormData): Promise<EstadoCandid
   }
 
   for (const a of lista) {
+    const regBaseLista = registroBase(a.registro);
+    if (registroFiltro && regBaseLista && regBaseLista !== registroFiltro) continue;
     let perfil: PerfilPaxtu;
     try {
       perfil = await carregarPerfil(s, a.id);
@@ -201,6 +204,7 @@ export async function buscarCandidatos(formData: FormData): Promise<EstadoCandid
     const c = cpfDigitos(perfil.cpf);
     const registro = perfil.registro || a.registro;
     const regBase = registroBase(registro);
+    if (registroFiltro && regBase !== registroFiltro) continue;
 
     candidatos.push({
       id: a.id,

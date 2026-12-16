@@ -28,11 +28,34 @@ function Campos({
     <>
       {campos.map((c) => {
         if (c.tipo === "imagem") {
+          const valorBytea = valores?.[c.nome];
           const valorUrl = valores?.[`${c.nome}_url`];
-          const temImagem =
-            typeof valorUrl === "string" && valorUrl.length > 0;
-          // Coluna binária (bytea): não decodifica na listagem do servidor para
-          // evitar erros de renderização. O upload continua funcionando via action.
+          const tipo = valores?.[`${c.nome}_tipo`];
+          // Coluna binária (bytea): decodifica para exibir thumbnail na lista.
+          // O Supabase pode retornar como string hex, array de números ou objeto Buffer.
+          let thumb: string | undefined;
+          if (typeof valorUrl === "string" && valorUrl.length > 0) {
+            thumb = valorUrl;
+          } else if (valorBytea) {
+            const bytes =
+              typeof valorBytea === "string"
+                ? valorBytea.startsWith("\\x")
+                  ? valorBytea.slice(2).match(/.{1,2}/g)?.map((h) => parseInt(h, 16)) ?? []
+                  : []
+                : Array.isArray(valorBytea)
+                  ? valorBytea
+                  : valorBytea &&
+                    typeof valorBytea === "object" &&
+                    "data" in valorBytea &&
+                    Array.isArray((valorBytea as { data: unknown[] }).data)
+                    ? (valorBytea as { data: number[] }).data
+                    : [];
+            if (bytes.length > 0 && typeof Buffer !== "undefined") {
+              const base64 = Buffer.from(bytes).toString("base64");
+              thumb = `data:image/${typeof tipo === "string" && tipo ? tipo : "png"};base64,${base64}`;
+            }
+          }
+          const existe = Boolean(thumb);
           return (
             <label key={c.nome} className="flex min-w-48 flex-1 flex-col gap-1">
               <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
@@ -42,7 +65,17 @@ function Campos({
                 accept="image/*"
                 className="block w-full text-sm text-gray-600 file:mr-2 file:rounded file:border-0 file:bg-azul file:px-3 file:py-1.5 file:text-white hover:file:bg-azul-escuro"
               />
-              {temImagem && (
+              {existe && thumb && (
+                <img
+                  src={thumb}
+                  alt={c.rotulo}
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                  className="mt-1.5 h-12 w-12 rounded border border-gray-200 object-cover"
+                />
+              )}
+              {existe && (
                 <p className="text-[10px] text-gray-500">
                   Imagem gravada no banco (clique no arquivo para trocar).
                 </p>

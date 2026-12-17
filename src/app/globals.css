@@ -20,6 +20,28 @@ label > textarea {
   display: block;
 }
 
+/* Ícones dos botões padronizados (Salvar, Editar, Excluir, Voltar, Buscar...). */
+.icone-botao,
+.icone-acao {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icone-botao {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+
+.icone-acao {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+
 /* Ações das linhas de cadastro: só aparecem ao passar o mouse ou focar a linha.
    Em telas sem hover (toque), ficam sempre visíveis. */
 .acoes-linha {

@@ -1,15 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { SEXOS, mascaraCpf, type AssinaturaFuncao, type AssinaturaTipoPessoa } from "@/lib/assinatura";
 import { anosPromessa } from "@/lib/promessa";
 import { aoDigitarNome, aoSairNome } from "@/lib/nome";
+import { botao, IconeLimpar, IconeSalvar } from "@/components/Botoes";
 
 const campo =
   "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20";
 const rotulo = "text-[11px] font-medium uppercase tracking-wide text-gray-600";
-const btn =
-  "rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul/40 focus-visible:ring-offset-1";
 
 type SecaoOpcao = { id: number; rotulo: string; idramo: number; ramo: string };
 type Opcao = { id: number; rotulo: string };
@@ -229,7 +229,16 @@ export function FormPessoaAssinatura({
       <p className="mt-2 text-xs text-gray-600">
         * Nome e e-mail obrigatórios. CPF opcional (quando informado, deve ter 11 dígitos). Vínculo com usuário é opcional e é o único ponto de contato com o controle de acesso do sistema.
       </p>
-      <button className={`${btn} mt-3`}>{rotuloBotao}</button>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button className={botao}>
+          <IconeSalvar />
+          {rotuloBotao}
+        </button>
+        <Link href="/assinatura/pessoas" className={botao}>
+          <IconeLimpar />
+          Cancelar
+        </Link>
+      </div>
     </form>
   );
 }

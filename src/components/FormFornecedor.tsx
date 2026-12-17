@@ -1,14 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { TIPOS_FORNECEDOR, type Fornecedor } from "@/lib/fornecedores";
 import { mascaraCelular, mascaraTelefone } from "@/lib/telefone";
+import { botao, IconeLimpar, IconeSalvar } from "@/components/Botoes";
 
 const campo =
   "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20";
 const rotulo = "text-[11px] font-medium uppercase tracking-wide text-gray-600";
-const btn =
-  "rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul/40 focus-visible:ring-offset-1";
 
 function Campo({
   nome,
@@ -92,11 +92,13 @@ export function FormFornecedor({
   valores,
   id,
   rotuloBotao = "Adicionar fornecedor",
+  cancelarHref = "/fornecedores",
 }: {
   action: (formData: FormData) => Promise<void>;
   valores?: Partial<Fornecedor>;
   id?: number;
   rotuloBotao?: string;
+  cancelarHref?: string;
 }) {
   const [telefone, setTelefone] = useState(() => mascaraTelefone(valores?.telefone ?? ""));
   const [celular, setCelular] = useState(() => mascaraCelular(valores?.celular ?? ""));
@@ -138,7 +140,16 @@ export function FormFornecedor({
         Campos com * são obrigatórios. Informe ao menos <strong>telefone ou celular</strong>. Telefone:{" "}
         <code>(99) 9999-9999</code>. Celular: <code>(99) 99999-9999</code>.
       </p>
-      <button className={`${btn} mt-3`}>{rotuloBotao}</button>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button className={botao}>
+          <IconeSalvar />
+          {rotuloBotao}
+        </button>
+        <Link href={cancelarHref} className={botao}>
+          <IconeLimpar />
+          Cancelar
+        </Link>
+      </div>
     </form>
   );
 }

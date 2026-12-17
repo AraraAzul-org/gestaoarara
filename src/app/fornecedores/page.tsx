@@ -6,6 +6,16 @@ import { Shell } from "@/components/Shell";
 import { FormFornecedor } from "@/components/FormFornecedor";
 import { textoFornecedor, type Fornecedor } from "@/lib/fornecedores";
 import { excluirFornecedor, salvarFornecedor } from "./actions";
+import {
+  botao,
+  botaoCompacto,
+  botaoIcone,
+  IconeBuscar,
+  IconeEditar,
+  IconeExcluir,
+  IconeLimpar,
+  IconeVoltar,
+} from "@/components/Botoes";
 
 export const instant = false;
 
@@ -32,10 +42,18 @@ export default async function Fornecedores({
   return (
     <Shell>
       <main className="max-w-5xl p-4">
-        <h1 className="text-xl font-semibold text-azul">Fornecedores</h1>
-        <p className="mt-1 text-sm text-gray-600">
-          Cadastro de quem presta serviços, fornece materiais ou faz locações para o grupo.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-semibold text-azul">Fornecedores</h1>
+            <p className="mt-1 text-sm text-gray-600">
+              Cadastro de quem presta serviços, fornece materiais ou faz locações para o grupo.
+            </p>
+          </div>
+          <Link href="/" className={botaoCompacto}>
+            <IconeVoltar />
+            Voltar
+          </Link>
+        </div>
 
         {params.erro && (
           <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -63,11 +81,13 @@ export default async function Fornecedores({
                 className="w-full rounded border border-gray-300 px-2.5 py-1.5 text-sm focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20"
               />
             </label>
-            <button className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+            <button className={botaoCompacto}>
+              <IconeBuscar />
               Buscar
             </button>
             {termo && (
-              <Link href="/fornecedores" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+              <Link href="/fornecedores" className={botaoCompacto}>
+                <IconeLimpar />
                 Limpar
               </Link>
             )}
@@ -78,7 +98,7 @@ export default async function Fornecedores({
           </p>
         </section>
 
-        <details className="mt-4 rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white p-4 shadow-sm">
+        <details className="mt-4 rounded-lg border border-gray-200 border-l-4 border-l-azul bg-white p-4 shadow-sm">
           <summary className={sumario}>Novo fornecedor</summary>
           <FormFornecedor action={salvarFornecedor} />
         </details>
@@ -128,10 +148,12 @@ export default async function Fornecedores({
                     <p className="mt-1 whitespace-pre-line">{f.descricao}</p>
                   </div>
                 )}
-                <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 px-4 py-2.5">
-                  <details className="flex-1">
-                    <summary className={sumario}>Editar</summary>
-                    <div className="rounded-lg border border-gray-200 bg-gray-50/60 p-3">
+                <div className="flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 px-4 py-2.5">
+                  <details className="[&[open]]:w-full">
+                    <summary className={botaoIcone} title={`Editar ${f.nome}`} aria-label={`Editar ${f.nome}`}>
+                      <IconeEditar className="icone-acao" />
+                    </summary>
+                    <div className="mt-2 rounded-lg border border-gray-200 bg-gray-50/60 p-3">
                       <FormFornecedor
                         action={salvarFornecedor}
                         valores={f}
@@ -140,17 +162,20 @@ export default async function Fornecedores({
                       />
                     </div>
                   </details>
-                  <details>
-                    <summary className={sumario}>Excluir</summary>
+                  <details className="[&[open]]:w-full">
+                    <summary className={botaoIcone} title={`Excluir ${f.nome}`} aria-label={`Excluir ${f.nome}`}>
+                      <IconeExcluir className="icone-acao" />
+                    </summary>
                     <form
                       action={excluirFornecedor}
-                      className="mt-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm"
+                      className="mt-2 max-w-md rounded-lg border border-red-200 bg-red-50 p-3 text-sm"
                     >
                       <input type="hidden" name="id" value={f.idfornecedor} />
                       <p className="text-xs text-gray-700">
                         Excluir <strong>{f.nome}</strong>? Não é possível desfazer.
                       </p>
-                      <button className="mt-2 rounded bg-red-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-red-800">
+                      <button className={`${botao} mt-2`}>
+                        <IconeExcluir />
                         Confirmar exclusão
                       </button>
                     </form>

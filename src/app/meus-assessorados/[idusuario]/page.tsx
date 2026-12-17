@@ -172,7 +172,7 @@ export default async function AvaliacoesDoAssessorado({
               className={`mt-4 overflow-hidden rounded border border-gray-200 border-l-4 bg-white shadow-sm ${
                 chave === "concluida"
                   ? "border-l-amarelo"
-                  : "border-l-azul ring-2 ring-azul/20"
+                  : "border-l-amarelo ring-2 ring-azul/20"
               }`}
             >
               <div className="flex flex-wrap items-start gap-3 border-b border-gray-100 bg-gray-50/60 p-4">

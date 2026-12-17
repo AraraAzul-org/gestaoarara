@@ -98,7 +98,7 @@ export default async function Fornecedores({
           </p>
         </section>
 
-        <details className="mt-4 rounded-lg border border-gray-200 border-l-4 border-l-azul bg-white p-4 shadow-sm">
+        <details className="mt-4 rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white p-4 shadow-sm">
           <summary className={sumario}>Novo fornecedor</summary>
           <FormFornecedor action={salvarFornecedor} />
         </details>

@@ -280,7 +280,7 @@ export default async function Promessas({
           )}
         </section>
 
-        <section className="mt-8 overflow-hidden rounded-lg border border-gray-200 border-l-4 border-l-azul bg-white shadow-sm">
+        <section className="mt-8 overflow-hidden rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white shadow-sm">
           <div className="border-b border-gray-100 bg-gray-50/60 px-4 py-2.5">
             <h2 className="font-semibold text-azul">Sem promessa / acolhida</h2>
             <p className="mt-0.5 text-xs text-gray-600">{descricaoSemPromessa}</p>

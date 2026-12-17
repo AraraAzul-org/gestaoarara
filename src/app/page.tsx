@@ -645,7 +645,7 @@ export default async function Home() {
         )}
 
         {eu.escotista && (
-          <section className="mt-6 overflow-hidden rounded-lg border border-gray-200 border-l-4 border-l-azul bg-white shadow-sm">
+          <section className="mt-6 overflow-hidden rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white shadow-sm">
             <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 bg-gray-50/60 px-4 py-2.5">
               <h2 className="flex-1 text-sm font-semibold text-azul">Sem promessa / acolhida</h2>
               <span className="text-xs text-gray-500">{nomeRamoEscotista}</span>

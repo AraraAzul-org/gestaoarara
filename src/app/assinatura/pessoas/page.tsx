@@ -171,7 +171,7 @@ export default async function PessoasAssinaturaPage({
         {params.erro && <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{params.erro}</p>}
         {params.ok && <p className="mt-3 rounded bg-green-50 p-2 text-sm text-green-800">{params.ok}</p>}
 
-        <details className="mt-4 rounded-lg border border-gray-200 border-l-4 border-l-azul bg-white shadow-sm" open={!!pessoaEditar}>
+        <details className="mt-4 rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white shadow-sm" open={!!pessoaEditar}>
           <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-azul [&::-webkit-details-marker]:hidden">
             {pessoaEditar ? `Editar pessoa #${pessoaEditar.id}` : "Nova pessoa"}
           </summary>

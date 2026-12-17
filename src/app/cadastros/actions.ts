@@ -75,10 +75,11 @@ export async function salvarSimples(f: FormData) {
 
 export async function excluirSimples(f: FormData) {
   const { supabase, cfg, tabela } = await preparar(f);
-  const id = Number(f.get("id"));
+  const idBruto = String(f.get("id") ?? "").trim();
+  const id = tabela === "categoria" ? idBruto : Number(idBruto);
   const { error } = await supabase.from(tabela).delete().eq(cfg.chave, id);
   if (error)
-    voltar(cfg.rota, "erro", "Não foi possível excluir (pode estar em uso).");
+    voltar(cfg.rota, "erro", "N?o foi poss?vel excluir (pode estar em uso).");
   revalidatePath(cfg.rota);
-  voltar(cfg.rota, "ok", "Registro excluído.");
+  voltar(cfg.rota, "ok", "Registro exclu?do.");
 }

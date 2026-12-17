@@ -141,7 +141,7 @@ export async function CadastroSimples({
   if (!eu.acessos.has(cfg.chaveMenu)) redirect("/");
 
   const { ok, erro, editar } = await searchParams;
-  const idEditar = editar ? Number(editar) : null;
+  const idEditar = editar ? String(editar) : null;
 
   const colunas = [cfg.chave, ...cfg.campos.map((c) => c.nome).filter((n) => n !== "logo")];
   if (cfg.campos.some((c) => c.tipo === "imagem")) {
@@ -150,7 +150,7 @@ export async function CadastroSimples({
   const { data } = await supabase.from(tabela).select(colunas.join(",")).order(cfg.chave);
   const linhas = ((data ?? []) as unknown) as Record<string, string | number | boolean | null>[];
   const campoNome = cfg.campos.find((c) => c.tipo === "texto")?.nome ?? cfg.chave;
-  const linhaEditar = idEditar ? linhas.find((l) => Number(l[cfg.chave]) === idEditar) : undefined;
+  const linhaEditar = idEditar ? linhas.find((l) => String(l[cfg.chave] ?? "") === idEditar) : undefined;
 
   const opcoes = new Map<string, { valor: string; rotulo: string }[]>();
   for (const c of cfg.campos) {

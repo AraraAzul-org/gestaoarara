@@ -52,9 +52,6 @@ function Campos({
                 <img
                   src={thumb}
                   alt={c.rotulo}
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                  }}
                   className="mt-1.5 h-12 w-12 rounded border border-gray-200 object-cover"
                 />
               )}

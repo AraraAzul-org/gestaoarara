@@ -41,10 +41,10 @@ export default async function AcessosUsuario({
     <Shell>
       <main className="max-w-4xl p-4">
         <Voltar href={`/usuarios/${id}`} />
-        <h1 className="mt-2 text-xl font-semibold text-azul">LiberaÃ§Ã£o de menus</h1>
+        <h1 className="mt-2 text-xl font-semibold text-azul">Liberação de menus</h1>
         <p className="mt-1 text-sm text-gray-600">
           Marque os menus que <strong>{alvo.data.nome}</strong> pode acessar. O menu e as rotas do sistema
-          seguem exatamente estas liberaÃ§Ãµes.
+          seguem exatamente estas liberações.
         </p>
         {erro && <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{erro}</p>}
         {ok && <p className="mt-3 rounded bg-green-50 p-2 text-sm text-green-800">{ok}</p>}

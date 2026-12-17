@@ -67,7 +67,7 @@ export function FormAcessos({
         </select>
       </label>
       <p className="mt-1 text-xs text-gray-500">
-        Troque o associado para ajustar as liberaÃ§Ãµes dele. As alteraÃ§Ãµes sÃ³ valem depois de salvar.
+        Troque o associado para ajustar as liberações dele. As alterações só valem depois de salvar.
       </p>
 
       <form
@@ -76,7 +76,7 @@ export function FormAcessos({
       >
         <input type="hidden" name="idusuario" value={selecionado} />
         <label className="block text-sm font-medium text-gray-700">
-          Copiar permissÃµes de
+          Copiar permissões de
           <select
             name="idorigem"
             value={origem}
@@ -95,10 +95,10 @@ export function FormAcessos({
           </select>
         </label>
         <p className="mt-1 text-xs text-gray-600">
-          As liberaÃ§Ãµes do associado escolhido substituem as deste. Revise antes de salvar: a cÃ³pia jÃ¡ Ã© gravada.
+          As liberações do associado escolhido substituem as deste. Revise antes de salvar: a cópia já é gravada.
         </p>
         <div className="mt-3">
-          <Botao>Copiar permissÃµes</Botao>
+          <Botao>Copiar permissões</Botao>
         </div>
       </form>
 
@@ -141,7 +141,7 @@ export function FormAcessos({
         })}
 
         <div className="mt-5">
-          <Botao>Salvar liberaÃ§Ãµes</Botao>
+          <Botao>Salvar liberações</Botao>
         </div>
       </form>
     </div>

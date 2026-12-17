@@ -5,6 +5,7 @@ import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { STATUS_PPF } from "@/lib/ppf";
 import { dataBR } from "@/lib/data";
+import { botaoCompacto, IconeAbrir } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -94,8 +95,9 @@ export default async function MeuPpf() {
                 <span className={`rounded px-2 py-0.5 text-xs font-medium ${selo.classe}`}>{selo.rotulo}</span>
                 <Link
                   href={`/meu-ppf/${linha.idppf}`}
-                  className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro"
+                  className={botaoCompacto}
                 >
+                  <IconeAbrir />
                   Abrir PPF
                 </Link>
               </div>

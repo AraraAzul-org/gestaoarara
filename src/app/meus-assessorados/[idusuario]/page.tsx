@@ -1,3 +1,4 @@
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -233,7 +234,7 @@ export default async function AvaliacoesDoAssessorado({
                 <div className="flex flex-col items-start gap-2">
                   <Link
                     href={`/meus-assessorados/${idusuario}/${av.idavaliacao}`}
-                    className="rounded bg-azul px-3 py-1.5 text-sm text-white hover:bg-azul-escuro"
+                    className={botaoCompacto}
                   >
                     Ver respostas e responder
                   </Link>

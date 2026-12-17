@@ -1,16 +1,15 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { botaoCompacto, IconeAbrir, IconeLimpar } from "@/components/Botoes";
 
-const neutro =
-  "rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50";
 
 // Abre a ação em uma tela própria (modal). A lista de blocos continua igual:
 // depois de confirmar, a página recarrega e só as informações das linhas mudam.
 export function AcaoBlocoModal({
   rotulo,
   titulo,
-  className = "rounded border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50",
+  className = botaoCompacto,
   children,
 }: {
   rotulo: string;
@@ -50,6 +49,7 @@ export function AcaoBlocoModal({
         onClick={() => setAberto(true)}
         className={className}
       >
+        <IconeAbrir />
         {rotulo}
       </button>
 
@@ -74,8 +74,9 @@ export function AcaoBlocoModal({
                 ref={botaoFechar}
                 type="button"
                 onClick={fechar}
-                className={neutro}
+                className={botaoCompacto}
               >
+                <IconeLimpar />
                 Fechar
               </button>
             </div>

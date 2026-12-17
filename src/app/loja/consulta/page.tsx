@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -89,7 +90,7 @@ export default async function ConsultaPage({
               </select>
             </label>
           )}
-          <button className="rounded bg-azul px-3 py-1.5 text-sm text-white hover:bg-azul-escuro">Filtrar</button>
+          <button className={botaoCompacto}><IconeBuscar />Filtrar</button>
         </form>
 
         <p className="mt-4 text-xs text-gray-600">{pedidos.length} pedido(s).</p>
@@ -116,9 +117,7 @@ export default async function ConsultaPage({
                   <td className="px-3 py-2 whitespace-nowrap">{moeda(p.valor_total)}</td>
                   <td className="px-3 py-2">{p.status === "A" ? "Aberto" : "Encerrado"}</td>
                   <td className="px-3 py-2">
-                    <Link href={`/loja/consulta/${p.id_pedido}`} className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50">
-                      Abrir
-                    </Link>
+                    <Link href={`/loja/consulta/${p.id_pedido}`} className={botaoCompacto}><IconeAbrir />Abrir</Link>
                   </td>
                 </tr>
               ))}

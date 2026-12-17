@@ -9,6 +9,7 @@ import { FormLenco } from "@/components/FormLenco";
 import { comFotosAssinadas, type Lenco } from "@/lib/lencos";
 import { dataBR } from "@/lib/data";
 import { atualizarLenco, excluirLenco } from "../actions";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -89,7 +90,7 @@ export default async function DetalheLenco({
             <form action={excluirLenco.bind(null, id)} className="mt-4">
               <button
                 type="submit"
-                className="rounded border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+                className={botaoIcone}
               >
                 Excluir cadastro
               </button>

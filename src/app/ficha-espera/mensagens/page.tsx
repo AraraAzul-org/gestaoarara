@@ -4,6 +4,7 @@ import { Shell } from "@/components/Shell";
 import { carregarEu } from "@/lib/eu";
 import { createClient } from "@/lib/supabase/server";
 import { salvarMensagem } from "../actions";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -85,10 +86,8 @@ export default async function MensagensPage({
               <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900">{m.nome}</span>
               <Link
                 href={`/ficha-espera/mensagens/${m.id}`}
-                className="rounded border border-azul px-3 py-1.5 text-sm font-medium text-azul hover:bg-azul/5"
-              >
-                Editar
-              </Link>
+                className={botaoCompacto}
+              ><IconeEditar />Editar</Link>
             </li>
           ))}
         </ul>

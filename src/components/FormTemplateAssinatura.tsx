@@ -9,6 +9,7 @@ import {
   type AssinaturaTemplateSignatario,
 } from "@/lib/assinatura-templates";
 import type { AssinaturaPessoa, AssinaturaTipoPessoa } from "@/lib/assinatura";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 const campo =
   "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20";
@@ -197,7 +198,7 @@ export function FormTemplateAssinatura({
                       <input type="checkbox" checked={l.obrigatorio} onChange={(e) => mudar(i, { obrigatorio: e.target.checked })} className="h-4 w-4 accent-azul" />
                     </td>
                     <td className="px-3 py-2">
-                      <button type="button" onClick={() => remover(i)} className="rounded px-2 py-1 text-xs text-red-700 hover:bg-red-50">Remover</button>
+                      <button type="button" onClick={() => remover(i)} className={botaoCompacto}>Remover</button>
                     </td>
                   </tr>
                 ))}

@@ -5,6 +5,7 @@ import { Voltar } from "@/components/Voltar";
 import { carregarEu } from "@/lib/eu";
 import { createClient } from "@/lib/supabase/server";
 import { excluirMensagem, salvarMensagem } from "../../actions";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -40,7 +41,7 @@ export default async function EditarMensagemPage({ params }: { params: Promise<{
             <h1 className="text-xl font-semibold text-azul">Editar mensagem</h1>
             <p className="text-sm text-gray-600">{String(mensagem.nome)}</p>
           </div>
-          <Link href="/ficha-espera/mensagens" className="rounded border border-azul px-3 py-1.5 text-sm font-medium text-azul hover:bg-azul/5">
+          <Link href="/ficha-espera/mensagens" className={botaoCompacto}>
             Voltar à lista
           </Link>
         </div>
@@ -70,7 +71,7 @@ export default async function EditarMensagemPage({ params }: { params: Promise<{
               Excluir <strong className="text-gray-900">“{String(mensagem.nome)}”</strong>? Não é possível desfazer.
             </p>
             <div className="mt-2.5">
-              <button className="rounded bg-red-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">
+              <button className={botaoCompacto}>
                 Confirmar exclusão
               </button>
             </div>

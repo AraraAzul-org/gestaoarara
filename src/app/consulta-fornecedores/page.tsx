@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { linkWhatsappFornecedor, textoFornecedor, type Fornecedor } from "@/lib/fornecedores";
+import { botaoCompacto, IconeBuscar, IconeLimpar } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -50,11 +51,13 @@ export default async function ConsultaFornecedores({
                 className="w-full rounded border border-gray-300 px-2.5 py-1.5 text-sm focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20"
               />
             </label>
-            <button className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+            <button className={botaoCompacto}>
+              <IconeBuscar />
               Buscar
             </button>
             {termo && (
-              <Link href="/consulta-fornecedores" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+              <Link href="/consulta-fornecedores" className={botaoCompacto}>
+                <IconeLimpar />
                 Limpar
               </Link>
             )}

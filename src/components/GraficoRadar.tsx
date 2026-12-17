@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export type EixoRadar = { codigo: string; descricao: string };
 export type SerieRadar = { id: string; nome: string; cor: string; valores: number[] };
@@ -151,7 +152,7 @@ export function GraficoRadar({
           <button
             type="button"
             onClick={alternarTodos}
-            className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50"
+            className={botaoCompacto}
           >
             {todosOcultos ? "Mostrar todos" : "Ocultar todos"}
           </button>

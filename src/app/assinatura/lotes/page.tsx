@@ -7,6 +7,7 @@ import { gerarLote } from "./actions";
 import { templateUsaJovem } from "@/lib/assinatura-templates";
 import { FormGerarLote } from "@/components/FormGerarLote";
 import { BotaoExcluirLote } from "@/components/BotaoExcluirLote";
+import { botaoIcone, IconeAbrir } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -92,7 +93,14 @@ export default async function LotesAssinaturaPage({
                     <td className="px-3 py-2 whitespace-nowrap text-gray-600">{new Date(l.created_at).toLocaleString("pt-BR")}</td>
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2">
-                        <Link href={`/assinatura/lotes/${l.id}`} className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50">Abrir</Link>
+                        <Link
+                          href={`/assinatura/lotes/${l.id}`}
+                          className={botaoIcone}
+                          title={`Abrir lote ${l.numero ?? `#${l.id}`}`}
+                          aria-label={`Abrir lote ${l.numero ?? `#${l.id}`}`}
+                        >
+                          <IconeAbrir className="icone-acao" />
+                        </Link>
                         <BotaoExcluirLote idlote={l.id} descricao={l.descricao || `Lote ${l.numero ?? `#${l.id}`}`} documentos={qtd} />
                       </div>
                     </td>

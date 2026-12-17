@@ -3,15 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { excluirLote } from "@/app/assinatura/lotes/actions";
-
-const btnNeutro = "rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50";
-const btnPerigo =
-  "rounded bg-red-700 px-3 py-1.5 text-sm text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:bg-gray-300";
+import { botao, botaoIcone, IconeExcluir, IconeVoltar } from "@/components/Botoes";
 
 function Confirmar({ liberado }: { liberado: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending || !liberado} className={btnPerigo}>
+    <button type="submit" disabled={pending || !liberado} className={botao}>
+      <IconeExcluir />
       {pending ? "Excluindo..." : "Excluir lote"}
     </button>
   );
@@ -59,9 +57,11 @@ export function BotaoExcluirLote({
         ref={gatilho}
         type="button"
         onClick={() => setAberto(true)}
-        className="rounded border border-red-300 px-2 py-1 text-xs text-red-700 hover:bg-red-50"
+        className={botaoIcone}
+        title="Excluir lote"
+        aria-label="Excluir lote"
       >
-        Excluir
+        <IconeExcluir className="icone-acao" />
       </button>
 
       {aberto && (
@@ -112,7 +112,8 @@ export function BotaoExcluirLote({
                 />
               </label>
               <div className="flex flex-wrap justify-end gap-2">
-                <button ref={cancelar} type="button" onClick={fechar} className={btnNeutro}>
+                <button ref={cancelar} type="button" onClick={fechar} className={botao}>
+                  <IconeVoltar />
                   Voltar
                 </button>
                 <Confirmar liberado={liberado} />

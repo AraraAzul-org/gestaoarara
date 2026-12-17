@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Cabecalho } from "@/components/Cabecalho";
 import { trocarSenha } from "./actions";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -32,7 +33,7 @@ export default async function TrocarSenha({ searchParams }: { searchParams: Prom
           <label className="text-sm">Repita a nova senha
             <input name="confirmar" type="password" required minLength={8} autoComplete="new-password" className={campo} />
           </label>
-          <button className="rounded bg-azul p-2 text-white hover:bg-azul-escuro">Salvar senha</button>
+          <button className={botao}><IconeSalvar />Salvar senha</button>
         </form>
       </main>
     </>

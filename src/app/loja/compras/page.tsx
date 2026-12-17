@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { criarCompra } from "./actions";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -120,9 +121,7 @@ export default async function ComprasPage({
                   <td className="px-3 py-2 whitespace-nowrap">{moeda(somaItens.get(c.id_compra) ?? 0)}</td>
                   <td className="px-3 py-2">{c.status === "A" ? "Atualizada" : "Rascunho"}</td>
                   <td className="px-3 py-2">
-                    <Link href={`/loja/compras/${c.id_compra}`} className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50">
-                      Abrir
-                    </Link>
+                    <Link href={`/loja/compras/${c.id_compra}`} className={botaoCompacto}><IconeAbrir />Abrir</Link>
                   </td>
                 </tr>
               ))}

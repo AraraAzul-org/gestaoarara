@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { aoDigitarNome, aoSairNome } from "@/lib/nome";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export type ValoresUsuario = {
   nome?: string;
@@ -46,7 +47,7 @@ export function FormUsuario(props: {
         <input name="ativo" type="checkbox" defaultChecked={v.ativo ?? true} />
         Ativo (ao desmarcar, o sistema registra a data e quem inativou)
       </label>
-      <button className="rounded bg-azul p-2 text-white hover:bg-azul-escuro sm:col-span-2">{props.botao}</button>
+      <button className={botao}>{props.botao}</button>
     </form>
   );
 }

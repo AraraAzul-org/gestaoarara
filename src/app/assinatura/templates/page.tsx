@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { excluirTemplate } from "./actions";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -65,7 +66,7 @@ export default async function TemplatesAssinaturaPage({
             <input name="q" defaultValue={termo} className="w-72 rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm" placeholder="Nome..." />
           </label>
           <button className={btn}>Buscar</button>
-          {termo && <Link href="/assinatura/templates" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Limpar</Link>}
+          {termo && <Link href="/assinatura/templates" className={botaoCompacto}><IconeLimpar />Limpar</Link>}
         </form>
 
         <p className="mt-4 text-xs text-gray-600">{templates.length} template(s).</p>
@@ -91,14 +92,14 @@ export default async function TemplatesAssinaturaPage({
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-2">
-                      <Link href={`/assinatura/templates/${t.id}`} className="rounded bg-azul px-2.5 py-1 text-xs font-medium text-white hover:bg-azul-escuro">Editar</Link>
+                      <Link href={`/assinatura/templates/${t.id}`} className={botaoIcone} title="Editar" aria-label="Editar"><IconeEditar className="icone-acao" /></Link>
                       <details className="relative">
-                        <summary className="inline-flex cursor-pointer list-none items-center justify-center rounded px-2 py-1 text-xs text-red-700 hover:bg-red-50 [&::-webkit-details-marker]:hidden">Excluir</summary>
+                        <summary className={botaoIcone}>Excluir</summary>
                         <div className="absolute right-0 z-10 mt-1 w-64 rounded border border-gray-200 bg-white p-3 text-xs text-gray-700 shadow-lg">
                           <p>Excluir o template <strong>{t.nome}</strong>? Signatários configurados também serão removidos.</p>
                           <form action={excluirTemplate} className="mt-2">
                             <input type="hidden" name="id" value={t.id} />
-                            <button className="rounded bg-red-600 px-2 py-1 font-medium text-white hover:bg-red-700">Excluir</button>
+                            <button className={botaoCompacto}><IconeExcluir />Excluir</button>
                           </form>
                         </div>
                       </details>

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { enviarLinkDocumento, enviarLinksAssinatura } from "../enviar-links";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -63,7 +64,7 @@ export default async function LoteDetalhePage({
     <Shell>
       <main className="p-4">
         <div className="mb-4 flex items-center gap-3">
-          <Link href="/assinatura/lotes" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">← Voltar</Link>
+          <Link href="/assinatura/lotes" className={botaoCompacto}>← Voltar</Link>
           <h1 className="text-xl font-semibold text-azul">Lote {loteNumero ?? `#${id}`}</h1>
         </div>
         {sp.erro && <p className="mb-3 rounded bg-red-50 p-2 text-sm text-red-700">{sp.erro}</p>}
@@ -83,7 +84,7 @@ export default async function LoteDetalhePage({
           <button
             disabled={todosAssinados}
             title={todosAssinados ? "Todos os documentos do lote já estão assinados." : "Enviar os links ao próximo signatário de cada documento."}
-            className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro disabled:cursor-not-allowed disabled:opacity-40"
+            className={botaoCompacto}
           >
             Enviar links de assinatura
           </button>
@@ -132,7 +133,7 @@ export default async function LoteDetalhePage({
                           href={`/api/assinatura/documentos/${d.id}/preview`}
                           target="_blank"
                           rel="noreferrer"
-                          className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50"
+                          className={botaoCompacto}
                         >
                           Ver / PDF
                         </a>

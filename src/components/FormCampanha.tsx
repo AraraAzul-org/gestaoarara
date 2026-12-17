@@ -11,6 +11,7 @@ import {
 } from "@/lib/campanhas";
 import { formatarReais, mascararMoeda, numeroMoeda, textoMoeda } from "@/lib/moeda";
 import { semAcento } from "@/lib/texto";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 type LinhaFormulario = { folhas: string; inicio: string; fim: string };
 
@@ -484,7 +485,7 @@ export function FormCampanha({
                       <button
                         type="button"
                         onClick={() => setLinhas((anteriores) => anteriores.filter((_, i) => i !== indice))}
-                        className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50"
+                        className={botaoCompacto}
                       >
                         Remover
                       </button>

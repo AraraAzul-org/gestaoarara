@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { botao, IconeEnviar } from "@/components/Botoes";
 
 const MSG_GENERICA =
   "Se houver uma conta com este e-mail, enviamos um link para você criar uma nova senha. " +
@@ -53,7 +54,8 @@ export default function EsqueciSenha() {
           placeholder="E-mail cadastrado"
           className="rounded border border-gray-300 p-2"
         />
-        <button disabled={enviando} className="rounded bg-azul p-2 text-white hover:bg-azul-escuro disabled:opacity-50">
+        <button disabled={enviando} className={`${botao} w-full disabled:opacity-50`}>
+          <IconeEnviar />
           {enviando ? "Enviando..." : "Enviar link para redefinir senha"}
         </button>
       </form>

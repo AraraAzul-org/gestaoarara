@@ -3,16 +3,14 @@ import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { excluirTipoPessoa, salvarTipoPessoa } from "./actions";
+import { botaoCompacto, botaoIcone, IconeAdicionar, IconeExcluir, IconeSalvar } from "@/components/Botoes";
 
 export const instant = false;
 
 const campo =
   "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20";
 const rotulo = "text-[11px] font-medium uppercase tracking-wide text-gray-600";
-const btn =
-  "rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul/40 focus-visible:ring-offset-1";
-const iconBtn =
-  "inline-flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded text-gray-400 hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 [&::-webkit-details-marker]:hidden";
+
 
 export default async function TiposPessoaAssinaturaPage({
   searchParams,
@@ -51,7 +49,10 @@ export default async function TiposPessoaAssinaturaPage({
             Ativo
           </label>
           <div>
-            <button className={btn}>Adicionar tipo</button>
+            <button className={botaoCompacto}>
+              <IconeAdicionar />
+              Adicionar tipo
+            </button>
           </div>
         </form>
 
@@ -77,19 +78,22 @@ export default async function TiposPessoaAssinaturaPage({
                     <input form={`t-${item.id}`} type="checkbox" name="ativo" defaultChecked={item.ativo} className="h-4 w-4 accent-azul" />
                   </td>
                   <td className="px-3 py-2">
-                    <div className="flex items-center gap-1">
-                      <button form={`t-${item.id}`} title="Salvar" className="inline-flex h-8 w-8 items-center justify-center rounded text-gray-500 hover:bg-gray-100 hover:text-azul">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4"><path d="M5 5h11l3 3v11H5z" /><path d="M9 5h6v4H9zM9 17h6" /></svg>
+                    <div className="flex items-center gap-1.5">
+                      <button form={`t-${item.id}`} title="Salvar" aria-label={`Salvar ${item.nome}`} className={botaoIcone}>
+                        <IconeSalvar className="icone-acao" />
                       </button>
                       <details className="relative">
-                        <summary title="Excluir" aria-label="Excluir" className={iconBtn}>
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4"><path d="M8 7V5h8v2M6 7h12l-1 12H7L6 7Z" /></svg>
+                        <summary title="Excluir" aria-label={`Excluir ${item.nome}`} className={botaoIcone}>
+                          <IconeExcluir className="icone-acao" />
                         </summary>
                         <div className="absolute right-0 z-10 mt-1 w-64 rounded border border-gray-200 bg-white p-3 text-xs text-gray-700 shadow-lg">
                           <p>Excluir este tipo? Pessoas vinculadas bloqueiam a exclusão.</p>
                           <form action={excluirTipoPessoa} className="mt-2 flex gap-2">
                             <input type="hidden" name="id" value={item.id} />
-                            <button className="rounded bg-red-600 px-2 py-1 font-medium text-white hover:bg-red-700">Excluir</button>
+                            <button className={botaoCompacto}>
+                              <IconeExcluir />
+                              Excluir
+                            </button>
                           </form>
                         </div>
                       </details>

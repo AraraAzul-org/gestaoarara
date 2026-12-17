@@ -1,3 +1,4 @@
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -28,7 +29,7 @@ function Excluir({ tabela, id, abrir, q }: { tabela: string; id: number; abrir?:
         <input type="hidden" name="id" value={id} />
         {abrir && <input type="hidden" name="abrir" value={abrir} />}
         {q && <input type="hidden" name="q" value={q} />}
-        <button className="rounded bg-red-700 px-2 py-1 text-white">Confirmar exclusão</button>
+        <button className={botaoCompacto}>Confirmar exclusão</button>
       </form>
     </details>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export type ProdutoOpcao = {
   id: number;
@@ -262,7 +263,7 @@ export function FormPedidoLoja({
                     <button
                       type="button"
                       onClick={() => remover(i.id_produto)}
-                      className="rounded px-2 py-1 text-xs text-red-700 hover:bg-red-50"
+                      className={botaoCompacto}
                     >
                       Remover
                     </button>

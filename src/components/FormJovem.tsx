@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { calcularJovem, RAMO_JOVEM } from "@/lib/jovem";
 import { mascaraCpf } from "@/lib/assinatura";
 import { aoDigitarNome, aoSairNome } from "@/lib/nome";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 type Opcao = { id: number; rotulo: string };
 type SecaoOpcao = Opcao & { idramo: number; ramo: string };
@@ -396,7 +397,7 @@ export function FormJovem(props: {
         </div>
       </div>
 
-      <button className="rounded bg-azul p-2 text-white hover:bg-azul-escuro sm:col-span-2">
+      <button className={`${botao} sm:col-span-2`}>
         {props.botao}
       </button>
     </form>

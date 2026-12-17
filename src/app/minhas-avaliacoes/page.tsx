@@ -5,6 +5,7 @@ import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { carregarNotas, chaveNota, formatarNota } from "@/lib/notas";
 import { dataBR, diasAte, hojeBR } from "@/lib/data";
+import { botaoCompacto, IconeAbrir } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -167,8 +168,9 @@ export default async function MinhasAvaliacoes() {
                 </div>
                 <Link
                   href={`/minhas-avaliacoes/${av.idavaliacao}`}
-                  className="rounded bg-azul px-3 py-1.5 text-sm text-white hover:bg-azul-escuro"
+                  className={botaoCompacto}
                 >
+                  <IconeAbrir />
                   {m.status === "concluida" ? "Ver respostas" : feitas ? "Continuar" : "Responder"}
                 </Link>
               </div>

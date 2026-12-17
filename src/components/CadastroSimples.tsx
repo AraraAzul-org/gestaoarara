@@ -4,16 +4,11 @@ import { carregarEu } from "@/lib/eu";
 import { CADASTROS, type CampoCadastro } from "@/lib/cadastros";
 import { Shell } from "@/components/Shell";
 import { excluirSimples, salvarSimples } from "@/app/cadastros/actions";
+import { botao, botaoCompacto, botaoIcone, IconeAdicionar, IconeEditar, IconeExcluir, IconeLimpar, IconeSalvar } from "@/components/Botoes";
 
 const campo =
   "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20";
 const rotulo = "text-[11px] font-medium uppercase tracking-wide text-gray-600";
-const btn =
-  "rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul/40 focus-visible:ring-offset-1";
-const btnSec =
-  "rounded border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50";
-const iconBtn =
-  "inline-flex h-8 w-8 items-center justify-center rounded text-gray-400 hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300";
 
 function Campos({
   campos,
@@ -200,16 +195,25 @@ export async function CadastroSimples({
               {linhaEditar ? `Editar: ${String(linhaEditar[campoNome] ?? "")}` : "Novo cadastro"}
             </h2>
             {linhaEditar && (
-              <a href={cfg.rota} className="text-xs text-azul hover:underline">
-                Cancelar edicao
+              <a href={cfg.rota} className={botaoCompacto}>
+                <IconeLimpar />
+                Cancelar edição
               </a>
             )}
           </div>
           <div className="flex flex-wrap items-end gap-3">
             <Campos campos={cfg.campos} tabela={tabela} cfgKey={cfg.chave} valores={linhaEditar} comRotulo opcoes={opcoes} />
             <div className="flex items-center gap-2">
-              <button className={btn}>{linhaEditar ? "Salvar" : "Adicionar"}</button>
-              {linhaEditar && <a href={cfg.rota} className={btnSec}>Cancelar</a>}
+              <button className={botao}>
+                {linhaEditar ? <IconeSalvar /> : <IconeAdicionar />}
+                {linhaEditar ? "Salvar" : "Adicionar"}
+              </button>
+              {linhaEditar && (
+                <a href={cfg.rota} className={botao}>
+                  <IconeLimpar />
+                  Cancelar
+                </a>
+              )}
             </div>
           </div>
         </form>
@@ -252,32 +256,30 @@ export async function CadastroSimples({
                     <div className="flex items-center gap-1">
                       <a
                         href={`${cfg.rota}?editar=${String(l[cfg.chave])}`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded text-azul hover:bg-azul/10"
+                        className={botaoIcone}
                         title="Editar"
                         aria-label={`Editar ${String(l[campoNome])}`}
                       >
-                        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.7]">
-                          <path d="M12 20h9" />
-                          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                        </svg>
+                        <IconeEditar className="icone-acao" />
                       </a>
                       <details className="relative">
                         <summary
-                          className={`${iconBtn} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
+                          className={botaoIcone}
                           aria-label={`Excluir ${String(l[campoNome])}`}
                           title="Excluir"
                         >
-                          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.7]">
-                            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5" />
-                          </svg>
+                          <IconeExcluir className="icone-acao" />
                         </summary>
-                        <div className="absolute right-0 top-full z-10 mt-1 w-44 rounded-md border border-red-200 bg-white p-2 text-xs shadow-lg">
+                        <div className="absolute right-0 top-full z-10 mt-1 w-52 rounded-md border border-gray-200 bg-white p-2 text-xs shadow-lg">
                           <p className="mb-2 text-gray-700">Excluir &ldquo;{String(l[campoNome])}&rdquo;?</p>
                           <div className="flex items-center gap-2">
                             <form action={excluirSimples}>
                               <input type="hidden" name="tabela" value={tabela} />
                               <input type="hidden" name="id" value={String(l[cfg.chave])} />
-                              <button className="rounded bg-red-600 px-2 py-1 font-medium text-white hover:bg-red-700">Excluir</button>
+                              <button className={botaoCompacto}>
+                                <IconeExcluir />
+                                Excluir
+                              </button>
                             </form>
                             <span className="text-gray-500">ou clique fora</span>
                           </div>

@@ -5,11 +5,11 @@ import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { dataBR, dataFiltro } from "@/lib/data";
 import { semAcento } from "@/lib/texto";
+import { botaoCompacto, IconeBuscar, IconeLimpar, IconeVisualizar } from "@/components/Botoes";
 
 export const instant = false;
 
 const campo = "rounded border border-gray-300 bg-white p-1.5 text-sm";
-const btn = "rounded bg-azul px-3 py-1.5 text-sm text-white hover:bg-azul-escuro";
 
 const STATUS: Record<string, { rotulo: string; classe: string }> = {
   rascunho: { rotulo: "Rascunho", classe: "bg-gray-100 text-gray-700" },
@@ -114,9 +114,13 @@ export default async function Resultados({
             Até
             <input name="ate" type="date" defaultValue={fim ?? ""} className={campo} />
           </label>
-          <button className={btn}>Consultar</button>
+          <button className={botaoCompacto}>
+            <IconeBuscar />
+            Consultar
+          </button>
           {pesquisou && (
-            <Link href="/resultados" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+            <Link href="/resultados" className={botaoCompacto}>
+              <IconeLimpar />
               Limpar filtro
             </Link>
           )}
@@ -150,8 +154,9 @@ export default async function Resultados({
                 <span className={`rounded px-2 py-0.5 text-xs font-medium ${selo.classe}`}>{selo.rotulo}</span>
                 <Link
                   href={`/resultados/${av.idavaliacao}`}
-                  className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro"
+                  className={botaoCompacto}
                 >
+                  <IconeVisualizar />
                   Ver radar
                 </Link>
               </div>

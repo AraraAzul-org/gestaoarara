@@ -7,6 +7,7 @@ import { anosPromessa, fimMesAtualBR, MESES, mesAtualBR } from "@/lib/promessa";
 import { calcularJovem, dataPromessaOuAcolhida, RAMO_JOVEM } from "@/lib/jovem";
 import { dataBR } from "@/lib/data";
 import { tempoDesde } from "@/lib/tempo";
+import { botaoCompacto, IconeBuscar } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -228,7 +229,8 @@ export default async function Promessas({
                   </select>
                 </label>
                 <input type="hidden" name="mes" value={mesEscolhido} />
-                <button className="rounded bg-azul px-3 py-1.5 text-sm text-white hover:bg-azul-escuro">
+                <button className={botaoCompacto}>
+                  <IconeBuscar />
                   Filtrar
                 </button>
               </form>

@@ -10,6 +10,7 @@ import {
   nomeStatus,
   type InscricaoFichaEspera,
 } from "@/lib/ficha-espera";
+import { botaoCompacto, botaoIcone, IconeBuscar, IconeChamada, IconeVisualizar } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -116,7 +117,7 @@ export default async function FichaEsperaPage({
             <option value="">Todas as seções</option>
             {secoes.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
-          <button className="rounded bg-azul px-3 py-2 text-sm font-medium text-white hover:bg-azul-escuro">Filtrar</button>
+          <button className={botaoCompacto}><IconeBuscar />Filtrar</button>
         </form>
 
         <p className="mt-3 text-sm text-gray-600">{inscricoes.length} inscrição(ões)</p>
@@ -172,8 +173,12 @@ export default async function FichaEsperaPage({
                       </td>
                       <td className="px-4 py-2 whitespace-nowrap">
                         <div className="flex flex-wrap gap-2">
-                          <Link href={`/ficha-espera/${i.id}`} className="rounded bg-azul px-2.5 py-1 text-xs font-medium text-white hover:bg-azul-escuro">Chamada</Link>
-                          <Link href={`/ficha-espera/${i.id}/visualizar`} className="rounded border border-azul px-2.5 py-1 text-xs font-medium text-azul hover:bg-azul/5">Visualizar</Link>
+                          <Link href={`/ficha-espera/${i.id}`} className={botaoIcone} title="Chamada" aria-label={`Registrar chamada de ${i.nome_candidato}`}>
+                            <IconeChamada className="icone-acao" />
+                          </Link>
+                          <Link href={`/ficha-espera/${i.id}/visualizar`} className={botaoIcone} title="Visualizar" aria-label={`Visualizar inscrição de ${i.nome_candidato}`}>
+                            <IconeVisualizar className="icone-acao" />
+                          </Link>
                         </div>
                       </td>
                     </tr>

@@ -3,15 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { cancelarAvaliacao } from "@/app/avaliacoes/actions";
-
-const btnNeutro = "rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50";
-const btnPerigo =
-  "rounded bg-red-700 px-3 py-1.5 text-sm text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:bg-gray-300";
+import { botao, botaoIcone, IconeExcluir, IconeLimpar, IconeVoltar } from "@/components/Botoes";
 
 function Confirmar({ liberado }: { liberado: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending || !liberado} className={btnPerigo}>
+    <button type="submit" disabled={pending || !liberado} className={botao}>
+      <IconeExcluir />
       {pending ? "Cancelando..." : "Cancelar avaliação"}
     </button>
   );
@@ -65,9 +63,11 @@ export function ConfirmarCancelamento({
         ref={gatilho}
         type="button"
         onClick={() => setAberto(true)}
-        className="rounded border border-amber-500 bg-white px-2 py-1 text-xs font-medium text-amber-800 hover:bg-amber-50"
+        className={botaoIcone}
+        title="Cancelar avaliação"
+        aria-label="Cancelar avaliação"
       >
-        Cancelar avaliação
+        <IconeLimpar className="icone-acao" />
       </button>
 
       {aberto && (
@@ -135,7 +135,8 @@ export function ConfirmarCancelamento({
               )}
 
               <div className="flex flex-wrap justify-end gap-2">
-                <button ref={voltar} type="button" onClick={fechar} className={btnNeutro}>
+                <button ref={voltar} type="button" onClick={fechar} className={botao}>
+                  <IconeVoltar />
                   Voltar
                 </button>
                 <Confirmar liberado={liberado} />

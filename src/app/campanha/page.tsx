@@ -12,6 +12,7 @@ import {
   type Campanha,
   type DistribuicaoCampanha,
 } from "@/lib/campanhas";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -62,7 +63,7 @@ export default async function CadastroCampanha({
           <h1 className="text-xl font-semibold text-azul">Cadastro de campanha</h1>
           <Link
             href="/campanha/form"
-            className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro"
+            className={botaoCompacto}
           >
             Nova campanha
           </Link>
@@ -114,20 +115,20 @@ export default async function CadastroCampanha({
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Link
                     href={`/campanhas/${c.idcampanha}`}
-                    className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro"
+                    className={botaoCompacto}
                   >
                     Movimento
                   </Link>
                   <Link
                     href={`/campanha/form?editar=${c.idcampanha}`}
-                    className="rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+                    className={botaoCompacto}
                   >
                     Editar
                   </Link>
                   {c.status !== "finalizada" && (
                     <Link
                       href={`/campanha/form?editar=${c.idcampanha}&finalizar=1`}
-                      className="rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+                      className={botaoCompacto}
                     >
                       Finalizar
                     </Link>

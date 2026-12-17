@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { acaoItem } from "../actions";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -64,7 +65,7 @@ export default async function ConsultaPedidoPage({
     <Shell>
       <main className="p-4">
         <div className="mb-4 flex items-center gap-3">
-          <Link href="/loja/consulta" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+          <Link href="/loja/consulta" className={botaoCompacto}>
             ← Voltar
           </Link>
           <h1 className="text-xl font-semibold text-azul">Pedido {p.id_pedido}</h1>
@@ -126,7 +127,7 @@ export default async function ConsultaPedidoPage({
                                 className={`${campo} w-20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500`}
                               />
                               <button name="acao" value="atender" disabled={finalizado} className="rounded bg-azul px-2 py-1 text-xs font-medium text-white hover:bg-azul-escuro disabled:cursor-not-allowed disabled:opacity-40">Atender</button>
-                              <button name="acao" value="cancelar" disabled={finalizado} className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40">Cancelar</button>
+                              <button name="acao" value="cancelar" disabled={finalizado} className={botaoCompacto}><IconeLimpar />Cancelar</button>
                               <button name="acao" value="estornar" disabled={finalizado || i.quant_atend === 0} className="rounded border border-amber-300 px-2 py-1 text-xs text-amber-800 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40">Estornar</button>
                               {finalizado && <span className="text-xs font-semibold text-green-700">✓ Item finalizado</span>}
                             </form>

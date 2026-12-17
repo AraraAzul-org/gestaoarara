@@ -7,11 +7,12 @@ import { ConfirmarExclusao } from "@/components/ConfirmarExclusao";
 import { ConfirmarCancelamento } from "@/components/ConfirmarCancelamento";
 import { salvarAvaliacao, alternarPpf } from "./actions";
 import { dataBR } from "@/lib/data";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
 const campo = "rounded border border-gray-300 p-1.5 text-sm";
-const btn = "rounded bg-azul px-3 py-1.5 text-sm text-white hover:bg-azul-escuro";
+const btn = botaoCompacto;
 
 const STATUS: Record<string, { rotulo: string; classe: string }> = {
   rascunho: { rotulo: "Rascunho", classe: "text-gray-700" },

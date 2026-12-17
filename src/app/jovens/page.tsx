@@ -1,3 +1,4 @@
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -99,7 +100,7 @@ export default async function Jovens({
       <main className="w-full p-4">
         <h1 className="text-xl font-semibold text-azul">Cadastro de jovens</h1>
         <div className="mt-2 flex gap-2">
-          <Link href="/jovens/importar-paxtu" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+          <Link href="/jovens/importar-paxtu" className={botaoCompacto}>
             Importar do Paxtu
           </Link>
         </div>
@@ -143,14 +144,14 @@ export default async function Jovens({
             <input name="inativos" type="checkbox" value="1" defaultChecked={mostrarInativos} />
             Mostra Inativos
           </label>
-          <button className="rounded bg-azul px-3 py-1.5 text-sm text-white hover:bg-azul-escuro">
+          <button className={botaoCompacto}>
             Pesquisar
           </button>
           <input type="hidden" name="buscar" value="1" />
           {pesquisou && (
             <Link
               href="/jovens"
-              className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro"
+              className={botaoCompacto}
             >
               Limpar filtro
             </Link>
@@ -205,10 +206,8 @@ export default async function Jovens({
                     <td className="p-2">
                       <Link
                         href={`/jovens/${x.idjovem}${retorno ? `?retorno=${encodeURIComponent(retorno)}` : ""}`}
-                        className="rounded bg-azul px-2.5 py-1 text-xs font-medium text-white hover:bg-azul-escuro"
-                      >
-                        Editar
-                      </Link>
+                        className={botaoCompacto}
+                      ><IconeEditar />Editar</Link>
                     </td>
                   </tr>
                 ))}

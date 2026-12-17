@@ -4,6 +4,7 @@ import { carregarEu } from "@/lib/eu";
 import { createClient } from "@/lib/supabase/server";
 import { definirStatusInicial, salvarParametroFichaEspera, salvarStatusFichaEspera } from "../actions";
 import { LinkPublicoQr } from "./LinkPublicoQr";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -58,7 +59,7 @@ export default async function FichaEsperaConfig({
               <label className="text-sm font-medium text-gray-700">Assunto
                 <input name="valor" defaultValue={assunto} className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm" />
               </label>
-              <button className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Salvar assunto</button>
+              <button className={botaoCompacto}>Salvar assunto</button>
             </form>
             <form action={salvarParametroFichaEspera} className="space-y-2">
               <input type="hidden" name="chave" value="email_confirmacao_remetente" />
@@ -66,7 +67,7 @@ export default async function FichaEsperaConfig({
               <label className="text-sm font-medium text-gray-700">Remetente
                 <input name="valor" defaultValue={remetente} className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm" />
               </label>
-              <button className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Salvar remetente</button>
+              <button className={botaoCompacto}>Salvar remetente</button>
             </form>
           </div>
         </section>
@@ -85,7 +86,7 @@ export default async function FichaEsperaConfig({
                 {statusInicialOpcoes.map((s) => <option key={s.codigo} value={s.codigo}>{s.nome}</option>)}
               </select>
             </label>
-            <button className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Salvar status inicial</button>
+            <button className={botaoCompacto}>Salvar status inicial</button>
             <span className="text-xs text-gray-500">Padrão: <code>lista_espera</code> (Aguardando). Usado pela RPC <code>ficha_espera_criar_inscricao</code>, inclusive pelo formulário público.</span>
           </form>
 
@@ -109,7 +110,7 @@ export default async function FichaEsperaConfig({
                         <label className="flex items-center gap-1 text-xs text-gray-600">
                           <input type="checkbox" name="ativo" defaultChecked={s.ativo} /> ativo
                         </label>
-                        <button className="rounded border border-azul px-2.5 py-1 text-xs font-medium text-azul hover:bg-azul/5">Salvar</button>
+                        <button className={botaoCompacto}><IconeSalvar />Salvar</button>
                         <code className="w-full text-[10px] text-gray-400">{s.codigo}</code>
                       </form>
                     </li>

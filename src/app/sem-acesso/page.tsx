@@ -1,4 +1,5 @@
-import Link from "next/link";
+﻿import Link from "next/link";
+import { botaoCompacto, IconeVoltar } from "@/components/Botoes";
 
 export default function SemAcesso() {
   return (
@@ -7,7 +8,8 @@ export default function SemAcesso() {
       <p className="text-sm text-gray-600">
         Seu cadastro ainda não tem liberações de menu. Fale com a diretoria do grupo.
       </p>
-      <Link href="/auth/signout" className="mt-2 text-sm text-azul underline">
+      <Link href="/auth/signout" className={`${botaoCompacto} mt-2 w-fit`}>
+        <IconeVoltar />
         Sair da conta
       </Link>
     </main>

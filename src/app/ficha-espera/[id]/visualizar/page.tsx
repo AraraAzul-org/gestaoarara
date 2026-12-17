@@ -11,6 +11,7 @@ import {
   nomeStatus,
   type InscricaoFichaEspera,
 } from "@/lib/ficha-espera";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -89,7 +90,7 @@ export default async function FichaEsperaVisualizar({
           <Voltar href={voltarHref} />
           <Link
             href={`/ficha-espera/${inscricao.id}`}
-            className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro"
+            className={botaoCompacto}
           >
             Registrar chamada
           </Link>

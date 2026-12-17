@@ -18,6 +18,7 @@ import {
 import { salvarChamada } from "../actions";
 import { BotaoReenviar } from "./BotaoReenviar";
 import { MensagemWhatsApp, type MensagemOpcao } from "./MensagemWhatsApp";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -103,7 +104,7 @@ export default async function FichaEsperaDetalhe({
             <p className="text-sm text-gray-600">Contato: {inscricao.nome_contato || inscricao.nome_mae || inscricao.nome_pai || inscricao.nome_candidato}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={`/ficha-espera/${inscricao.id}/visualizar?origem=inscricao`} className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Visualizar</Link>
+            <Link href={`/ficha-espera/${inscricao.id}/visualizar?origem=inscricao`} className={botaoCompacto}><IconeVisualizar />Visualizar</Link>
             <BotaoReenviar id={inscricao.id} />
           </div>
         </div>
@@ -172,7 +173,7 @@ export default async function FichaEsperaDetalhe({
               <input name="observacoes" defaultValue={ultimaChamada?.observacoes || ""} className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm" />
             </label>
             <div className="md:col-span-4">
-              <button className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">Registrar chamada</button>
+              <button className={botaoCompacto}>Registrar chamada</button>
             </div>
           </form>
 

@@ -4,11 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { dataFiltro, dataHoraBR } from "@/lib/data";
+import { botaoCompacto, IconeBuscar, IconeLimpar } from "@/components/Botoes";
 
 export const instant = false;
 
 const campo = "rounded border border-gray-300 bg-white p-1.5 text-sm";
-const btn = "rounded bg-azul px-3 py-1.5 text-sm text-white hover:bg-azul-escuro";
 
 type LogLinha = {
   idacessolog: number;
@@ -103,9 +103,13 @@ export default async function Acessolog({
               ))}
             </select>
           </label>
-          <button className={btn}>Consultar</button>
+          <button className={botaoCompacto}>
+            <IconeBuscar />
+            Consultar
+          </button>
           {pesquisou && (
-            <Link href="/acessolog" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+            <Link href="/acessolog" className={botaoCompacto}>
+              <IconeLimpar />
               Limpar filtro
             </Link>
           )}

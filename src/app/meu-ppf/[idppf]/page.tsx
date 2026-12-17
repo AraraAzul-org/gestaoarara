@@ -1,3 +1,4 @@
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -124,7 +125,7 @@ export default async function MeuPpfDetalhe({
                     <button
                       name="intencao"
                       value="excluir"
-                      className="rounded border border-red-300 px-3 py-1 text-sm text-red-700 hover:bg-red-50"
+                      className={botaoIcone}
                     >
                       Excluir
                     </button>
@@ -166,7 +167,7 @@ export default async function MeuPpfDetalhe({
           <Link
             href={`/meu-ppf/${idppf}/pdf`}
             prefetch={false}
-            className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro"
+            className={botaoCompacto}
           >
             Gerar relatório em PDF
           </Link>

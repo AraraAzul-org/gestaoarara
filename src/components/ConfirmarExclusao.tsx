@@ -3,15 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { excluirAvaliacao } from "@/app/avaliacoes/actions";
-
-const btnNeutro = "rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50";
-const btnPerigo =
-  "rounded bg-red-700 px-3 py-1.5 text-sm text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:bg-gray-300";
+import { botao, botaoIcone, IconeExcluir, IconeVoltar } from "@/components/Botoes";
 
 function Confirmar() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={btnPerigo}>
+    <button type="submit" disabled={pending} className={botao}>
+      <IconeExcluir />
       {pending ? "Excluindo..." : "Excluir definitivamente"}
     </button>
   );
@@ -55,9 +53,11 @@ export function ConfirmarExclusao({
         ref={gatilho}
         type="button"
         onClick={() => setAberto(true)}
-        className="rounded border border-red-300 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
+        className={botaoIcone}
+        title="Excluir avaliação"
+        aria-label="Excluir avaliação"
       >
-        Excluir
+        <IconeExcluir className="icone-acao" />
       </button>
 
       {aberto && (
@@ -96,7 +96,8 @@ export function ConfirmarExclusao({
 
             <form action={excluirAvaliacao} className="mt-4 flex flex-wrap justify-end gap-2">
               <input type="hidden" name="idavaliacao" value={idavaliacao} />
-              <button ref={cancelar} type="button" onClick={fechar} className={btnNeutro}>
+              <button ref={cancelar} type="button" onClick={fechar} className={botao}>
+                <IconeVoltar />
                 Cancelar
               </button>
               <Confirmar />

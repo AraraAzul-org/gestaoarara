@@ -5,6 +5,7 @@ import { carregarEu } from "@/lib/eu";
 import { dataBR, dataHoraBR } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { carregarStatusFichaEspera, mapaRotulos, nomeStatus } from "@/lib/ficha-espera";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -56,7 +57,7 @@ export default async function FichaEsperaChamadas() {
             <h1 className="text-xl font-semibold text-azul">Chamadas — Ficha de Espera</h1>
             <p className="text-sm text-gray-600">Inscrições na ordem da fila, com o registro da última chamada.</p>
           </div>
-          <Link href="/ficha-espera" className="rounded border border-azul px-3 py-1.5 text-sm font-medium text-azul hover:bg-azul/5">Voltar às inscrições</Link>
+          <Link href="/ficha-espera" className={botaoCompacto}>Voltar às inscrições</Link>
         </div>
 
         <p className="mt-3 text-sm text-gray-600">
@@ -108,8 +109,8 @@ export default async function FichaEsperaChamadas() {
                     </td>
                     <td className="px-4 py-2 whitespace-nowrap">
                       <div className="flex flex-wrap gap-2">
-                        <Link href={`/ficha-espera/${l.id}`} className="rounded bg-azul px-2.5 py-1 text-xs font-medium text-white hover:bg-azul-escuro">Chamada</Link>
-                        <Link href={`/ficha-espera/${l.id}/visualizar`} className="rounded border border-azul px-2.5 py-1 text-xs font-medium text-azul hover:bg-azul/5">Visualizar</Link>
+                        <Link href={`/ficha-espera/${l.id}`} className={botaoCompacto}><IconeChamada />Chamada</Link>
+                        <Link href={`/ficha-espera/${l.id}/visualizar`} className={botaoCompacto}><IconeVisualizar />Visualizar</Link>
                       </div>
                     </td>
                   </tr>

@@ -8,6 +8,7 @@ import { FormLenco } from "@/components/FormLenco";
 import { criarLenco } from "../actions";
 import { dataBR } from "@/lib/data";
 import type { Lenco } from "@/lib/lencos";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -76,7 +77,7 @@ export default async function CadastrarLenco({
                     <td className="p-2">{txt(lenco.nomeescoteiroarara)}</td>
                     <td className="p-2">{txt(lenco.nomeatividade)}</td>
                     <td className="p-2">
-                      <Link href={`/lencos/${lenco.idlenco}`} className="rounded bg-azul px-2.5 py-1 text-xs font-medium text-white hover:bg-azul-escuro">Editar</Link>
+                      <Link href={`/lencos/${lenco.idlenco}`} className={botaoCompacto}><IconeEditar />Editar</Link>
                     </td>
                   </tr>
                 ))

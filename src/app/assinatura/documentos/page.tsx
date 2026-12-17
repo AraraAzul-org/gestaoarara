@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
+import { botaoCompacto, IconeBuscar, IconeLimpar, IconeVisualizar } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -153,11 +154,13 @@ export default async function DocumentosAssinaturaPage({
               ))}
             </select>
           </label>
-          <button className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+          <button className={botaoCompacto}>
+            <IconeBuscar />
             Filtrar
           </button>
           {temFiltro && (
-            <Link href="/assinatura/documentos" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+            <Link href="/assinatura/documentos" className={botaoCompacto}>
+              <IconeLimpar />
               Limpar
             </Link>
           )}
@@ -205,8 +208,9 @@ export default async function DocumentosAssinaturaPage({
                             href={`/api/assinatura/documentos/${d.id}/preview`}
                             target="_blank"
                             rel="noreferrer"
-                            className="rounded bg-azul px-3 py-1 text-xs font-medium text-white hover:bg-azul-escuro"
+                            className={botaoCompacto}
                           >
+                            <IconeVisualizar />
                             PDF
                           </a>
                         </td>

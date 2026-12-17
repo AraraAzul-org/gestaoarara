@@ -12,6 +12,7 @@ import {
   type Campanha,
   type DistribuicaoCampanha,
 } from "@/lib/campanhas";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -133,7 +134,7 @@ function CartaoCampanha({ campanha }: { campanha: ReturnType<typeof gruposDeCamp
       <div className="mt-3 flex flex-wrap gap-2">
         <Link
           href={`/campanhas/${campanha.idcampanha}`}
-          className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro"
+          className={botaoCompacto}
         >
           Movimento
         </Link>

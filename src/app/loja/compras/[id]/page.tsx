@@ -11,6 +11,7 @@ import {
   reabrirCompra,
   salvarCabecalho,
 } from "../actions";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -82,7 +83,7 @@ export default async function CompraDetalhePage({
     <Shell>
       <main className="p-4">
         <div className="mb-4 flex items-center gap-3">
-          <Link href="/loja/compras" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">
+          <Link href="/loja/compras" className={botaoCompacto}>
             ← Voltar
           </Link>
           <h1 className="text-xl font-semibold text-azul">Compra {compra.id_compra}</h1>
@@ -180,7 +181,7 @@ export default async function CompraDetalhePage({
                         <form action={excluirItem}>
                           <input type="hidden" name="id_compra" value={compra.id_compra} />
                           <input type="hidden" name="id_compra_item" value={i.id_compra_item} />
-                          <button className="rounded px-2 py-1 text-xs text-red-700 hover:bg-red-50">Excluir</button>
+                          <button className={botaoCompacto}><IconeExcluir />Excluir</button>
                         </form>
                       </td>
                     </tr>
@@ -216,14 +217,14 @@ export default async function CompraDetalhePage({
 
           {eu.dirigente && (
             <details className="relative">
-              <summary className="cursor-pointer list-none rounded border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 [&::-webkit-details-marker]:hidden">
+              <summary className={botaoIcone}>
                 Excluir compra
               </summary>
               <div className="absolute left-0 z-10 mt-1 w-64 rounded border border-gray-200 bg-white p-3 text-xs text-gray-700 shadow-lg">
                 <p>Excluir a compra <strong>{compra.id_compra}</strong>? O estoque será recomposto se ela estiver atualizada.</p>
                 <form action={excluirCompra} className="mt-2">
                   <input type="hidden" name="id_compra" value={compra.id_compra} />
-                  <button className="rounded bg-red-600 px-2 py-1 font-medium text-white hover:bg-red-700">Confirmar exclusão</button>
+                  <button className={botaoCompacto}>Confirmar exclusão</button>
                 </form>
               </div>
             </details>

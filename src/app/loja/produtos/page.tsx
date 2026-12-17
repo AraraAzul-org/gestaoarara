@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { excluirProduto, salvarProduto } from "./actions";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -179,21 +180,17 @@ export default async function ProdutosPage({
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/loja/produtos?editar=${p.id_produto}`}
-                        className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50"
-                      >
-                        Editar
-                      </Link>
+                        className={botaoCompacto}
+                      ><IconeEditar />Editar</Link>
                       <details className="relative">
-                        <summary className="inline-flex cursor-pointer list-none items-center justify-center rounded px-2 py-1 text-xs text-red-700 hover:bg-red-50 [&::-webkit-details-marker]:hidden">
+                        <summary className={botaoIcone}>
                           Excluir
                         </summary>
                         <div className="absolute right-0 z-10 mt-1 w-60 rounded border border-gray-200 bg-white p-3 text-xs text-gray-700 shadow-lg">
                           <p>Excluir <strong>{p.descricao}</strong>? Se houver pedido ou compra vinculada, inative o produto em vez de excluir.</p>
                           <form action={excluirProduto} className="mt-2">
                             <input type="hidden" name="id" value={p.id_produto} />
-                            <button className="rounded bg-red-600 px-2 py-1 font-medium text-white hover:bg-red-700">
-                              Excluir
-                            </button>
+                            <button className={botaoCompacto}><IconeExcluir />Excluir</button>
                           </form>
                         </div>
                       </details>

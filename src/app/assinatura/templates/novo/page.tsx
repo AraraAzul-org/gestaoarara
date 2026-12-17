@@ -5,6 +5,7 @@ import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { FormTemplateAssinatura } from "@/components/FormTemplateAssinatura";
 import { criarTemplate } from "../actions";
+import { botaoCompacto, IconeVoltar } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -27,8 +28,11 @@ export default async function NovoTemplateAssinaturaPage({
   return (
     <Shell>
       <main className="p-4">
-        <div className="mb-4 flex items-center gap-3">
-          <Link href="/assinatura/templates" className="rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro">← Voltar</Link>
+                <div className="mb-4 flex items-center gap-3">
+          <Link href="/assinatura/templates" className={botaoCompacto}>
+            <IconeVoltar />
+            Voltar
+          </Link>
           <h1 className="text-xl font-semibold text-azul">Novo template</h1>
         </div>
         {params.erro && <p className="mb-4 rounded bg-red-50 p-2 text-sm text-red-700">{params.erro}</p>}

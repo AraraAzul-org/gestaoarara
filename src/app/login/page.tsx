@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { botao, IconeAbrir } from "@/components/Botoes";
 
 export default function Login() {
   const router = useRouter();
@@ -71,7 +72,8 @@ export default function Login() {
           placeholder="Senha"
           className="rounded border border-gray-300 p-2"
         />
-        <button disabled={loading} className="rounded bg-azul p-2 text-white hover:bg-azul-escuro disabled:opacity-50">
+        <button disabled={loading} className={`${botao} w-full disabled:opacity-50`}>
+          <IconeAbrir />
           {loading ? "Entrando..." : "Entrar"}
         </button>
       </form>

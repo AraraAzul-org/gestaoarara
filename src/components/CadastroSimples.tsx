@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+﻿import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { CADASTROS, type CampoCadastro } from "@/lib/cadastros";
@@ -22,7 +22,7 @@ function Campos({
   opcoes,
 }: {
   campos: CampoCadastro[];
-  valores?: Record<string, string | number | boolean>;
+  valores?: Record<string, string | number | boolean | null>;
   tabela?: string;
   cfgKey?: string;
   comRotulo?: boolean;
@@ -33,10 +33,12 @@ function Campos({
       {campos.map((c) => {
         if (c.tipo === "imagem") {
           const id = cfgKey ? valores?.[cfgKey] : undefined;
-          const temImagem = Boolean(id);
+          const temTipo = typeof valores?.[`${c.nome}_tipo`] === "string" && String(valores?.[`${c.nome}_tipo`]).length > 0;
+          const temUrl = typeof valores?.[`${c.nome}_url`] === "string" && String(valores?.[`${c.nome}_url`]).length > 0;
+          const temImagem = Boolean(id && (temTipo || temUrl));
           // A imagem é servida por uma rota de API que lida com o bytea do banco.
-          // Isso evita erros de renderização no servidor ao decodificar binário.
-          const thumb = id ? `/api/cadastro-logo?tabela=${tabela}&id=${String(id)}` : undefined;
+          // Evita decodificar binário no servidor (que causava erro 500).
+          const thumb = temImagem ? `/api/cadastro-logo?tabela=${tabela}&id=${String(id)}` : undefined;
           return (
             <label key={c.nome} className="flex min-w-48 flex-1 flex-col gap-1">
               <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
@@ -46,7 +48,7 @@ function Campos({
                 accept="image/*"
                 className="block w-full text-sm text-gray-600 file:mr-2 file:rounded file:border-0 file:bg-azul file:px-3 file:py-1.5 file:text-white hover:file:bg-azul-escuro"
               />
-              {temImagem && thumb && (
+              {thumb && (
                 <img
                   src={thumb}
                   alt={c.rotulo}
@@ -64,47 +66,55 @@ function Campos({
             </label>
           );
         }
-        if (c.tipo === "bool") {
-          return (
-            <label key={c.nome} className="flex items-center gap-2 self-end pb-1.5 text-sm text-gray-700">
-              <input
-                name={c.nome}
-                type="checkbox"
-                defaultChecked={!!valores?.[c.nome]}
-                className="size-4 rounded border-gray-300 accent-azul"
-              />
-              <span className={comRotulo ? undefined : "sr-only"}>{c.rotulo}</span>
-            </label>
-          );
-        }
         if (c.tipo === "selecao") {
+          const op = opcoes.get(c.nome) ?? [];
           return (
-            <label key={c.nome} className="flex min-w-48 flex-1 flex-col gap-1">
+            <label key={c.nome} className="min-w-48 flex-1">
               <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
               <select
                 name={c.nome}
+                defaultValue={String(valores?.[c.nome] ?? "")}
                 required={!c.opcional}
-                defaultValue={valores ? String(valores[c.nome] ?? "") : ""}
                 className={campo}
               >
-                <option value="" disabled>Selecione</option>
-                {(opcoes.get(c.nome) ?? []).map((o) => (
-                  <option key={o.valor} value={o.valor}>{o.rotulo}</option>
+                <option value="">{c.rotulo}...</option>
+                {op.map((o) => (
+                  <option key={o.valor} value={o.valor}>
+                    {o.rotulo}
+                  </option>
                 ))}
               </select>
             </label>
           );
         }
         return (
-          <label key={c.nome} className="flex min-w-48 flex-1 flex-col gap-1">
-            <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
-            <input
-              name={c.nome}
-              required={!c.opcional}
-              autoComplete="off"
-              defaultValue={valores ? String(valores[c.nome]) : ""}
-              className={campo}
-            />
+          <label
+            key={c.nome}
+            className={c.tipo === "bool" ? "flex items-center gap-2 px-2 py-1.5 text-sm text-gray-700" : "min-w-48 flex-1"}
+          >
+            {c.tipo === "bool" ? (
+              <>
+                <input
+                  type="checkbox"
+                  name={c.nome}
+                  defaultChecked={!!valores?.[c.nome]}
+                  className="h-4 w-4 rounded border-gray-300 text-azul focus:ring-azul/30"
+                />
+                <span>{c.rotulo}</span>
+              </>
+            ) : (
+              <>
+                <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
+                <input
+                  name={c.nome}
+                  type="text"
+                  defaultValue={String(valores?.[c.nome] ?? "")}
+                  placeholder={c.rotulo}
+                  required={!c.opcional}
+                  className={campo}
+                />
+              </>
+            )}
           </label>
         );
       })}
@@ -126,8 +136,14 @@ export async function CadastroSimples({
   if (!eu.acessos.has(cfg.chaveMenu)) redirect("/");
 
   const { ok, erro } = await searchParams;
-  const { data } = await supabase.from(tabela).select("*").order(cfg.chave);
-  const linhas = (data ?? []) as Record<string, string | number | boolean>[];
+  // Não seleciona bytea (logo) para evitar erro de serialização/renderização no servidor.
+  // A imagem é servida pela rota /api/cadastro-logo.
+  const colunas = [cfg.chave, ...cfg.campos.map((c) => c.nome).filter((n) => n !== "logo")];
+  if (cfg.campos.some((c) => c.tipo === "imagem")) {
+    colunas.push("logo_tipo", "logo_url");
+  }
+  const { data } = await supabase.from(tabela).select(colunas.join(",")).order(cfg.chave);
+  const linhas = ((data ?? []) as unknown) as Record<string, string | number | boolean | null>[];
   const campoNome = cfg.campos.find((c) => c.tipo === "texto")?.nome ?? cfg.chave;
 
   // Opções dos campos de seleção (ex.: Ramo no cadastro de Seções).
@@ -140,7 +156,7 @@ export async function CadastroSimples({
       .order(c.opcoesRotulo);
     opcoes.set(
       c.nome,
-      ((op ?? []) as Record<string, unknown>[]).map((o) => ({
+      (op ?? []).map((o: Record<string, unknown>) => ({
         valor: String(o[c.opcoesChave]),
         rotulo: String(o[c.opcoesRotulo]),
       })),
@@ -172,15 +188,9 @@ export async function CadastroSimples({
           <button className={btn}>Adicionar</button>
         </form>
 
-        <ul className="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white shadow-sm">
-          {!linhas.length && (
-            <li className="px-4 py-8 text-center text-sm text-gray-500">Nenhum registro cadastrado.</li>
-          )}
+        <ul className="mt-6 divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white shadow-sm">
           {linhas.map((l) => (
-            <li
-              key={String(l[cfg.chave])}
-              className="linha-cadastro group flex flex-wrap items-center gap-2 px-3 py-2.5 transition-colors first:rounded-t-lg last:rounded-b-lg hover:bg-gray-50/70 focus-within:bg-gray-50/70"
-            >
+            <li key={String(l[cfg.chave])} className="group flex items-start gap-2 px-3 py-2 transition-colors hover:bg-gray-50/80">
               <form action={salvarSimples} className="flex min-w-0 flex-1 flex-wrap items-end gap-2">
                 <input type="hidden" name="tabela" value={tabela} />
                 <input type="hidden" name="id" value={String(l[cfg.chave])} />
@@ -201,24 +211,21 @@ export async function CadastroSimples({
                     <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5" />
                   </svg>
                 </summary>
-                <form
-                  action={excluirSimples}
-                  className="absolute right-0 z-20 mt-1 w-60 rounded-lg border border-gray-200 bg-white p-3 shadow-lg"
-                >
-                  <input type="hidden" name="tabela" value={tabela} />
-                  <input type="hidden" name="id" value={String(l[cfg.chave])} />
-                  <p className="text-xs leading-snug text-gray-600">
-                    Excluir <strong className="text-gray-900">“{String(l[campoNome])}”</strong>? Não é possível desfazer.
-                  </p>
-                  <div className="mt-2.5 flex justify-end">
-                    <button className="rounded bg-red-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300">
-                      Confirmar exclusão
-                    </button>
+                <div className="absolute right-0 top-full z-10 mt-1 w-44 rounded-md border border-red-200 bg-white p-2 text-xs shadow-lg">
+                  <p className="mb-2 text-gray-700">Excluir &ldquo;{String(l[campoNome])}&rdquo;?</p>
+                  <div className="flex items-center gap-2">
+                    <form action={excluirSimples}>
+                      <input type="hidden" name="tabela" value={tabela} />
+                      <input type="hidden" name="id" value={String(l[cfg.chave])} />
+                      <button className="rounded bg-red-600 px-2 py-1 font-medium text-white hover:bg-red-700">Excluir</button>
+                    </form>
+                    <span className="text-gray-500">ou clique fora</span>
                   </div>
-                </form>
+                </div>
               </details>
             </li>
           ))}
+          {linhas.length === 0 && <li className="px-3 py-6 text-center text-sm text-gray-500">Nenhum registro.</li>}
         </ul>
       </main>
     </Shell>

@@ -40,7 +40,7 @@ function Campos({
           const temImagem = Boolean(id && (temTipo || temUrl));
           const thumb = temImagem ? `/api/cadastro-logo?tabela=${tabela}&id=${String(id)}` : undefined;
           return (
-            <label key={c.nome} className="flex min-w-48 flex-1 flex-col gap-1">
+            <label key={c.nome} className="flex w-52 flex-col gap-1">
               <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
               <input
                 name={c.nome}
@@ -52,13 +52,11 @@ function Campos({
                 <img
                   src={thumb}
                   alt={c.rotulo}
-                  className="mt-1.5 h-12 w-12 rounded border border-gray-200 object-cover"
+                  className="mt-1 h-10 w-10 rounded border border-gray-200 object-cover"
                 />
               )}
               {temImagem && (
-                <p className="text-[10px] text-gray-500">
-                  Imagem atual (selecione um arquivo para trocar).
-                </p>
+                <p className="text-[10px] text-gray-500">Imagem atual (selecione para trocar).</p>
               )}
             </label>
           );
@@ -221,16 +219,16 @@ export async function CadastroSimples({
             <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-600">
               <tr>
                 {cfg.campos.map((c) => (
-                  <th key={c.nome} className="px-3 py-2 font-medium">{c.rotulo}</th>
+                  <th key={c.nome} className={`px-3 py-2 font-medium ${c.tipo === "imagem" ? "w-20" : ""}`}>{c.rotulo}</th>
                 ))}
-                <th className="w-24 px-3 py-2 font-medium">Acoes</th>
+                <th className="w-20 px-3 py-2 font-medium">Acoes</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
               {linhas.map((l) => (
                 <tr key={String(l[cfg.chave])} className="hover:bg-gray-50/80">
                   {cfg.campos.map((c) => (
-                    <td key={c.nome} className="px-3 py-2 align-middle text-gray-800">
+                    <td key={c.nome} className={`px-3 py-2 align-middle text-gray-800 ${c.tipo === "imagem" ? "w-20" : ""}`}>
                       {c.tipo === "imagem" ? (
                         (() => {
                           const id = l[cfg.chave];
@@ -241,7 +239,7 @@ export async function CadastroSimples({
                             <img
                               src={`/api/cadastro-logo?tabela=${tabela}&id=${String(id)}`}
                               alt={String(l[campoNome] ?? c.rotulo)}
-                              className="h-10 w-10 rounded border border-gray-200 object-cover"
+                              className="h-9 w-9 rounded border border-gray-200 object-cover"
                             />
                           );
                         })()

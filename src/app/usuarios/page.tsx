@@ -5,6 +5,7 @@ import { Shell } from "@/components/Shell";
 import { FormUsuario } from "@/components/FormUsuario";
 import { carregarEu } from "@/lib/eu";
 import { criarUsuario } from "./actions";
+import { botaoIcone, IconeAbrir, IconeEditar } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -77,13 +78,22 @@ export default async function Usuarios({
                     <td className="p-2">
                       <Link
                         href={`/usuarios/${x.idusuario}/acessos`}
-                        className="whitespace-nowrap text-sm text-azul underline"
+                        className={botaoIcone}
+                        title="Gerenciar acessos"
+                        aria-label={`Gerenciar acessos de ${x.nome}`}
                       >
-                        Gerenciar
+                        <IconeAbrir className="icone-acao" />
                       </Link>
                     </td>
                     <td className="p-2 text-right">
-                      <Link href={`/usuarios/${x.idusuario}`} className="whitespace-nowrap text-sm text-azul underline">Editar</Link>
+                      <Link
+                        href={`/usuarios/${x.idusuario}`}
+                        className={botaoIcone}
+                        title="Editar"
+                        aria-label={`Editar ${x.nome}`}
+                      >
+                        <IconeEditar className="icone-acao" />
+                      </Link>
                     </td>
                   </tr>
                 ))

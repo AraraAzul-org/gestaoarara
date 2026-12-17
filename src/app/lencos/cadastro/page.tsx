@@ -77,7 +77,7 @@ export default async function CadastrarLenco({
                     <td className="p-2">{txt(lenco.nomeescoteiroarara)}</td>
                     <td className="p-2">{txt(lenco.nomeatividade)}</td>
                     <td className="p-2">
-                      <Link href={`/lencos/${lenco.idlenco}`} className={botaoCompacto}><IconeEditar />Editar</Link>
+                      <Link href={`/lencos/${lenco.idlenco}`} className={botaoIcone} title="Editar" aria-label={`Editar len?o ${lenco.numero ?? lenco.idlenco}`}><IconeEditar className="icone-acao" /></Link>
                     </td>
                   </tr>
                 ))

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import QRCode from "qrcode";
+import { botaoCompacto, IconeAbrir, IconeEnviar } from "@/components/Botoes";
 
 export function LinkPublicoQr({ link }: { link: string }) {
   const [src, setSrc] = useState<string | null>(null);
@@ -35,8 +36,9 @@ export function LinkPublicoQr({ link }: { link: string }) {
             type="button"
             onClick={gerar}
             disabled={gerando}
-            className="rounded border border-azul px-3 py-1.5 text-sm font-medium text-azul hover:bg-azul/5 disabled:opacity-60"
+            className={botaoCompacto}
           >
+            <IconeAbrir />
             {gerando ? "Gerando..." : "Gerar QR Code"}
           </button>
         )}
@@ -66,8 +68,9 @@ export function LinkPublicoQr({ link }: { link: string }) {
             href={waLink}
             target="_blank"
             rel="noreferrer"
-            className="rounded bg-green-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-700"
+            className={botaoCompacto}
           >
+            <IconeEnviar />
             Enviar pelo WhatsApp
           </a>
         </div>

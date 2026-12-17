@@ -5,6 +5,7 @@ import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { FormPedidoLoja, type ItemPedido, type ProdutoOpcao } from "@/components/FormPedidoLoja";
 import { salvarPedido } from "./actions";
+import { botaoCompacto, IconeLimpar } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -80,7 +81,8 @@ export default async function PedidosPage({
 
         <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
           {pedidoEditando && (
-            <Link href="/loja/pedidos" className="rounded bg-azul px-3 py-1.5 font-medium text-white hover:bg-azul-escuro">
+            <Link href="/loja/pedidos" className={botaoCompacto}>
+              <IconeLimpar />
               Cancelar edição
             </Link>
           )}

@@ -117,7 +117,7 @@ export default async function ConsultaPage({
                   <td className="px-3 py-2 whitespace-nowrap">{moeda(p.valor_total)}</td>
                   <td className="px-3 py-2">{p.status === "A" ? "Aberto" : "Encerrado"}</td>
                   <td className="px-3 py-2">
-                    <Link href={`/loja/consulta/${p.id_pedido}`} className={botaoCompacto}><IconeAbrir />Abrir</Link>
+                    <Link href={`/loja/consulta/${p.id_pedido}`} className={botaoIcone} title="Abrir" aria-label="Abrir pedido"><IconeAbrir className="icone-acao" /></Link>
                   </td>
                 </tr>
               ))}

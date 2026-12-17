@@ -121,7 +121,7 @@ export default async function ComprasPage({
                   <td className="px-3 py-2 whitespace-nowrap">{moeda(somaItens.get(c.id_compra) ?? 0)}</td>
                   <td className="px-3 py-2">{c.status === "A" ? "Atualizada" : "Rascunho"}</td>
                   <td className="px-3 py-2">
-                    <Link href={`/loja/compras/${c.id_compra}`} className={botaoCompacto}><IconeAbrir />Abrir</Link>
+                    <Link href={`/loja/compras/${c.id_compra}`} className={botaoIcone} title="Abrir" aria-label="Abrir compra"><IconeAbrir className="icone-acao" /></Link>
                   </td>
                 </tr>
               ))}

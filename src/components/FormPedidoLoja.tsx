@@ -21,8 +21,6 @@ export type ItemPedido = {
 };
 
 const campo = "rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm";
-const btn = "rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro";
-const btnSec = "rounded border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50";
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const semAcento = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -113,7 +111,8 @@ export function FormPedidoLoja({
           )}
         </label>
         <div className="ml-auto">
-          <button disabled={!itens.length} className={`${btn} disabled:cursor-not-allowed disabled:opacity-50`}>
+          <button disabled={!itens.length} className={`${botao} disabled:cursor-not-allowed disabled:opacity-50`}>
+            <IconeSalvar />
             {pedidoId ? "Salvar pedido" : "Criar pedido"}
           </button>
         </div>
@@ -133,7 +132,8 @@ export function FormPedidoLoja({
             />
           </label>
           {busca && (
-            <button type="button" onClick={() => setBusca("")} className={btnSec}>
+            <button type="button" onClick={() => setBusca("")} className={botaoCompacto}>
+              <IconeLimpar />
               Limpar
             </button>
           )}
@@ -193,7 +193,8 @@ export function FormPedidoLoja({
                     />
                   </td>
                   <td className="px-3 py-2">
-                    <button type="button" onClick={() => adicionar(p.id)} className={btnSec}>
+                    <button type="button" onClick={() => adicionar(p.id)} className={botaoCompacto}>
+                      <IconeAdicionar />
                       Adicionar
                     </button>
                   </td>
@@ -263,9 +264,11 @@ export function FormPedidoLoja({
                     <button
                       type="button"
                       onClick={() => remover(i.id_produto)}
-                      className={botaoCompacto}
+                      className={botaoIcone}
+                      title="Remover item"
+                      aria-label="Remover item"
                     >
-                      Remover
+                      <IconeExcluir className="icone-acao" />
                     </button>
                   </td>
                 </tr>

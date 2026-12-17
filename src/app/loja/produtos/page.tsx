@@ -11,7 +11,7 @@ export const instant = false;
 const campo =
   "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20";
 const rotulo = "text-[11px] font-medium uppercase tracking-wide text-gray-600";
-const btn = "rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro";
+
 
 type Categoria = { id_categoria: string; descricao: string };
 type Produto = {
@@ -135,7 +135,7 @@ export default async function ProdutosPage({
                 </div>
               )}
               <div className="md:col-span-2 xl:col-span-3">
-                <button className={btn}>Salvar produto</button>
+                <button className={botao}><IconeSalvar />Salvar produto</button>
               </div>
             </form>
           </div>
@@ -177,14 +177,18 @@ export default async function ProdutosPage({
                   <td className="px-3 py-2">{p.quant_estoque}</td>
                   <td className="px-3 py-2">{p.status === "A" ? "Ativo" : "Inativo"}</td>
                   <td className="px-3 py-2">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       <Link
                         href={`/loja/produtos?editar=${p.id_produto}`}
-                        className={botaoCompacto}
-                      ><IconeEditar />Editar</Link>
+                        className={botaoIcone}
+                        title="Editar"
+                        aria-label={`Editar ${p.descricao}`}
+                      >
+                        <IconeEditar className="icone-acao" />
+                      </Link>
                       <details className="relative">
-                        <summary className={botaoIcone}>
-                          Excluir
+                        <summary className={botaoIcone} title="Excluir" aria-label={`Excluir ${p.descricao}`}>
+                          <IconeExcluir className="icone-acao" />
                         </summary>
                         <div className="absolute right-0 z-10 mt-1 w-60 rounded border border-gray-200 bg-white p-3 text-xs text-gray-700 shadow-lg">
                           <p>Excluir <strong>{p.descricao}</strong>? Se houver pedido ou compra vinculada, inative o produto em vez de excluir.</p>

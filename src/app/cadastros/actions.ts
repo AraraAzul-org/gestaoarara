@@ -34,14 +34,14 @@ export async function salvarSimples(f: FormData) {
           for (let i = 0; i < bytes.length; i++) {
             hex += bytes[i].toString(16).padStart(2, "0");
           }
-          // Formato padrão do PostgreSQL para bytea: \x<hex>
+          // Formato padr?o do PostgreSQL para bytea: \x<hex>
           dados[c.nome] = `\\x${hex}`;
           // Armazena o tipo MIME na coluna <nome>_tipo se existir na tabela.
           dados[`${c.nome}_tipo`] = file.type || "image/png";
-          // Limpa a coluna legado de URL/caminho quando grava imagem binária.
+          // Limpa a coluna legado de URL/caminho quando grava imagem bin?ria.
           dados[`${c.nome}_url`] = null;
         } catch {
-          voltar(cfg.rota, "erro", "Não foi possível processar a imagem.");
+          voltar(cfg.rota, "erro", "N?o foi poss?vel processar a imagem.");
         }
       } else if (!c.opcional) {
         voltar(cfg.rota, "erro", `Informe: ${c.rotulo}.`);
@@ -57,11 +57,18 @@ export async function salvarSimples(f: FormData) {
       dados[c.nome] = v;
     }
   }
-  const id = f.get("id") ? Number(f.get("id")) : null;
-  const { error } = id
-    ? await supabase.from(tabela).update(dados).eq(cfg.chave, id)
-    : await supabase.from(tabela).insert(dados);
-  if (error) voltar(cfg.rota, "erro", "Não foi possível salvar. Confira os dados.");
+  const idBruto = String(f.get("id") ?? "").trim();
+  const id = idBruto ? (tabela === "categoria" ? idBruto : Number(idBruto)) : null;
+  if (id !== null && id !== "" && !(typeof id === "number" && !Number.isInteger(id))) {
+    const { error } = await supabase.from(tabela).update(dados).eq(cfg.chave, id);
+    if (error) voltar(cfg.rota, "erro", "N?o foi poss?vel salvar. Confira os dados.");
+  } else {
+    if (tabela === "categoria") {
+      dados[cfg.chave] = crypto.randomUUID();
+    }
+    const { error } = await supabase.from(tabela).insert(dados);
+    if (error) voltar(cfg.rota, "erro", "N?o foi poss?vel salvar. Confira os dados.");
+  }
   revalidatePath(cfg.rota);
   voltar(cfg.rota, "ok", "Registro salvo.");
 }

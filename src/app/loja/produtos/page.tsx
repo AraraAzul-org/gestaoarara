@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
-import { excluirProduto, salvarProduto } from "./actions";
+import { desativarProduto, salvarProduto } from "./actions";
 import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
@@ -186,18 +186,20 @@ export default async function ProdutosPage({
                       >
                         <IconeEditar className="icone-acao" />
                       </Link>
-                      <details className="relative">
-                        <summary className={botaoIcone} title="Excluir" aria-label={`Excluir ${p.descricao}`}>
-                          <IconeExcluir className="icone-acao" />
-                        </summary>
-                        <div className="absolute right-0 z-10 mt-1 w-60 rounded border border-gray-200 bg-white p-3 text-xs text-gray-700 shadow-lg">
-                          <p>Excluir <strong>{p.descricao}</strong>? Se houver pedido ou compra vinculada, inative o produto em vez de excluir.</p>
-                          <form action={excluirProduto} className="mt-2">
-                            <input type="hidden" name="id" value={p.id_produto} />
-                            <button className={botaoCompacto}><IconeExcluir />Excluir</button>
-                          </form>
-                        </div>
-                      </details>
+                      {p.status === "A" && Number(p.quant_estoque) === 0 && (
+                        <details className="relative">
+                          <summary className={botaoIcone} title="Desativar" aria-label={`Desativar ${p.descricao}`}>
+                            <IconeExcluir className="icone-acao" />
+                          </summary>
+                          <div className="absolute right-0 z-10 mt-1 w-60 rounded border border-gray-200 bg-white p-3 text-xs text-gray-700 shadow-lg">
+                            <p>Desativar <strong>{p.descricao}</strong>? O produto n?o aparecer? para novos pedidos.</p>
+                            <form action={desativarProduto} className="mt-2">
+                              <input type="hidden" name="id" value={p.id_produto} />
+                              <button className={botaoCompacto}><IconeExcluir />Desativar</button>
+                            </form>
+                          </div>
+                        </details>
+                      )}
                     </div>
                   </td>
                 </tr>

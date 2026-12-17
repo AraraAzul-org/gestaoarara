@@ -55,7 +55,7 @@ export default async function Usuarios({
           <table className="w-full text-left text-sm">
             <thead className="bg-azul text-white">
               <tr>
-                {["Nome", "E-mail", "Cadastros", "Status", "Acessos", ""].map((h) => (
+                {["Nome", "E-mail", "Cadastros", "Status", "A??es"].map((h) => (
                   <th key={h} className="p-2 font-medium">{h}</th>
                 ))}
               </tr>
@@ -76,24 +76,24 @@ export default async function Usuarios({
                       {!x.ativo && x.datainativacao && <div className="text-xs text-gray-500">desde {String(x.datainativacao).slice(0, 10)}</div>}
                     </td>
                     <td className="p-2">
-                      <Link
-                        href={`/usuarios/${x.idusuario}/acessos`}
-                        className={botaoIcone}
-                        title="Gerenciar acessos"
-                        aria-label={`Gerenciar acessos de ${x.nome}`}
-                      >
-                        <IconeAbrir className="icone-acao" />
-                      </Link>
-                    </td>
-                    <td className="p-2 text-right">
-                      <Link
-                        href={`/usuarios/${x.idusuario}`}
-                        className={botaoIcone}
-                        title="Editar"
-                        aria-label={`Editar ${x.nome}`}
-                      >
-                        <IconeEditar className="icone-acao" />
-                      </Link>
+                      <div className="flex items-center gap-1.5">
+                        <Link
+                          href={`/usuarios/${x.idusuario}/acessos`}
+                          className={botaoIcone}
+                          title="Gerenciar acessos"
+                          aria-label={`Gerenciar acessos de ${x.nome}`}
+                        >
+                          <IconeAbrir className="icone-acao" />
+                        </Link>
+                        <Link
+                          href={`/usuarios/${x.idusuario}`}
+                          className={botaoIcone}
+                          title="Editar"
+                          aria-label={`Editar ${x.nome}`}
+                        >
+                          <IconeEditar className="icone-acao" />
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))

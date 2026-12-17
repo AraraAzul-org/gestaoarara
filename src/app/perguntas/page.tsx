@@ -142,7 +142,7 @@ export default async function Perguntas({
                       {!x.ativo && (
                         <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-700">Inativo</span>
                       )}
-                      <span className="text-azul">Abrir →</span>
+                                            <span className={botaoCompacto}><IconeAbrir />Abrir</span>
                     </Link>
                   </li>
                 ))}

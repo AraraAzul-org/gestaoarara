@@ -29,7 +29,9 @@ export default async function PedidosPage({
   const produtos: ProdutoOpcao[] = ((produtosData ?? []) as {
     id_produto: number; descricao: string; preco: number | string; quant_estoque: number;
     status: string; tem_imagem: boolean; categoria: { descricao: string } | { descricao: string }[] | null;
-  }[]).map((p) => ({
+  }[])
+    .filter((p) => p.status === "A")
+    .map((p) => ({
     id: p.id_produto,
     descricao: p.descricao,
     categoria: (Array.isArray(p.categoria) ? p.categoria[0]?.descricao : p.categoria?.descricao) ?? "—",

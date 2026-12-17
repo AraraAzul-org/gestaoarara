@@ -78,17 +78,23 @@ export async function salvarProduto(f: FormData) {
   voltar("ok", "Produto salvo.");
 }
 
-export async function excluirProduto(f: FormData) {
+export async function desativarProduto(f: FormData) {
   const supabase = await autorizado();
   const id = Number(f.get("id") ?? 0);
-  if (!Number.isInteger(id) || id <= 0) voltar("erro", "Pedido inválido.");
+  if (!Number.isInteger(id) || id <= 0) voltar("erro", "Produto inv?lido.");
 
-  const { error } = await supabase.from("produto").delete().eq("id_produto", id);
-  if (error) {
-    if (error.code === "23503") {
-      voltar("erro", "Produto com pedido ou compra vinculada não pode ser excluído. Inative-o em vez de excluir.");
-    }
-    voltar("erro", "Não foi possível excluir o produto.");
+  const { data: produto, error: erroBusca } = await supabase
+    .from("produto")
+    .select("id_produto, quant_estoque, status")
+    .eq("id_produto", id)
+    .maybeSingle();
+  if (erroBusca || !produto) voltar("erro", "Produto n?o encontrado.");
+  if (produto.status !== "A") voltar("erro", "Este produto j? est? inativo.");
+  if (Number(produto.quant_estoque ?? 0) > 0) {
+    voltar("erro", "S? ? poss?vel desativar produto sem estoque.");
   }
-  voltar("ok", "Produto excluído.");
+
+  const { error } = await supabase.from("produto").update({ status: "I" }).eq("id_produto", id);
+  if (error) voltar("erro", "N?o foi poss?vel desativar o produto.");
+  voltar("ok", "Produto desativado.");
 }

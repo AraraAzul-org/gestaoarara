@@ -55,7 +55,7 @@ export default async function Usuarios({
           <table className="w-full text-left text-sm">
             <thead className="bg-azul text-white">
               <tr>
-                {["Nome", "E-mail", "Cadastros", "Status", "A??es"].map((h) => (
+                {["Nome", "E-mail", "Cadastros", "Status", "Ações"].map((h) => (
                   <th key={h} className="p-2 font-medium">{h}</th>
                 ))}
               </tr>

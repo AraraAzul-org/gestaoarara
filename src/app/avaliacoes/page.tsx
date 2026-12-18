@@ -154,37 +154,53 @@ export default async function Avaliacoes({
           const total = geradas.get(av.idavaliacao) ?? 0;
           const rascunho = av.status === "rascunho";
           const totalRespostas = respostas.get(av.idavaliacao) ?? 0;
+          const semPerguntas = (perguntasPorQuestionario.get(av.idquestionario) ?? 0) === 0;
           return (
-            <section key={av.idavaliacao} className="mt-6 overflow-hidden rounded border border-gray-200 bg-white">
-              <div className="flex flex-wrap items-center gap-3 border-b-2 border-amarelo bg-azul p-3 text-white">
-                <h2 className="flex-1 font-semibold">{av.descricao}</h2>
-                <span className={`rounded bg-white px-2 py-0.5 text-xs font-medium ${st.classe}`}>{st.rotulo}</span>
-                {rascunho && (
-                  <details className="text-sm text-gray-900">
-                    <summary className="cursor-pointer list-none rounded bg-white px-2.5 py-1 text-xs font-semibold text-azul hover:bg-blue-50 [&::-webkit-details-marker]:hidden">Editar</summary>
-                    <form action={salvarAvaliacao} className="mt-1 grid gap-2 rounded bg-white p-2 sm:grid-cols-2">
-                      <input type="hidden" name="idavaliacao" value={av.idavaliacao} />
-                      <Campos valores={av} questionarios={questionarios} />
-                      <div className="sm:col-span-2">
-                        <button className={btn}>Salvar</button>
+            <section key={av.idavaliacao} className="mt-4 overflow-hidden rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white shadow-sm">
+              <div className="flex flex-wrap items-start gap-3 p-4">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="font-semibold text-azul">{av.descricao}</h2>
+                    <span className={`rounded bg-gray-100 px-2 py-0.5 text-xs font-medium ${st.classe}`}>{st.rotulo}</span>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-gray-700">
+                    <span>Questionário: <strong>{nomeQuestionario.get(av.idquestionario) ?? "—"}</strong>{rascunho && semPerguntas && <span className="text-red-700"> (sem perguntas)</span>}</span>
+                    <span>Prazo: <strong>{dataBR(av.prazo)}</strong></span>
+                    <span>PPF: <strong>{av.gerarppf ? "gera ao concluir o APF" : "não gera"}</strong></span>
+                    <span>{total} {total === 1 ? "avaliação gerada" : "avaliações geradas"}</span>
+                    <span>{totalRespostas} {totalRespostas === 1 ? "resposta" : "respostas"}</span>
+                    {av.datageracao && <span>Aberta em <strong>{dataBR(av.datageracao.slice(0, 10))}</strong></span>}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {rascunho && (
+                    <details className="relative text-sm">
+                      <summary className={botaoIcone} title="Editar avaliação" aria-label="Editar avaliação"><IconeEditar className="icone-acao" /></summary>
+                      <div className="absolute right-0 z-10 mt-1 w-[min(36rem,calc(100vw-3rem))] rounded border border-gray-200 bg-white p-3 shadow-lg">
+                        <form action={salvarAvaliacao} className="grid gap-2 text-gray-900 sm:grid-cols-2">
+                          <input type="hidden" name="idavaliacao" value={av.idavaliacao} />
+                          <Campos valores={av} questionarios={questionarios} />
+                          <div className="sm:col-span-2"><button className={btn}><IconeSalvar />Salvar</button></div>
+                        </form>
                       </div>
-                    </form>
-                  </details>
-                )}
-                {!rascunho && (
-                  <details className="text-sm text-gray-900">
-                    <summary className="cursor-pointer list-none rounded bg-white px-2.5 py-1 text-xs font-semibold text-azul hover:bg-blue-50 [&::-webkit-details-marker]:hidden">Editar PPF</summary>
-                    <form action={alternarPpf} className="mt-1 rounded bg-white p-2 text-gray-900">
-                      <input type="hidden" name="idavaliacao" value={av.idavaliacao} />
-                      <label className="flex items-center gap-2">
-                        <input name="gerarppf" type="checkbox" defaultChecked={av.gerarppf} />
-                        Gerar PPF quando o APF concluir a avaliação
-                      </label>
-                      <button className={`${btn} mt-2`}>Salvar</button>
-                    </form>
-                  </details>
-                )}
-                <div className="flex flex-wrap items-center gap-2">
+                    </details>
+                  )}
+                  {!rascunho && (
+                    <details className="relative text-sm">
+                      <summary className={botaoIcone} title="Editar PPF" aria-label="Editar PPF"><IconeEditar className="icone-acao" /></summary>
+                      <div className="absolute right-0 z-10 mt-1 w-72 rounded border border-gray-200 bg-white p-3 shadow-lg">
+                        <form action={alternarPpf} className="text-gray-900">
+                          <input type="hidden" name="idavaliacao" value={av.idavaliacao} />
+                          <label className="flex items-center gap-2">
+                            <input name="gerarppf" type="checkbox" defaultChecked={av.gerarppf} />
+                            Gerar PPF quando o APF concluir a avaliação
+                          </label>
+                          <button className={`${btn} mt-2`}><IconeSalvar />Salvar</button>
+                        </form>
+                      </div>
+                    </details>
+                  )}
                   {!rascunho && (
                     <ConfirmarCancelamento
                       idavaliacao={av.idavaliacao}
@@ -195,66 +211,32 @@ export default async function Avaliacoes({
                     />
                   )}
                   {totalRespostas === 0 ? (
-                    <div className="rounded bg-white px-2 py-1">
-                      <ConfirmarExclusao
-                        idavaliacao={av.idavaliacao}
-                        descricao={av.descricao}
-                        participantes={total}
-                      />
-                    </div>
+                    <ConfirmarExclusao
+                      idavaliacao={av.idavaliacao}
+                      descricao={av.descricao}
+                      participantes={total}
+                    />
                   ) : (
-                    <span className="rounded bg-white px-2 py-1 text-xs text-gray-600">
-                      Excluir indisponível: já tem{" "}
-                      {totalRespostas === 1 ? "1 resposta" : `${totalRespostas} respostas`}
-                    </span>
+                    <span className="text-xs text-gray-500">Exclusão indisponível: já tem {totalRespostas === 1 ? "1 resposta" : `${totalRespostas} respostas`}</span>
                   )}
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 p-3 text-sm text-gray-700">
-                <span>
-                  Questionário: <strong>{nomeQuestionario.get(av.idquestionario) ?? "—"}</strong>
-                  {rascunho && (perguntasPorQuestionario.get(av.idquestionario) ?? 0) === 0 && (
-                    <span className="text-red-700"> (sem perguntas)</span>
-                  )}
-                </span>
-                <span>
-                  Prazo: <strong>{dataBR(av.prazo)}</strong>
-                </span>
-                <span>
-                  PPF: <strong>{av.gerarppf ? "gera ao concluir o APF" : "não gera"}</strong>
-                </span>
-                <span>
-                  {total} {total === 1 ? "avaliação gerada" : "avaliações geradas"}
-                </span>
-                <span>
-                  {totalRespostas} {totalRespostas === 1 ? "resposta" : "respostas"}
-                </span>
-                {av.datageracao && (
-                  <span>
-                    Aberta em <strong>{dataBR(av.datageracao.slice(0, 10))}</strong>
-                  </span>
-                )}
-                {av.status !== "finalizada" &&
-                  ((perguntasPorQuestionario.get(av.idquestionario) ?? 0) === 0 ? (
-                    <div className="ml-auto text-right">
-                      <span className="cursor-not-allowed rounded border border-gray-300 px-2 py-1 text-xs text-gray-400">
-                        Gerar avaliações
-                      </span>
-                      <p className="mt-1 max-w-72 text-xs text-red-700">
-                        O questionário escolhido não tem perguntas. Cadastre as perguntas em Questionário antes de
-                        gerar.
-                      </p>
+              {av.status !== "finalizada" && (
+                <div className="border-t border-gray-100 bg-gray-50/40 px-4 py-3">
+                  {semPerguntas ? (
+                    <div>
+                      <span className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg bg-gray-200 px-3 py-2 text-sm font-medium text-gray-500">Gerar avaliações</span>
+                      <p className="mt-1 text-xs text-red-700">O questionário escolhido não tem perguntas. Cadastre as perguntas em Questionário antes de gerar.</p>
                     </div>
                   ) : (
-                    <Link
-                      href={`/avaliacoes/${av.idavaliacao}/gerar`}
-                      className="ml-auto rounded border border-azul px-2 py-1 text-xs font-medium text-azul hover:bg-azul/10"
-                    >
+                    <Link href={`/avaliacoes/${av.idavaliacao}/gerar`} className={botaoCompacto}>
+                      <IconeAdicionar />
                       {rascunho ? "Gerar avaliações" : "Incluir novos adultos"}
                     </Link>
-                  ))}
-              </div>
+                  )}
+                </div>
+              )}
             </section>
           );
         })}

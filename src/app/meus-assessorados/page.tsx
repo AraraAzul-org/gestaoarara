@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
+import { botaoCompacto, IconeAbrir } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -31,25 +32,23 @@ export default async function MeusAssessorados() {
           Os adultos que você assessora. Clique em um nome para ver as avaliações, o andamento e as notas.
         </p>
 
-        <section className="mt-6 overflow-hidden rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white shadow-sm">
+                <section className="mt-6 overflow-hidden rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white shadow-sm">
           {!pessoas.length ? (
             <p className="px-4 py-4 text-sm text-gray-600">
               Nenhum adulto está vinculado a você como APF. O vínculo é definido no cadastro do adulto, no campo
-              “APF (assessor pessoal de formação)”.
+              &quot;APF (assessor pessoal de formação)&quot;.
             </p>
           ) : (
             <ul className="divide-y divide-gray-100">
               {pessoas.map((p) => (
-                <li key={p.idusuario}>
-                  <Link
-                    href={`/meus-assessorados/${p.idusuario}`}
-                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 text-sm hover:bg-azul/5"
-                  >
-                    <span className="min-w-0">
-                      <span className="font-medium text-azul underline">{p.nome}</span>{" "}
-                      <span className="text-gray-500">({p.linha})</span>
-                    </span>
-                    <span className="text-xs text-gray-500">Ver avaliações →</span>
+                <li key={p.idusuario} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 text-sm">
+                  <span className="min-w-0 text-gray-800">
+                    <span className="font-medium">{p.nome}</span>{" "}
+                    <span className="text-gray-500">({p.linha})</span>
+                  </span>
+                  <Link href={`/meus-assessorados/${p.idusuario}`} className={botaoCompacto}>
+                    <IconeAbrir />
+                    Avaliações
                   </Link>
                 </li>
               ))}

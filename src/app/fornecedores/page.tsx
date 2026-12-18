@@ -14,7 +14,6 @@ import {
   IconeEditar,
   IconeExcluir,
   IconeLimpar,
-  IconeVoltar,
 } from "@/components/Botoes";
 
 export const instant = false;
@@ -49,10 +48,6 @@ export default async function Fornecedores({
               Cadastro de quem presta serviços, fornece materiais ou faz locações para o grupo.
             </p>
           </div>
-          <Link href="/" className={botaoCompacto}>
-            <IconeVoltar />
-            Voltar
-          </Link>
         </div>
 
         {params.erro && (

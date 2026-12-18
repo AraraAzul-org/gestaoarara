@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { desativarProduto, salvarProduto } from "./actions";
+import { ProdutoDesativar } from "./ProdutoDesativar";
 import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
@@ -187,18 +188,7 @@ export default async function ProdutosPage({
                         <IconeEditar className="icone-acao" />
                       </Link>
                       {p.status === "A" && Number(p.quant_estoque) === 0 && (
-                        <details className="relative">
-                          <summary className={botaoIcone} title="Desativar" aria-label={`Desativar ${p.descricao}`}>
-                            <IconeExcluir className="icone-acao" />
-                          </summary>
-                          <div className="absolute right-0 z-10 mt-1 w-60 rounded border border-gray-200 bg-white p-3 text-xs text-gray-700 shadow-lg">
-                            <p>Desativar <strong>{p.descricao}</strong>? O produto n?o aparecer? para novos pedidos.</p>
-                            <form action={desativarProduto} className="mt-2">
-                              <input type="hidden" name="id" value={p.id_produto} />
-                              <button className={botaoCompacto}><IconeExcluir />Desativar</button>
-                            </form>
-                          </div>
-                        </details>
+                        <ProdutoDesativar id={p.id_produto} nome={p.descricao} action={desativarProduto} />
                       )}
                     </div>
                   </td>

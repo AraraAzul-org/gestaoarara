@@ -81,20 +81,20 @@ export async function salvarProduto(f: FormData) {
 export async function desativarProduto(f: FormData) {
   const supabase = await autorizado();
   const id = Number(f.get("id") ?? 0);
-  if (!Number.isInteger(id) || id <= 0) voltar("erro", "Produto inv?lido.");
+  if (!Number.isInteger(id) || id <= 0) voltar("erro", "Produto inválido.");
 
   const { data: produto, error: erroBusca } = await supabase
     .from("produto")
     .select("id_produto, quant_estoque, status")
     .eq("id_produto", id)
     .maybeSingle();
-  if (erroBusca || !produto) voltar("erro", "Produto n?o encontrado.");
-  if (produto.status !== "A") voltar("erro", "Este produto j? est? inativo.");
+  if (erroBusca || !produto) voltar("erro", "Produto não encontrado.");
+  if (produto.status !== "A") voltar("erro", "Este produto já está inativo.");
   if (Number(produto.quant_estoque ?? 0) > 0) {
-    voltar("erro", "S? ? poss?vel desativar produto sem estoque.");
+    voltar("erro", "Só é possível desativar produto sem estoque.");
   }
 
   const { error } = await supabase.from("produto").update({ status: "I" }).eq("id_produto", id);
-  if (error) voltar("erro", "N?o foi poss?vel desativar o produto.");
+  if (error) voltar("erro", "Não foi possível desativar o produto.");
   voltar("ok", "Produto desativado.");
 }

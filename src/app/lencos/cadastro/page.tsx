@@ -3,12 +3,11 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
-import { Voltar } from "@/components/Voltar";
 import { FormLenco } from "@/components/FormLenco";
 import { criarLenco } from "../actions";
 import { dataBR } from "@/lib/data";
 import type { Lenco } from "@/lib/lencos";
-import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
+import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 
@@ -37,7 +36,6 @@ export default async function CadastrarLenco({
   return (
     <Shell>
       <main className="w-full p-4">
-        <Voltar href="/" />
         <h1 className="mt-2 text-xl font-semibold text-azul">Cadastrar lenço</h1>
         <p className="mt-1 text-sm text-gray-600">
           Preencha os dados da troca e envie as fotos do lenço e da entrega.
@@ -77,7 +75,7 @@ export default async function CadastrarLenco({
                     <td className="p-2">{txt(lenco.nomeescoteiroarara)}</td>
                     <td className="p-2">{txt(lenco.nomeatividade)}</td>
                     <td className="p-2">
-                      <Link href={`/lencos/${lenco.idlenco}`} className={botaoIcone} title="Editar" aria-label={`Editar len?o ${lenco.numero ?? lenco.idlenco}`}><IconeEditar className="icone-acao" /></Link>
+                      <Link href={`/lencos/${lenco.idlenco}`} className={botaoIcone} title="Editar" aria-label={`Editar lenço ${lenco.numero ?? lenco.idlenco}`}><IconeEditar className="icone-acao" /></Link>
                     </td>
                   </tr>
                 ))

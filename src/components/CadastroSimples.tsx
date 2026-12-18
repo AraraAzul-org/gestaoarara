@@ -147,7 +147,8 @@ export async function CadastroSimples({
   if (cfg.campos.some((c) => c.tipo === "imagem")) {
     colunas.push("logo_tipo", "logo_url");
   }
-  const { data } = await supabase.from(tabela).select(colunas.join(",")).order(cfg.chave);
+  const ordem = tabela === "categoria" ? "descricao" : cfg.chave;
+  const { data } = await supabase.from(tabela).select(colunas.join(",")).order(ordem, { ascending: true });
   const linhas = ((data ?? []) as unknown) as Record<string, string | number | boolean | null>[];
   const campoNome = cfg.campos.find((c) => c.tipo === "texto")?.nome ?? cfg.chave;
   const linhaEditar = idEditar ? linhas.find((l) => String(l[cfg.chave] ?? "") === idEditar) : undefined;

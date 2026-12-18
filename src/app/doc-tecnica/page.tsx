@@ -152,7 +152,8 @@ export default async function DocumentacaoTecnica() {
               tabelas (<code>campanha</code>, <code>campanha_bloco</code>, <code>campanha_distribuicao</code>);
               <code>campanhas</code> e <code>entregablocos</code> leem por políticas <code>SELECT</code> separadas, e a
               entrega grava por RPCs <code>security definer</code> que checam <code>private.pode_acesso</code>. Assim quem
-              só entrega não altera o cadastro. O Dashboard é o primeiro item da barra lateral; os grupos recolhíveis
+              só entrega não altera o cadastro. A distribuição (retirada/acerto/entrega avulsa) só é aceita com a
+              campanha <strong>iniciada</strong> (bloqueada em rascunho ou finalizada). O Dashboard é o primeiro item da barra lateral; os grupos recolhíveis
               vêm em seguida, na ordem <code>Avaliação</code>, <code>Cadastros</code> e <code>Log</code>. A chave{" "}
               <code>logbackup</code> protege a tela e a leitura de <code>public.log_backup</code>, enquanto a gravação
               fica restrita à RPC <code>registrar_log_backup</code>.
@@ -249,6 +250,7 @@ export default async function DocumentacaoTecnica() {
             <code>gerar_ppf</code>, <code>criar_campanha</code>, <code>atualizar_campanha</code>,{" "}
             <code>criar_bloco</code>, <code>salvar_bloco</code>, <code>excluir_bloco</code>,{" "}
             <code>registrar_retirada</code>, <code>registrar_acerto</code>,{" "}
+            <code>registrar_entrega_avulsa</code>, <code>registrar_acerto_avulso</code>,{" "}
             <code>pessoas_para_entrega</code> e <code>registrar_log_backup</code>.
           </p>
         </Secao>

@@ -385,6 +385,12 @@ export default async function Ajuda() {
               situação <strong>Aguardando</strong> indica entrega registrada e ainda não acertada.
             </li>
             <li>
+              <strong>Quando pode distribuir:</strong> Retirar/Acertar/Registrar entrega só é
+              permitido quando a campanha está com status <strong>iniciada</strong>. Com campanha em{" "}
+              <strong>rascunho</strong> (antes de iniciar) ou <strong>finalizada</strong>, a
+              distribuição fica bloqueada.
+            </li>
+            <li>
               <strong>Entrega de blocos (tela própria):</strong> escolha a campanha no seletor. No modo
               Bloco, para cada bloco use <strong>Retirar</strong> ou <strong>Acertar</strong>. No modo
               Ingresso, use <strong>Registrar entrega</strong> e depois <strong>Acertar</strong> nas

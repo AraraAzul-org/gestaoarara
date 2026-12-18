@@ -29,9 +29,30 @@ function inteiro(f: FormData, campo: string): number {
   return Number(String(f.get(campo) ?? "").trim());
 }
 
+async function exigeCampanhaIniciada(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  idcampanha: number,
+) {
+  const { data: campanha } = await supabase
+    .from("campanha")
+    .select("status")
+    .eq("idcampanha", idcampanha)
+    .maybeSingle();
+  if (campanha?.status !== "iniciada") {
+    const mensagem =
+      campanha?.status === "rascunho"
+        ? "Inicie a campanha antes de distribuir blocos ou bilhetes."
+        : campanha?.status === "finalizada"
+          ? "Campanha finalizada: não é possível distribuir blocos ou bilhetes."
+          : "Só é possível distribuir blocos ou bilhetes com a campanha iniciada.";
+    voltar(idcampanha, "erro", mensagem);
+  }
+}
+
 export async function registrarRetirada(f: FormData) {
   const supabase = await autorizado();
   const idcampanha = inteiro(f, "idcampanha");
+  await exigeCampanhaIniciada(supabase, idcampanha);
   const idbloco = inteiro(f, "idbloco");
   const idpessoa = inteiro(f, "idpessoa");
   const tipo = String(f.get("tipo") ?? "").trim() as TipoPessoa;
@@ -63,6 +84,7 @@ export async function registrarRetirada(f: FormData) {
 export async function registrarAcerto(f: FormData) {
   const supabase = await autorizado();
   const idcampanha = inteiro(f, "idcampanha");
+  await exigeCampanhaIniciada(supabase, idcampanha);
   const idbloco = inteiro(f, "idbloco");
   const iddistribuicao = inteiro(f, "iddistribuicao");
   const quantvendida = inteiro(f, "quantvendida");
@@ -99,6 +121,7 @@ export async function registrarAcerto(f: FormData) {
 export async function registrarEntregaAvulsa(f: FormData) {
   const supabase = await autorizado();
   const idcampanha = inteiro(f, "idcampanha");
+  await exigeCampanhaIniciada(supabase, idcampanha);
   const idpessoa = inteiro(f, "idpessoa");
   const tipo = String(f.get("tipo") ?? "").trim() as TipoPessoa;
   const descricao = String(f.get("descricao") ?? "").trim().slice(0, 200);

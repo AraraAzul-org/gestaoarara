@@ -4,6 +4,20 @@
 // primeiro e os grupos recolhíveis seguem em Avaliação, Cadastros, Campanha, Lista de Espera, Assinaturas, Loja e Log.
 export const MENU_GRUPOS = ["Avaliação", "Cadastros", "Campanha", "Lista de Espera", "Assinaturas", "Loja", "Log", "Geral"] as const;
 
+// Grupos recolhíveis, na ordem fixa pedida pelo usuário. Usados pelo menu
+// desktop e pela folha do celular.
+export const GRUPOS_RECOLHEIS = ["Avaliação", "Cadastros", "Campanha", "Lista de Espera", "Assinaturas", "Loja", "Log"] as const;
+
+export const IDS_GRUPO: Record<string, string> = {
+  "Avaliação": "avaliacao",
+  Log: "log",
+  Cadastros: "cadastros",
+  Campanha: "campanha",
+  "Lista de Espera": "lista-espera",
+  Assinaturas: "assinaturas",
+  Loja: "loja",
+};
+
 export type ItemMenu = {
   chave: string;
   rotulo: string;

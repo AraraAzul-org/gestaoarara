@@ -3,20 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ITENS_MENU, itensMenuOrdenados, type ItemMenu } from "@/lib/menu";
-
-// Grupos recolhíveis, na ordem fixa pedida pelo usuário. O Dashboard fica
-// como primeiro item isolado e os demais itens de "Geral" vêm depois dos grupos.
-const GRUPOS_RECOLHEIS = ["Avaliação", "Cadastros", "Campanha", "Lista de Espera", "Assinaturas", "Loja", "Log"] as const;
-const IDS_GRUPO: Record<string, string> = {
-  "Avaliação": "avaliacao",
-  Log: "log",
-  Cadastros: "cadastros",
-  Campanha: "campanha",
-  "Lista de Espera": "lista-espera",
-  Assinaturas: "assinaturas",
-  Loja: "loja",
-};
+import {
+  GRUPOS_RECOLHEIS,
+  IDS_GRUPO,
+  ITENS_MENU,
+  itensMenuOrdenados,
+  type ItemMenu,
+} from "@/lib/menu";
+import { MenuMobile } from "@/components/MenuMobile";
 
 export function MenuItens({ acessos }: { acessos: string[] }) {
   const caminho = usePathname();
@@ -114,15 +108,27 @@ export function MenuItens({ acessos }: { acessos: string[] }) {
   );
 
   return (
-    <nav className="flex gap-1 overflow-x-auto border-b border-azul-escuro bg-azul p-2 md:w-60 md:shrink-0 md:flex-col md:overflow-visible md:border-b-0 md:border-r md:p-3">
-      <div className="flex gap-1 md:mt-2 md:flex-col md:gap-0.5">
-        {dashboard && ligacao(dashboard)}
-        {grupos.map((grupo) => blocoGrupo(grupo))}
-        {itensSoltos.map((item) => ligacao(item))}
-      </div>
-      {!liberados.length && (
-        <span className="px-3 py-2 text-sm text-white/80">Nenhum menu liberado.</span>
-      )}
-    </nav>
+    <>
+      {/* No celular o menu passa a ser a barra inferior + folha (MenuMobile). */}
+      <nav className="hidden gap-1 overflow-x-auto border-b border-azul-escuro bg-azul p-2 md:flex md:w-60 md:shrink-0 md:flex-col md:overflow-visible md:border-b-0 md:border-r md:p-3">
+        <div className="flex gap-1 md:mt-2 md:flex-col md:gap-0.5">
+          {dashboard && ligacao(dashboard)}
+          {grupos.map((grupo) => blocoGrupo(grupo))}
+          {itensSoltos.map((item) => ligacao(item))}
+        </div>
+        {!liberados.length && (
+          <span className="px-3 py-2 text-sm text-white/80">Nenhum menu liberado.</span>
+        )}
+      </nav>
+      <MenuMobile
+        liberados={liberados}
+        dashboard={dashboard}
+        grupos={grupos}
+        itensSoltos={itensSoltos}
+        ativo={ativo}
+        abertoGrupo={aberto}
+        alternarGrupo={alternar}
+      />
+    </>
   );
 }

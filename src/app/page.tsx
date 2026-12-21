@@ -568,30 +568,37 @@ export default async function Home() {
               {!estoquePorCategoria.length ? (
                 <p className="text-sm text-gray-500">Nenhum produto cadastrado na loja.</p>
               ) : (
-                <>
-                  <div role="img" aria-label={`Gráfico de barras do estoque por categoria, total de ${moedaBR(totalEstoque)}`} className="mt-2 flex items-end justify-around gap-2 sm:gap-6">
-                    {estoquePorCategoria.map((item, indice) => {
-                      const maior = Math.max(1, ...estoquePorCategoria.map((i) => i.valor));
-                      const alturaMaxima = 160;
-                      const altura = item.valor === 0 ? 3 : Math.max(8, Math.round((item.valor / maior) * alturaMaxima));
-                      const cores = ["bg-sky-500", "bg-amber-500", "bg-emerald-600", "bg-indigo-500", "bg-rose-500", "bg-gray-400"];
+                <div
+                  role="img"
+                  aria-label={`Gr?fico de barras do estoque por categoria, total de ${moedaBR(totalEstoque)}`}
+                  className="mt-1 space-y-3"
+                >
+                  {(() => {
+                    const maior = Math.max(1, ...estoquePorCategoria.map((i) => i.valor));
+                    const cores = ["bg-sky-500", "bg-amber-500", "bg-emerald-600", "bg-indigo-500", "bg-rose-500", "bg-gray-400"];
+                    return estoquePorCategoria.map((item, indice) => {
+                      const largura = item.valor === 0 ? 0 : Math.max(2, Math.round((item.valor / maior) * 100));
                       return (
-                        <div key={item.categoria} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1">
-                          <span className="text-sm font-semibold text-gray-900">{moedaBR(item.valor)}</span>
-                          <div style={{ height: `${altura}px` }} title={`${item.categoria}: ${moedaBR(item.valor)} (${item.quantidade} itens)`} className={`w-full max-w-16 rounded-t ${cores[indice % cores.length]} ${item.valor === 0 ? "opacity-20" : ""}`} />
+                        <div key={item.categoria} className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_auto] items-center gap-3 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto]">
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-semibold text-gray-800" title={item.categoria}>{item.categoria}</p>
+                            <p className="text-[10px] text-gray-500">{item.quantidade} un.</p>
+                          </div>
+                          <div className="h-4 overflow-hidden rounded-full bg-gray-100">
+                            <div
+                              className={`h-full rounded-full ${cores[indice % cores.length]} ${item.valor === 0 ? "opacity-20" : ""}`}
+                              style={{ width: `${largura}%` }}
+                              title={`${item.categoria}: ${moedaBR(item.valor)} (${item.quantidade} itens)`}
+                            />
+                          </div>
+                          <span className="whitespace-nowrap text-right text-xs font-semibold text-gray-900 sm:text-sm">
+                            {moedaBR(item.valor)}
+                          </span>
                         </div>
                       );
-                    })}
-                  </div>
-                  <div className="mt-2 flex justify-around gap-2 border-t border-gray-200 pt-3 sm:gap-6">
-                    {estoquePorCategoria.map((item) => (
-                      <div key={item.categoria} className="min-w-0 flex-1 text-center">
-                        <p className="text-xs font-semibold text-gray-800">{item.categoria}</p>
-                        <p className="text-[10px] text-gray-500">{item.quantidade} un.</p>
-                      </div>
-                    ))}
-                  </div>
-                </>
+                    });
+                  })()}
+                </div>
               )}
             </div>
           </section>

@@ -50,13 +50,17 @@ export function FormPedidoLoja({
   const info = new Map(produtos.map((p) => [p.id, p]));
 
   // Busca por palavras no nome do produto e na categoria (sem acento).
+  // Só lista produtos quando o usuário digitar uma pesquisa.
   const termos = semAcento(busca.trim()).split(/\s+/).filter(Boolean);
-  const encontrados = produtos
-    .filter((p) => p.status === "A" && !itens.some((i) => i.id_produto === p.id))
-    .filter((p) => {
-      const alvo = semAcento(`${p.categoria} ${p.descricao}`);
-      return termos.every((t) => alvo.includes(t));
-    });
+  const encontrados =
+    termos.length === 0
+      ? []
+      : produtos
+          .filter((p) => p.status === "A" && !itens.some((i) => i.id_produto === p.id))
+          .filter((p) => {
+            const alvo = semAcento(`${p.categoria} ${p.descricao}`);
+            return termos.every((t) => alvo.includes(t));
+          });
   const resultados = encontrados.slice(0, 50);
 
   function adicionar(id: number) {
@@ -140,7 +144,7 @@ export function FormPedidoLoja({
         </div>
         <p className="mt-1 text-xs text-gray-600">
           A busca encontra palavras no <strong>nome do produto</strong> e na <strong>categoria</strong>, ignorando
-          acentos. A categoria aparece em cada linha para diferenciar produtos com o mesmo nome.
+          acentos. Digite para listar os produtos. A categoria aparece em cada linha para diferenciar produtos com o mesmo nome.
         </p>
 
         <div className="mt-3 overflow-x-auto rounded border border-gray-200">
@@ -203,7 +207,9 @@ export function FormPedidoLoja({
               {!resultados.length && (
                 <tr>
                   <td className="px-3 py-4 text-gray-500" colSpan={7}>
-                    Nenhum produto encontrado{busca ? ` para “${busca}”` : ""}.
+                    {termos.length === 0
+                      ? "Digite na pesquisa para listar produtos."
+                      : `Nenhum produto encontrado para “${busca}”.`}
                   </td>
                 </tr>
               )}
@@ -211,8 +217,13 @@ export function FormPedidoLoja({
           </table>
         </div>
         <p className="mt-1 text-xs text-gray-600">
-          {encontrados.length} produto(s) encontrado(s)
-          {encontrados.length > resultados.length ? ` — mostrando os ${resultados.length} primeiros; refine a busca.` : "."}
+          {termos.length === 0
+            ? "Nenhum produto listado. Informe um termo de pesquisa."
+            : `${encontrados.length} produto(s) encontrado(s)${
+                encontrados.length > resultados.length
+                  ? ` — mostrando os ${resultados.length} primeiros; refine a busca.`
+                  : "."
+              }`}
         </p>
       </div>
 

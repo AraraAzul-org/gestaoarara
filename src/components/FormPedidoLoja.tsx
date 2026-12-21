@@ -147,44 +147,39 @@ export function FormPedidoLoja({
           acentos. Digite para listar os produtos. A categoria aparece em cada linha para diferenciar produtos com o mesmo nome.
         </p>
 
-        <div className="mt-3 overflow-x-auto rounded border border-gray-200">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 text-left text-gray-700">
-              <tr>
-                <th className="px-3 py-2">Imagem</th>
-                <th className="px-3 py-2">Produto</th>
-                <th className="px-3 py-2">Categoria</th>
-                <th className="px-3 py-2">Preço</th>
-                <th className="px-3 py-2">Estoque</th>
-                <th className="px-3 py-2">Qtd.</th>
-                <th className="px-3 py-2"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {resultados.map((p) => (
-                <tr key={p.id} className="border-t align-middle">
-                  <td className="px-3 py-2">
-                    {p.tem_imagem ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={`/api/loja/produto/${p.id}/imagem`}
-                        alt=""
-                        loading="lazy"
-                        className="h-9 w-9 rounded border border-gray-200 bg-white object-contain p-0.5"
-                      />
-                    ) : (
-                      <span className="text-xs text-gray-400">—</span>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 font-medium text-gray-900">{p.descricao}</td>
-                  <td className="px-3 py-2">
-                    <span className="inline-block rounded-full bg-[#EEF2FF] px-2 py-0.5 text-xs font-medium text-azul">
-                      {p.categoria}
+        <div className="mt-3 overflow-hidden rounded border border-gray-200">
+          {/* Mobile: 2 linhas por produto, sem rolagem lateral */}
+          <div className="md:hidden">
+            {resultados.map((p) => (
+              <div key={p.id} className="border-t p-3 first:border-t-0">
+                <div className="flex items-start gap-3">
+                  {p.tem_imagem ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={`/api/loja/produto/${p.id}/imagem`}
+                      alt=""
+                      loading="lazy"
+                      className="h-11 w-11 shrink-0 rounded border border-gray-200 bg-white object-contain p-0.5"
+                    />
+                  ) : (
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-gray-200 bg-gray-50 text-[10px] text-gray-400">
+                      sem foto
                     </span>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">{moeda(p.preco)}</td>
-                  <td className="px-3 py-2">{p.quant_estoque}</td>
-                  <td className="px-3 py-2">
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-gray-900">{p.descricao}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">
+                      <span className="inline-block rounded-full bg-[#EEF2FF] px-2 py-0.5 font-medium text-azul">
+                        {p.categoria}
+                      </span>
+                      <span className="font-semibold text-gray-900">{moeda(p.preco)}</span>
+                      <span>Estoque: {p.quant_estoque}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center justify-end gap-2">
+                  <label className="flex items-center gap-2 text-xs text-gray-600">
+                    <span>Qtd.</span>
                     <input
                       type="number"
                       min={1}
@@ -195,26 +190,93 @@ export function FormPedidoLoja({
                       }
                       className={`${campo} w-20`}
                     />
-                  </td>
-                  <td className="px-3 py-2">
-                    <button type="button" onClick={() => adicionar(p.id)} className={botaoCompacto}>
-                      <IconeAdicionar />
-                      Adicionar
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {!resultados.length && (
+                  </label>
+                  <button type="button" onClick={() => adicionar(p.id)} className={botaoCompacto}>
+                    <IconeAdicionar />
+                    Adicionar
+                  </button>
+                </div>
+              </div>
+            ))}
+            {!resultados.length && (
+              <p className="px-3 py-4 text-sm text-gray-500">
+                {termos.length === 0
+                  ? "Digite na pesquisa para listar produtos."
+                  : `Nenhum produto encontrado para “${busca}”.`}
+              </p>
+            )}
+          </div>
+
+          {/* Desktop: tabela */}
+          <div className="hidden overflow-x-auto md:block">
+            <table className="min-w-full text-sm">
+              <thead className="bg-gray-50 text-left text-gray-700">
                 <tr>
-                  <td className="px-3 py-4 text-gray-500" colSpan={7}>
-                    {termos.length === 0
-                      ? "Digite na pesquisa para listar produtos."
-                      : `Nenhum produto encontrado para “${busca}”.`}
-                  </td>
+                  <th className="px-3 py-2">Imagem</th>
+                  <th className="px-3 py-2">Produto</th>
+                  <th className="px-3 py-2">Categoria</th>
+                  <th className="px-3 py-2">Preço</th>
+                  <th className="px-3 py-2">Estoque</th>
+                  <th className="px-3 py-2">Qtd.</th>
+                  <th className="px-3 py-2"></th>
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {resultados.map((p) => (
+                  <tr key={p.id} className="border-t align-middle">
+                    <td className="px-3 py-2">
+                      {p.tem_imagem ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={`/api/loja/produto/${p.id}/imagem`}
+                          alt=""
+                          loading="lazy"
+                          className="h-9 w-9 rounded border border-gray-200 bg-white object-contain p-0.5"
+                        />
+                      ) : (
+                        <span className="text-xs text-gray-400">—</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 font-medium text-gray-900">{p.descricao}</td>
+                    <td className="px-3 py-2">
+                      <span className="inline-block rounded-full bg-[#EEF2FF] px-2 py-0.5 text-xs font-medium text-azul">
+                        {p.categoria}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap">{moeda(p.preco)}</td>
+                    <td className="px-3 py-2">{p.quant_estoque}</td>
+                    <td className="px-3 py-2">
+                      <input
+                        type="number"
+                        min={1}
+                        step={1}
+                        value={quantidades[p.id] ?? 1}
+                        onChange={(e) =>
+                          setQuantidades((prev) => ({ ...prev, [p.id]: Number(e.target.value) }))
+                        }
+                        className={`${campo} w-20`}
+                      />
+                    </td>
+                    <td className="px-3 py-2">
+                      <button type="button" onClick={() => adicionar(p.id)} className={botaoCompacto}>
+                        <IconeAdicionar />
+                        Adicionar
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {!resultados.length && (
+                  <tr>
+                    <td className="px-3 py-4 text-gray-500" colSpan={7}>
+                      {termos.length === 0
+                        ? "Digite na pesquisa para listar produtos."
+                        : `Nenhum produto encontrado para “${busca}”.`}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
         <p className="mt-1 text-xs text-gray-600">
           {termos.length === 0

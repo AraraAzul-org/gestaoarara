@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { GRUPOS_RECOLHEIS, IDS_GRUPO, type ItemMenu } from "@/lib/menu";
 
@@ -67,6 +68,9 @@ type ConfigAtalho = {
   icone: string;
   chaves: string[];
   grupo?: string;
+  imagem?: string;
+  neutro?: boolean;
+  classeIcone?: string;
 };
 
 const ATALHOS: ConfigAtalho[] = [
@@ -85,11 +89,18 @@ const ATALHOS: ConfigAtalho[] = [
   },
   {
     rotulo: "Campanha",
-    icone: "◔",
+    icone: "R$",
     chaves: ["campanhas", "campanha"],
     grupo: "Campanha",
+    neutro: true,
+    classeIcone: "text-[13px] font-semibold",
   },
-  { rotulo: "Promessas", icone: "✍", chaves: ["promessas"] },
+  {
+    rotulo: "Promessas",
+    icone: "",
+    imagem: "/icone-promessas.png",
+    chaves: ["promessas"],
+  },
 ];
 
 const itemBase = "whitespace-nowrap rounded-lg px-3 py-2 text-sm";
@@ -239,9 +250,19 @@ export function MenuMobile({
                 aria-hidden="true"
                 className={`flex h-7 min-w-9 items-center justify-center rounded-lg px-2 text-lg leading-none ${
                   atual ? "bg-azul/10" : ""
-                }`}
+                } ${atalho.neutro ? "text-gray-600" : ""}`}
               >
-                {atalho.icone}
+                {atalho.imagem ? (
+                  <Image
+                    src={atalho.imagem}
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="object-contain"
+                  />
+                ) : (
+                  <span className={atalho.classeIcone}>{atalho.icone}</span>
+                )}
               </span>
               <span>{atalho.rotulo}</span>
             </Link>

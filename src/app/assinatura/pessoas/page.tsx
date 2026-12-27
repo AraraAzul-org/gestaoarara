@@ -281,11 +281,7 @@ export default async function PessoasAssinaturaPage({
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-1.5">
                       <Link
-                        href={`/assinatura/pessoas?${new URLSearchParams({
-                          ...(tipoSelecionado > 0 ? { tipo: String(tipoSelecionado) } : {}),
-                          ...(termo ? { q: termo } : {}),
-                          editar: String(p.id),
-                        }).toString()}`}
+                        href={`/assinatura/pessoas?editar=${p.id}`}
                         className={botaoIcone}
                         title={`Editar ${p.nome}`}
                         aria-label={`Editar ${p.nome}`}

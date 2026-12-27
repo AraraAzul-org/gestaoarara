@@ -147,7 +147,7 @@ export function FormTemplateAssinatura({
                   <th className="px-3 py-2">Tipo</th>
                   <th className="px-3 py-2">Pessoa / Tipo de pessoa</th>
                   <th className="px-3 py-2">Qtd.</th>
-                  <th className="px-3 py-2">R?tulo (opcional)</th>
+                  <th className="px-3 py-2">Rótulo (opcional)</th>
                   <th className="px-3 py-2">Obrig.</th>
                   <th className="px-3 py-2">A??o</th>
                 </tr>
@@ -215,7 +215,7 @@ export function FormTemplateAssinatura({
                       <input name="sig_quantidade" type="number" min={1} value={l.quantidade} onChange={(e) => mudar(i, { quantidade: Number(e.target.value) })} className={`${campo} w-20`} />
                     </td>
                     <td className="px-3 py-2">
-                      <input name="sig_rotulo" value={l.rotulo} onChange={(e) => mudar(i, { rotulo: e.target.value })} className={campo} placeholder="Ex.: Respons?vel" />
+                      <input name="sig_rotulo" value={l.rotulo} onChange={(e) => mudar(i, { rotulo: e.target.value })} className={campo} placeholder="Ex.: Responsável" />
                     </td>
                     <td className="px-3 py-2 text-center">
                       <input type="hidden" name="sig_obrigatorio" value={l.obrigatorio ? "true" : "false"} />
@@ -229,7 +229,7 @@ export function FormTemplateAssinatura({
                 {!linhas.length && (
                   <tr>
                     <td className="px-3 py-4 text-gray-500" colSpan={8}>
-                      Nenhum signat?rio definido. Voc? pode salvar o template sem signat?rios e definir depois.
+                      Nenhum signatário definido. Você pode salvar o template sem signatários e definir depois.
                     </td>
                   </tr>
                 )}

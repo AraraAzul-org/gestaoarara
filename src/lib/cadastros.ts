@@ -4,7 +4,7 @@ export type CampoCadastro =
       nome: string;
       rotulo: string;
       tipo: "selecao";
-      // Tabela de onde vÃªm as opÃ§Ãµes do select.
+      // Tabela de onde v?m as op??es do select.
       opcoesTabela: string;
       opcoesChave: string;
       opcoesRotulo: string;
@@ -36,10 +36,10 @@ export const CADASTROS: Record<string, ConfigCadastro> = {
     chave: "idsecao",
     rota: "/secoes",
     chaveMenu: "secoes",
-    titulo: "Se??es",
-    ajuda: "Se??es do grupo escoteiro. Cada se??o deve estar vinculada a um ramo.",
+    titulo: "Seções",
+    ajuda: "Seções do grupo escoteiro. Cada seção deve estar vinculada a um ramo.",
     campos: [
-      { nome: "nome", rotulo: "Nome da se??o", tipo: "texto" },
+      { nome: "nome", rotulo: "Nome da seção", tipo: "texto" },
       {
         nome: "idramo",
         rotulo: "Ramo",
@@ -50,7 +50,7 @@ export const CADASTROS: Record<string, ConfigCadastro> = {
       },
       {
         nome: "idresponsavel",
-        rotulo: "Respons?vel pela se??o",
+        rotulo: "Responsável pela seção",
         tipo: "selecao",
         opcoesTabela: "v_assinatura_pessoa_voluntaria",
         opcoesChave: "idpessoa",
@@ -65,27 +65,26 @@ export const CADASTROS: Record<string, ConfigCadastro> = {
     rota: "/funcoes",
     chaveMenu: "funcoes",
     titulo: "Funções",
-    ajuda: "Funções do adulto no grupo. Funções que avaliam (diretores) podem ver e avaliar todos os adultos do grupo.",
+    ajuda: "Funções do grupo escoteiro (Escotista, Dirigente...).",
     campos: [
-      { nome: "descricao", rotulo: "Descrição", tipo: "texto" },
-      { nome: "avalia", rotulo: "Avalia (diretor)", tipo: "bool" },
+      { nome: "nome", rotulo: "Nome da função", tipo: "texto" },
+      { nome: "ativo", rotulo: "Ativo", tipo: "bool" },
     ],
   },
-  situacao: {
-    chave: "idsituacao",
-    rota: "/situacoes",
-    chaveMenu: "situacoes",
-    titulo: "Situações",
-    ajuda: "Situações da formação do adulto, na ordem em que foram cadastradas.",
-    campos: [{ nome: "situacao", rotulo: "Situação", tipo: "texto" }],
+  tipo_estabelecimento: {
+    chave: "idtipoestabelecimento",
+    rota: "/tipos-estabelecimento",
+    chaveMenu: "tipos_estabelecimento",
+    titulo: "Tipos de estabelecimento",
+    ajuda: "Tipos de fornecedor (padaria, mercado, gráfica...).",
+    campos: [{ nome: "nome", rotulo: "Nome do tipo", tipo: "texto" }],
   },
-  categoria: {
-    chave: "id_categoria",
-    rota: "/loja/categorias",
-    chaveMenu: "loja_categorias",
-    titulo: "Categorias (Loja)",
-    ajuda: "Categorias dos produtos da loja. Não é possível excluir uma categoria com produtos vinculados.",
-    campos: [{ nome: "descricao", rotulo: "Descrição", tipo: "texto" }],
+  tipo_produto: {
+    chave: "idtipoproduto",
+    rota: "/tipos-produto",
+    chaveMenu: "tipos_produto",
+    titulo: "Tipos de produto",
+    ajuda: "Classificação dos produtos (lanche, higiene, papelaria...).",
+    campos: [{ nome: "nome", rotulo: "Nome do tipo", tipo: "texto" }],
   },
 };
-

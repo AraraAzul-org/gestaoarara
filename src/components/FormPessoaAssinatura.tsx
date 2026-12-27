@@ -50,6 +50,8 @@ export function FormPessoaAssinatura({
   situacoes,
   apfs,
   rotuloBotao = "Salvar pessoa",
+  filtroTipo,
+  filtroQ,
 }: {
   action: (formData: FormData) => Promise<void>;
   valores?: PessoaFormValores;
@@ -60,6 +62,8 @@ export function FormPessoaAssinatura({
   situacoes: Opcao[];
   apfs: Opcao[];
   rotuloBotao?: string;
+  filtroTipo?: number;
+  filtroQ?: string;
 }) {
   const [cpf, setCpf] = useState(mascaraCpf(valores?.cpf ?? ""));
   const [idsecao, setIdsecao] = useState(String(valores?.idsecao ?? ""));
@@ -73,6 +77,8 @@ export function FormPessoaAssinatura({
 
   return (
     <form action={action} className="mt-3">
+      {filtroTipo ? <input type="hidden" name="filtro_tipo" value={filtroTipo} /> : null}
+      {filtroQ ? <input type="hidden" name="filtro_q" value={filtroQ} /> : null}
       {valores?.id ? <input type="hidden" name="id" value={valores.id} /> : null}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         <label className="flex flex-col gap-1">

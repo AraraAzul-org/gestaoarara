@@ -1,4 +1,4 @@
-﻿export type CampoCadastro =
+export type CampoCadastro =
   | { nome: string; rotulo: string; tipo: "texto" | "bool" | "imagem"; opcional?: boolean }
   | {
       nome: string;
@@ -36,10 +36,10 @@ export const CADASTROS: Record<string, ConfigCadastro> = {
     chave: "idsecao",
     rota: "/secoes",
     chaveMenu: "secoes",
-    titulo: "Seções",
-    ajuda: "Seções do grupo escoteiro. Cada seção deve estar vinculada a um ramo.",
+    titulo: "Se??es",
+    ajuda: "Se??es do grupo escoteiro. Cada se??o deve estar vinculada a um ramo.",
     campos: [
-      { nome: "nome", rotulo: "Nome da seção", tipo: "texto" },
+      { nome: "nome", rotulo: "Nome da se??o", tipo: "texto" },
       {
         nome: "idramo",
         rotulo: "Ramo",
@@ -47,6 +47,15 @@ export const CADASTROS: Record<string, ConfigCadastro> = {
         opcoesTabela: "ramo",
         opcoesChave: "idramo",
         opcoesRotulo: "nome",
+      },
+      {
+        nome: "idresponsavel",
+        rotulo: "Respons?vel pela se??o",
+        tipo: "selecao",
+        opcoesTabela: "v_assinatura_pessoa_voluntaria",
+        opcoesChave: "idpessoa",
+        opcoesRotulo: "nome",
+        opcional: true,
       },
       { nome: "logo", rotulo: "Imagem", tipo: "imagem", opcional: true },
     ],

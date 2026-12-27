@@ -179,7 +179,13 @@ export default async function PessoasAssinaturaPage({
             {pessoaEditar && (
               <p className="mt-3 text-xs text-gray-600">
                 Editando <strong>{pessoaEditar.nome}</strong>.{" "}
-                <Link href="/assinatura/pessoas" className={botaoCompacto}>
+                <Link
+                  href={`/assinatura/pessoas?${new URLSearchParams({
+                    ...(tipoSelecionado > 0 ? { tipo: String(tipoSelecionado) } : {}),
+                    ...(termo ? { q: termo } : {}),
+                  }).toString()}`}
+                  className={botaoCompacto}
+                >
                   <IconeLimpar />
                   Cancelar edição
                 </Link>
@@ -275,7 +281,11 @@ export default async function PessoasAssinaturaPage({
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-1.5">
                       <Link
-                        href={`/assinatura/pessoas?editar=${p.id}`}
+                        href={`/assinatura/pessoas?${new URLSearchParams({
+                          ...(tipoSelecionado > 0 ? { tipo: String(tipoSelecionado) } : {}),
+                          ...(termo ? { q: termo } : {}),
+                          editar: String(p.id),
+                        }).toString()}`}
                         className={botaoIcone}
                         title={`Editar ${p.nome}`}
                         aria-label={`Editar ${p.nome}`}

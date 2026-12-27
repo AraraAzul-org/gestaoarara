@@ -94,7 +94,9 @@ export default async function TemplatesAssinaturaPage({
                     <div className="flex items-center gap-2">
                       <Link href={`/assinatura/templates/${t.id}`} className={botaoIcone} title="Editar" aria-label="Editar"><IconeEditar className="icone-acao" /></Link>
                       <details className="relative">
-                        <summary className={botaoIcone}>Excluir</summary>
+                        <summary className={botaoIcone} title="Excluir" aria-label={`Excluir ${t.nome}`}>
+                          <IconeExcluir className="icone-acao" />
+                        </summary>
                         <div className="absolute right-0 z-10 mt-1 w-64 rounded border border-gray-200 bg-white p-3 text-xs text-gray-700 shadow-lg">
                           <p>Excluir o template <strong>{t.nome}</strong>? Signatários configurados também serão removidos.</p>
                           <form action={excluirTemplate} className="mt-2">

@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
-import { aplicarPlaceholders, formatarDataBr, templateUsaJovem } from "@/lib/assinatura-templates";
+import { aplicarPlaceholders, formatarDataBr, templateUsaJovem, validarMarcadoresAssinatura } from "@/lib/assinatura-templates";
 import { mascaraCpf } from "@/lib/assinatura";
 
 const ROTA = "/assinatura/lotes";
@@ -66,6 +66,11 @@ export async function gerarLote(formData: FormData) {
 
   if (tplErr || !tpl) voltar("erro", "Template não encontrado.");
   if (!tpl.ativo) voltar("erro", "O template selecionado está inativo.");
+
+  const erroMarcadores = validarMarcadoresAssinatura((sigTpl ?? []).length, tpl.cabecalho, tpl.conteudo);
+  if (erroMarcadores) {
+    voltar("erro", `Template incompleto: ${erroMarcadores} Marque os locais de assinatura no template antes de gerar documentos.`);
+  }
 
   const pessoasMap = new Map<number, PessoaRow>();
   for (const p of (pessoas ?? []) as PessoaRow[]) pessoasMap.set(p.id, p);

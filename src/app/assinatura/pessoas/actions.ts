@@ -17,9 +17,13 @@ async function autorizado() {
   return supabase;
 }
 
-function voltar(tipo: "ok" | "erro", msg: string): never {
+function voltar(tipo: "ok" | "erro", msg: string, extra?: { tipoFiltro?: number; q?: string }): never {
   revalidatePath(ROTA);
-  redirect(`${ROTA}?${tipo}=${encodeURIComponent(msg)}`);
+  const qs = new URLSearchParams();
+  qs.set(tipo, msg);
+  if (extra?.tipoFiltro && extra.tipoFiltro > 0) qs.set("tipo", String(extra.tipoFiltro));
+  if (extra?.q) qs.set("q", extra.q);
+  redirect(`${ROTA}?${qs.toString()}`);
 }
 
 function ids(formData: FormData, campo: string) {
@@ -34,6 +38,9 @@ function numOuNull(formData: FormData, campo: string) {
 }
 
 export async function salvarPessoa(formData: FormData) {
+  const filtroTipo = Number(formData.get("filtro_tipo") ?? 0);
+  const filtroQ = String(formData.get("filtro_q") ?? "").trim();
+  const extra = { tipoFiltro: filtroTipo > 0 ? filtroTipo : undefined, q: filtroQ || undefined };
   const supabase = await autorizado();
   const nome = tituloInteligente(String(formData.get("nome") ?? ""));
   const id = Number(formData.get("id") ?? 0);
@@ -129,7 +136,7 @@ export async function salvarPessoa(formData: FormData) {
     if (error) return voltar("erro", "Pessoa salva, mas não foi possível salvar as funções.");
   }
 
-  voltar("ok", "Pessoa salva.");
+  voltar("ok", "Pessoa salva.", extra);
 }
 
 function erroPessoa(error: { code?: string; message?: string } | null) {

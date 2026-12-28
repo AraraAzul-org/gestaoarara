@@ -418,24 +418,24 @@ export function FormJovem(props: {
 
       {props.jovemId && props.criarUsuarioAction ? (
         <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50/40 p-4">
-          <h3 className="text-sm font-semibold text-azul">Acesso ao sistema (usu?rio)</h3>
+          <h3 className="text-sm font-semibold text-azul">Acesso ao sistema (usuário)</h3>
           {v.idusuario ? (
             <p className="mt-2 text-sm text-gray-700">
-              Usu?rio vinculado (id: {v.idusuario}).
+              Usuário vinculado (id: {v.idusuario}).
             </p>
           ) : (
             <form action={props.criarUsuarioAction} className="mt-2 flex flex-wrap items-end gap-3">
               <input type="hidden" name="idjovem" value={props.jovemId} />
               <p className="text-sm text-gray-700">
-                Sem usu?rio vinculado. A senha provis?ria padr?o ser? <strong>arara12345</strong> (troca obrigat?ria no primeiro acesso).
+                Sem usuário vinculado. A senha provisória padrão será <strong>arara12345</strong> (troca obrigatória no primeiro acesso).
               </p>
               <button className={botao} type="submit">
                 <IconeAdicionar />
-                Criar usu?rio
+                Criar usuário
               </button>
             </form>
           )}
-          <p className="mt-2 text-xs text-gray-500">A libera??o de menus continua no cadastro de Usu?rios.</p>
+          <p className="mt-2 text-xs text-gray-500">A liberação de menus continua no cadastro de Usuários.</p>
         </div>
       ) : null}
     </>

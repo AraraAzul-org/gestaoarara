@@ -12,11 +12,22 @@ type Props = {
   jovem: string[];
   responsavel: string[];
   funcoes: Record<number, string[]>;
+  perfilInicial?: Perfil;
+  idcargoInicial?: number;
 };
 
-export function FormAcessosPadrao({ cargos, jovem, responsavel, funcoes }: Props) {
-  const [perfil, setPerfil] = useState<Perfil>("jovem");
-  const [idcargo, setIdcargo] = useState<number>(cargos[0]?.id ?? 0);
+export function FormAcessosPadrao({
+  cargos,
+  jovem,
+  responsavel,
+  funcoes,
+  perfilInicial = "jovem",
+  idcargoInicial,
+}: Props) {
+  const [perfil, setPerfil] = useState<Perfil>(perfilInicial);
+  const [idcargo, setIdcargo] = useState<number>(
+    idcargoInicial && cargos.some((c) => c.id === idcargoInicial) ? idcargoInicial : (cargos[0]?.id ?? 0),
+  );
   const [selecao, setSelecao] = useState<Record<string, string[]>>({
     jovem,
     responsavel,
@@ -26,6 +37,26 @@ export function FormAcessosPadrao({ cargos, jovem, responsavel, funcoes }: Props
   const chaveAtual = perfil === "funcao" ? `funcao:${idcargo}` : perfil;
   const marcados = selecao[chaveAtual] ?? [];
   const campo = "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none";
+
+  function sincronizarUrl(novoPerfil: Perfil, novoIdcargo: number) {
+    const params = new URLSearchParams(window.location.search);
+    params.delete("ok");
+    params.delete("erro");
+    params.set("perfil", novoPerfil);
+    if (novoPerfil === "funcao" && novoIdcargo > 0) params.set("idcargo", String(novoIdcargo));
+    else params.delete("idcargo");
+    window.history.replaceState(null, "", `/acessos-padrao?${params.toString()}`);
+  }
+
+  function trocarPerfil(novo: Perfil) {
+    setPerfil(novo);
+    sincronizarUrl(novo, idcargo);
+  }
+
+  function trocarFuncao(id: number) {
+    setIdcargo(id);
+    sincronizarUrl("funcao", id);
+  }
 
   function marcar(chave: string, checked: boolean) {
     const atual = new Set(selecao[chaveAtual] ?? []);
@@ -45,7 +76,7 @@ export function FormAcessosPadrao({ cargos, jovem, responsavel, funcoes }: Props
           <button
             key={valor}
             type="button"
-            onClick={() => setPerfil(valor)}
+            onClick={() => trocarPerfil(valor)}
             className={`rounded-lg px-4 py-2 text-sm font-semibold ${
               perfil === valor
                 ? "bg-azul text-white shadow-sm"
@@ -62,7 +93,7 @@ export function FormAcessosPadrao({ cargos, jovem, responsavel, funcoes }: Props
           Função
           <select
             value={idcargo}
-            onChange={(e) => setIdcargo(Number(e.target.value))}
+            onChange={(e) => trocarFuncao(Number(e.target.value))}
             className={`${campo} mt-1`}
           >
             {cargos.map((c) => (

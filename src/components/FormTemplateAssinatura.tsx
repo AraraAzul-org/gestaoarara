@@ -149,7 +149,7 @@ export function FormTemplateAssinatura({
                   <th className="px-3 py-2">Qtd.</th>
                   <th className="px-3 py-2">Rótulo (opcional)</th>
                   <th className="px-3 py-2">Obrig.</th>
-                  <th className="px-3 py-2">A??o</th>
+                  <th className="px-3 py-2">Ações</th>
                 </tr>
               </thead>
               <tbody>

@@ -10,7 +10,7 @@ export const instant = false;
 export default async function AcessosPadrao({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; erro?: string }>;
+  searchParams: Promise<{ ok?: string; erro?: string; perfil?: string; idcargo?: string }>;
 }) {
   const supabase = await createClient();
   const eu = await carregarEu(supabase);
@@ -22,6 +22,7 @@ export default async function AcessosPadrao({
     supabase.from("acesso_padrao").select("perfil, idcargo, chave, permitido").eq("permitido", true),
   ]);
 
+  const listaCargos = (cargos ?? []).map((c) => ({ id: Number(c.idcargo), descricao: String(c.descricao) }));
   const jovem: string[] = [];
   const responsavel: string[] = [];
   const funcoes: Record<number, string[]> = {};
@@ -35,7 +36,14 @@ export default async function AcessosPadrao({
     }
   }
 
-  const { erro, ok } = await searchParams;
+  const { erro, ok, perfil, idcargo } = await searchParams;
+  const perfilInicial: "jovem" | "responsavel" | "funcao" =
+    perfil === "responsavel" || perfil === "funcao" ? perfil : "jovem";
+  const idcargoParam = Number(idcargo);
+  const idcargoInicial =
+    Number.isInteger(idcargoParam) && listaCargos.some((c) => c.id === idcargoParam)
+      ? idcargoParam
+      : listaCargos[0]?.id ?? 0;
 
   return (
     <Shell>
@@ -51,10 +59,13 @@ export default async function AcessosPadrao({
         {ok && <p className="mt-3 rounded bg-green-50 p-2 text-sm text-green-800">{ok}</p>}
 
         <FormAcessosPadrao
-          cargos={(cargos ?? []).map((c) => ({ id: Number(c.idcargo), descricao: String(c.descricao) }))}
+          key={`${perfilInicial}-${idcargoInicial}`}
+          cargos={listaCargos}
           jovem={jovem}
           responsavel={responsavel}
           funcoes={funcoes}
+          perfilInicial={perfilInicial}
+          idcargoInicial={idcargoInicial}
         />
       </main>
     </Shell>

@@ -194,25 +194,25 @@ export async function criarUsuarioParaPessoa(formData: FormData) {
   const filtroQ = String(formData.get("filtro_q") ?? "").trim();
   const extra = { tipoFiltro: filtroTipo > 0 ? filtroTipo : undefined, q: filtroQ || undefined };
 
-  if (!Number.isInteger(pessoaId) || pessoaId <= 0) voltar("erro", "Pessoa inv?lida.");
+  if (!Number.isInteger(pessoaId) || pessoaId <= 0) voltar("erro", "Pessoa inválida.");
 
   const { data: pessoa, error } = await supabase
     .from("assinatura_pessoa")
     .select("id, nome, email, idusuario")
     .eq("id", pessoaId)
     .maybeSingle();
-  if (error || !pessoa) voltar("erro", "Pessoa n?o encontrada.");
-  if (pessoa.idusuario) voltarEditarPessoa("erro", "Esta pessoa j? tem usu?rio vinculado.", pessoaId, extra);
+  if (error || !pessoa) voltar("erro", "Pessoa não encontrada.");
+  if (pessoa.idusuario) voltarEditarPessoa("erro", "Esta pessoa já tem usuário vinculado.", pessoaId, extra);
 
   const nome = String(pessoa.nome ?? "").trim();
   const email = String(pessoa.email ?? "").trim().toLowerCase();
-  if (!nome) voltarEditarPessoa("erro", "Preencha o nome da pessoa antes de criar o usu?rio.", pessoaId, extra);
-  if (!email) voltarEditarPessoa("erro", "Preencha o e-mail da pessoa antes de criar o usu?rio.", pessoaId, extra);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) voltarEditarPessoa("erro", "E-mail da pessoa ? inv?lido.", pessoaId, extra);
+  if (!nome) voltarEditarPessoa("erro", "Preencha o nome da pessoa antes de criar o usuário.", pessoaId, extra);
+  if (!email) voltarEditarPessoa("erro", "Preencha o e-mail da pessoa antes de criar o usuário.", pessoaId, extra);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) voltarEditarPessoa("erro", "E-mail da pessoa é inválido.", pessoaId, extra);
 
-  // Valida??o de e-mail ?nico (no clique)
+  // Validação de e-mail único (no clique)
   const { data: outroUsuario } = await supabase.from("usuario").select("idusuario").ilike("email", email).maybeSingle();
-  if (outroUsuario) voltarEditarPessoa("erro", "Este e-mail j? est? em uso por outro usu?rio.", pessoaId, extra);
+  if (outroUsuario) voltarEditarPessoa("erro", "Este e-mail já está em uso por outro usuário.", pessoaId, extra);
 
   const { data: outraPessoa } = await supabase
     .from("assinatura_pessoa")
@@ -221,7 +221,7 @@ export async function criarUsuarioParaPessoa(formData: FormData) {
     .neq("id", pessoaId)
     .limit(1)
     .maybeSingle();
-  if (outraPessoa) voltarEditarPessoa("erro", "Este e-mail j? est? em uso por outra pessoa.", pessoaId, extra);
+  if (outraPessoa) voltarEditarPessoa("erro", "Este e-mail já está em uso por outra pessoa.", pessoaId, extra);
 
   const { data: outroJovem } = await supabase
     .from("jovem")
@@ -229,19 +229,19 @@ export async function criarUsuarioParaPessoa(formData: FormData) {
     .ilike("email", email)
     .limit(1)
     .maybeSingle();
-  if (outroJovem) voltarEditarPessoa("erro", "Este e-mail j? est? em uso por um jovem.", pessoaId, extra);
+  if (outroJovem) voltarEditarPessoa("erro", "Este e-mail já está em uso por um jovem.", pessoaId, extra);
 
   const { data: novo, error: errIns } = await supabase
     .from("usuario")
     .insert({ nome, email, ativo: true })
     .select("idusuario")
     .single();
-  if (errIns || !novo) return voltarEditarPessoa("erro", errIns?.code === "23505" ? "J? existe usu?rio com este e-mail." : "N?o foi poss?vel criar o usu?rio.", pessoaId, extra);
+  if (errIns || !novo) return voltarEditarPessoa("erro", errIns?.code === "23505" ? "Já existe usuário com este e-mail." : "Não foi possível criar o usuário.", pessoaId, extra);
 
   const acesso = await gerirAcesso(supabase, { acao: "definir_senha", idusuario: novo.idusuario, senha: SENHA_PADRAO });
   if (!acesso.ok) {
     await supabase.from("usuario").delete().eq("idusuario", novo.idusuario);
-    return voltarEditarPessoa("erro", acesso.erro ?? "N?o foi poss?vel criar o acesso do usu?rio.", pessoaId, extra);
+    return voltarEditarPessoa("erro", acesso.erro ?? "Não foi possível criar o acesso do usuário.", pessoaId, extra);
   }
 
   const chaves = await chavesPadraoPessoa(supabase, pessoaId);
@@ -249,8 +249,8 @@ export async function criarUsuarioParaPessoa(formData: FormData) {
 
   const { error: errLink } = await supabase.from("assinatura_pessoa").update({ idusuario: novo.idusuario }).eq("id", pessoaId);
   if (errLink) {
-    return voltarEditarPessoa("erro", "Usu?rio criado, mas n?o foi poss?vel vincular ? pessoa. Vincule manualmente no cadastro.", pessoaId, extra);
+    return voltarEditarPessoa("erro", "Usuário criado, mas não foi possível vincular à pessoa. Vincule manualmente no cadastro.", pessoaId, extra);
   }
 
-  voltarEditarPessoa("ok", "Usu?rio criado e vinculado. Senha provis?ria: arara12345 (troca obrigat?ria no primeiro acesso). A libera??o de menus ? feita no cadastro de Usu?rios.", pessoaId, extra);
+  voltarEditarPessoa("ok", "Usuário criado e vinculado. Senha provisória: arara12345 (troca obrigatória no primeiro acesso). A liberação de menus é feita no cadastro de Usuários.", pessoaId, extra);
 }

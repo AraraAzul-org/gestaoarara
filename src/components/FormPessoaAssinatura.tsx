@@ -252,10 +252,10 @@ export function FormPessoaAssinatura({
 
       {valores?.id && criarUsuarioAction ? (
         <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50/40 p-4">
-          <h3 className="text-sm font-semibold text-azul">Acesso ao sistema (usu?rio)</h3>
+          <h3 className="text-sm font-semibold text-azul">Acesso ao sistema (usuário)</h3>
           {valores.idusuario ? (
             <p className="mt-2 text-sm text-gray-700">
-              Usu?rio vinculado: <strong>{usuarios.find((u) => u.id === valores.idusuario)?.nome ?? `#${valores.idusuario}`}</strong>
+              Usuário vinculado: <strong>{usuarios.find((u) => u.id === valores.idusuario)?.nome ?? `#${valores.idusuario}`}</strong>
             </p>
           ) : (
             <form action={criarUsuarioAction} className="mt-2 flex flex-wrap items-end gap-3">
@@ -263,15 +263,15 @@ export function FormPessoaAssinatura({
               {filtroTipo ? <input type="hidden" name="filtro_tipo" value={filtroTipo} /> : null}
               {filtroQ ? <input type="hidden" name="filtro_q" value={filtroQ} /> : null}
               <p className="text-sm text-gray-700">
-                Sem usu?rio vinculado. A senha provis?ria padr?o ser? <strong>arara12345</strong> (troca obrigat?ria no primeiro acesso).
+                Sem usuário vinculado. A senha provisória padrão será <strong>arara12345</strong> (troca obrigatória no primeiro acesso).
               </p>
               <button className={botao} type="submit">
                 <IconeAdicionar />
-                Criar usu?rio
+                Criar usuário
               </button>
             </form>
           )}
-          <p className="mt-2 text-xs text-gray-500">A libera??o de menus continua no cadastro de Usu?rios.</p>
+          <p className="mt-2 text-xs text-gray-500">A liberação de menus continua no cadastro de Usuários.</p>
         </div>
       ) : null}
     </>

@@ -7,6 +7,7 @@ import { carregarEu } from "@/lib/eu";
 import { CHAVES_MENU } from "@/lib/menu";
 
 const ROTA = "/acessos-padrao";
+const PERFIS = ["jovem", "responsavel", "funcao"];
 
 async function autorizado() {
   const supabase = await createClient();
@@ -21,10 +22,19 @@ export async function salvarAcessoPadrao(formData: FormData) {
   const perfil = String(formData.get("perfil") ?? "").trim();
   const idcargoRaw = String(formData.get("idcargo") ?? "").trim();
   const idcargo = idcargoRaw ? Number(idcargoRaw) : null;
-  const volta = (tipo: "ok" | "erro", msg: string): never =>
-    redirect(`${ROTA}?${tipo}=${encodeURIComponent(msg)}`);
 
-  if (!["jovem", "responsavel", "funcao"].includes(perfil)) {
+  // Mantém o usuário na mesma aba (e na mesma função) depois de salvar ou em caso de erro.
+  const volta = (tipo: "ok" | "erro", msg: string): never => {
+    const qs = new URLSearchParams();
+    qs.set(tipo, msg);
+    if (PERFIS.includes(perfil)) qs.set("perfil", perfil);
+    if (perfil === "funcao" && Number.isInteger(idcargo) && (idcargo ?? 0) > 0) {
+      qs.set("idcargo", String(idcargo));
+    }
+    redirect(`${ROTA}?${qs.toString()}`);
+  };
+
+  if (!PERFIS.includes(perfil)) {
     volta("erro", "Perfil inválido.");
   }
   if (perfil === "funcao" && (!Number.isInteger(idcargo) || (idcargo ?? 0) <= 0)) {

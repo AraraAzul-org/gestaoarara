@@ -64,11 +64,11 @@ export const CADASTROS: Record<string, ConfigCadastro> = {
     chave: "idcargo",
     rota: "/funcoes",
     chaveMenu: "funcoes",
-    titulo: "Funções",
-    ajuda: "Funções do grupo escoteiro (Escotista, Dirigente...).",
+    titulo: "Fun??es",
+    ajuda: "Fun??es do grupo escoteiro (Escotista, Dirigente...).",
     campos: [
-      { nome: "nome", rotulo: "Nome da função", tipo: "texto" },
-      { nome: "ativo", rotulo: "Ativo", tipo: "bool" },
+      { nome: "descricao", rotulo: "Nome da fun??o", tipo: "texto" },
+      { nome: "avalia", rotulo: "Avalia", tipo: "bool" },
     ],
   },
   tipo_estabelecimento: {

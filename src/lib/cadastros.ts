@@ -4,7 +4,7 @@ export type CampoCadastro =
       nome: string;
       rotulo: string;
       tipo: "selecao";
-      // Tabela de onde v?m as op??es do select.
+      // Tabela de onde vêm as opções do select.
       opcoesTabela: string;
       opcoesChave: string;
       opcoesRotulo: string;
@@ -64,10 +64,10 @@ export const CADASTROS: Record<string, ConfigCadastro> = {
     chave: "idcargo",
     rota: "/funcoes",
     chaveMenu: "funcoes",
-    titulo: "Fun??es",
-    ajuda: "Fun??es do grupo escoteiro (Escotista, Dirigente...).",
+    titulo: "Funções",
+    ajuda: "Funções do grupo escoteiro (Escotista, Dirigente...).",
     campos: [
-      { nome: "descricao", rotulo: "Nome da fun??o", tipo: "texto" },
+      { nome: "descricao", rotulo: "Nome da função", tipo: "texto" },
       { nome: "avalia", rotulo: "Avalia", tipo: "bool" },
     ],
   },

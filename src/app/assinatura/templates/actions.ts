@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
-import { normalizarTexto } from "@/lib/assinatura-templates";
+import { limparMarcadoresAssinatura, normalizarTexto } from "@/lib/assinatura-templates";
 
 const ROTA = "/assinatura/templates";
 
@@ -87,8 +87,8 @@ async function upsertTemplate(formData: FormData) {
   const { supabase, eu } = await autorizado();
   const id = Number(formData.get("id") ?? 0);
   const nome = normalizarTexto(formData.get("nome"));
-  const conteudo = String(formData.get("conteudo") ?? "").trim();
-  const cabecalhoBruto = String(formData.get("cabecalho") ?? "").trim();
+  const conteudo = limparMarcadoresAssinatura(String(formData.get("conteudo") ?? "")).trim();
+  const cabecalhoBruto = limparMarcadoresAssinatura(String(formData.get("cabecalho") ?? "")).trim();
   const cabecalhoTexto = cabecalhoBruto.replace(/<[^>]*>/g, " ").replace(/&nbsp;|\u00a0/gi, " ").replace(/\s+/g, " ").trim();
   const cabecalho = cabecalhoTexto ? cabecalhoBruto : null;
   const ativo = formData.get("ativo") === "on";
@@ -128,8 +128,8 @@ async function upsertTemplate(formData: FormData) {
   if (delErr) return { erro: "Template salvo, mas não foi possível atualizar os signatários." as const };
 
   if (signatarios.length) {
-    // Normaliza a ordem para 1..N (mantendo a sequência definida), para que
-    // ela corresponda sempre à numeração dos marcadores de local de assinatura.
+    // Normaliza a ordem para 1..N (mantendo a sequência definida), que é a
+    // sequência dos signatários usada para gerar os envios.
     const payload = signatarios.map((s, i) => ({ ...s, template_id: templateId, ordem: i + 1 }));
     const { error: insErr } = await supabase.from("assinatura_template_signatario").insert(payload);
     if (insErr) return { erro: "Template salvo, mas não foi possível salvar os signatários." as const };

@@ -153,10 +153,35 @@ export default async function DocumentacaoTecnica() {
               <code>campanhas</code> e <code>entregablocos</code> leem por políticas <code>SELECT</code> separadas, e a
               entrega grava por RPCs <code>security definer</code> que checam <code>private.pode_acesso</code>. Assim quem
               só entrega não altera o cadastro. A distribuição (retirada/acerto/entrega avulsa) só é aceita com a
-              campanha <strong>iniciada</strong> (bloqueada em rascunho ou finalizada). O Dashboard é o primeiro item da barra lateral; os grupos recolhíveis
-              vêm em seguida, na ordem <code>Avaliação</code>, <code>Cadastros</code> e <code>Log</code>. A chave{" "}
+              campanha <strong>iniciada</strong> (bloqueada em rascunho ou finalizada). Na barra lateral, somente o{" "}
+              <strong>Dashboard</strong> fica fixo na primeira posição; os grupos recolhíveis vêm em seguida em{" "}
+              <strong>ordem alfabética</strong>: <code>Assinaturas</code>, <code>Avaliação</code>, <code>Cadastros</code>,{" "}
+              <code>Campanha</code>, <code>Lista de Espera</code>, <code>Log</code>, <code>Loja</code> e{" "}
+              <code>Pessoas</code> (também na folha do menu do celular). No fim ficam os links soltos{" "}
+              <code>Fornecedores</code> (consulta), <code>Lenços</code> e <code>Promessas</code>, em ordem alfabética
+              (no celular, reunidos no bloco “Geral”). A chave{" "}
               <code>logbackup</code> protege a tela e a leitura de <code>public.log_backup</code>, enquanto a gravação
               fica restrita à RPC <code>registrar_log_backup</code>.
+            </li>
+            <li>
+              <strong>Grupo Pessoas no menu:</strong> reúne as chaves <code>assinatura_pessoas</code>, <code>ramos</code>,{" "}
+              <code>secoes</code>, <code>assinatura_tipos_pessoa</code>, <code>situacoes</code> e <code>funcoes</code>.
+              Apenas <code>grupo</code> mudou em <code>ITENS_MENU</code> (em <code>src/lib/menu.ts</code>, com{" "}
+              <code>MENU_GRUPOS</code>, <code>GRUPOS_RECOLHEIS</code> e <code>IDS_GRUPO.pessoas</code>), sem alteração
+              de <code>chave</code> ou <code>href</code>. Por isso <code>public.usuario_menu</code> e{" "}
+              <code>public.acesso_padrao</code> não precisam de migração, e <code>FormAcessos</code> /{" "}
+              <code>FormAcessosPadrao</code> exibem o novo bloco automaticamente, com os itens em ordem alfabética
+              dentro de cada bloco.
+            </li>
+            <li>
+              <strong>Templates e assinatura GOV.br:</strong> <code>assinatura_template</code> guarda texto e
+              cabeçalho (com <code>PLACEHOLDERS_TEMPLATE</code>) e <code>assinatura_template_signatario</code> guarda
+              os signatários (<code>ordem</code> normalizada em 1..N), usados por <code>gerarLote</code> para preencher{" "}
+              <code>assinatura_documento_signatario</code>, que alimenta os envios. Os marcadores de posição{" "}
+              <code>{"{{assinatura_N}}"}</code> foram descontinuados: saíram do editor (<code>EditorRichTexto</code>),
+              do formulário (<code>FormTemplateAssinatura</code>) e da validação de lote (<code>gerarLote</code>);{" "}
+              <code>limparMarcadoresAssinatura</code> remove tags antigas ao salvar o template, ao visualizar e ao
+              gerar documentos para não saírem escritas no PDF. A posição das assinaturas é marcada visualmente no GOV.br.
             </li>
             <li>
               <strong>Dashboard e campanhas:</strong> para dirigentes, a home lê <code>campanha</code> com{" "}

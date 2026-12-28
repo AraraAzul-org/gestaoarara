@@ -15,6 +15,8 @@ const INDICE = [
   ["promessas", "Promessas"],
   ["lencos", "Lenços"],
   ["cadastros", "Cadastros"],
+  ["pessoas", "Pessoas"],
+  ["assinaturas-govbr", "Assinaturas (GOV.br)"],
   ["campanhas", "Campanhas e rifas"],
   ["loja", "Loja: pedidos, compras e estoque"],
   ["minhas-avaliacoes", "Minhas Avaliações"],
@@ -118,13 +120,18 @@ export default async function Ajuda() {
               <strong>Sair</strong> encerra a sessão.
             </li>
             <li>
-              Use o menu lateral para navegar. O <strong>Dashboard</strong> é sempre o primeiro item. Depois vêm os
-              grupos recolhíveis: <strong>Avaliação</strong> (Meu PPF, Meus Assessorados, Minhas Avaliações, Parecer e
-              Resultados), <strong>Cadastros</strong> (Jovens, Associados, Ramos, Funções, Situações, Fornecedores,
-              Avaliações, Questionários e Lenços), <strong>Campanha</strong> (Cadastro de Campanha e Gestão de Campanha) e{" "}
-              <strong>Log</strong> (Log de Acesso e Log de Backup). Clique no ▶ para abrir um grupo. A{" "}
-              <strong>Entrega de blocos</strong> não aparece no menu nem nos cartões ou no detalhe da campanha. A consulta
-              somente leitura de fornecedores fica fora de Cadastros, no item <strong>Fornecedores</strong> (somente leitura).
+              Use o menu lateral para navegar. O <strong>Dashboard</strong> é fixo na primeira posição. Depois vêm as
+              pastas recolhíveis em <strong>ordem alfabética</strong>: <strong>Assinaturas</strong> (Documentos, Lote de
+              documentos e Templates), <strong>Avaliação</strong> (Avaliações, Meu PPF, Meus Assessorados, Minhas
+              Avaliações, Parecer, Questionários e Resultados), <strong>Cadastros</strong> (Acessos padrão, Fornecedores,
+              Jovens, Lenços e Usuários), <strong>Campanha</strong> (Cadastro de Campanha e Gestão de Campanha),{" "}
+              <strong>Lista de Espera</strong> (Configuração, Ficha de Espera e Mensagens), <strong>Log</strong> (Log de
+              Acesso e Log de Backup), <strong>Loja</strong> (Categorias, Compras, Consulta de pedidos, Estoque,
+              Faltantes, Pedidos e Produtos) e <strong>Pessoas</strong> (Funções, Pessoas, Ramos, Seções, Situações e
+              Tipos de pessoa). No fim ficam os links soltos, também em ordem alfabética: <strong>Fornecedores</strong>{" "}
+              (consulta somente leitura), <strong>Lenços</strong> e <strong>Promessas</strong>. No celular, a folha do
+              menu (☰) segue a mesma ordem e reúne os links soltos no bloco “Geral” ao final. Clique no ▶ para abrir uma
+              pasta. A <strong>Entrega de blocos</strong> não aparece no menu nem nos cartões ou no detalhe da campanha.
               O item com fundo branco e texto azul indica a tela atual.
             </li>
             <li>
@@ -266,9 +273,11 @@ export default async function Ajuda() {
 
         <Secao id="cadastros" titulo="Cadastros">
           <p>
-            O submenu <strong>Cadastros</strong> reúne Jovens, Associados, Ramos, Funções, Situações, Fornecedores,
-            Avaliações, Questionários e Lenços. Cadastro de Campanha e Gestão de Campanha ficam no submenu{" "}
-            <strong>Campanha</strong>. Cada item pode ser liberado separadamente na tela de acessos.
+            O submenu <strong>Cadastros</strong> reúne Acessos padrão, Fornecedores, Jovens, Lenços (cadastro) e
+            Usuários (cadastro de Associados). Ramos, Seções, Funções, Situações, Pessoas e Tipos de pessoa ficam no
+            submenu <strong>Pessoas</strong>. Avaliações e Questionários ficam no submenu <strong>Avaliação</strong>, e
+            Cadastro de Campanha e Gestão de Campanha ficam no submenu <strong>Campanha</strong>. Cada item pode ser
+            liberado separadamente na tela de acessos.
           </p>
           <ul className="ml-5 list-disc space-y-2">
             <li>
@@ -291,12 +300,6 @@ export default async function Ajuda() {
               de origem e clique em <strong>Copiar permissões</strong>: as marcas dele substituem as do associado atual e
               já ficam gravadas. Ao editar o próprio usuário, Associados, Log de Acesso e Log de Backup ficam protegidos
               (“mantido”).
-            </li>
-            <li>
-              <strong>Ramos, Funções e Situações:</strong> tabelas básicas usadas em filtros e cadastros. Adicione com{" "}
-              <strong>Adicionar</strong>, edite no próprio registro e confirme com <strong>Salvar</strong>. Para excluir,
-              clique na lixeira e depois em <strong>Confirmar exclusão</strong>. Em Funções, o checkbox{" "}
-              <strong>Avalia (diretor)</strong> identifica quem pode avaliar; itens em uso não podem ser excluídos.
             </li>
             <li>
               <strong>Fornecedores:</strong> cadastro de serviços, materiais e locações. Campos: Nome, Tipo (Serviço,
@@ -342,9 +345,73 @@ export default async function Ajuda() {
             <li>
               <strong>Lenços:</strong> cadastro e edição dos registros de lenços. Número e UF ficam na mesma linha; a
               observação ocupa uma linha e, abaixo dela, vêm a foto do lenço e a foto da entrega, uma por linha. A
-              consulta fica no item separado “Lenços”, no grupo Geral do menu.
+              consulta fica no item separado “Lenços”, nos links soltos no fim do menu.
             </li>
           </ul>
+        </Secao>
+
+        <Secao id="pessoas" titulo="Pessoas" rota="/assinatura/pessoas">
+          <p>
+            O submenu <strong>Pessoas</strong> reúne Funções, Pessoas, Ramos, Seções, Situações e Tipos de pessoa. Antes
+            estavam espalhados entre <strong>Cadastros</strong> e <strong>Assinaturas</strong>; agora ficam juntos neste
+            único grupo, que também organiza o bloco correspondente nas telas de <strong>Acessos</strong> e{" "}
+            <strong>Acessos padrão</strong>.
+          </p>
+          <Itens>
+            <li>
+              <strong>Pessoas:</strong> cadastro de pessoas com Nome, CPF, E-mail, Data de nascimento, Fone, Número de
+              registro, Endereço, Profissão, Seção (que define o Ramo), Situação, APF, Tipos de pessoa e Funções. Serve
+              de base para os signatários/envios de assinatura e para os padrões de acesso de Responsável e Voluntário.
+              Possui botão <strong>Importar Paxtu</strong>. A chave de liberação é <code>assinatura_pessoas</code>.
+            </li>
+            <li>
+              <strong>Ramos, Seções, Funções e Situações:</strong> tabelas básicas usadas em filtros e cadastros. Adicione
+              com <strong>Adicionar</strong>, edite no próprio registro e confirme com <strong>Salvar</strong>. Para
+              excluir, clique na lixeira e depois em <strong>Confirmar exclusão</strong>. Em Funções, o checkbox{" "}
+              <strong>Avalia (diretor)</strong> identifica quem pode avaliar; itens em uso não podem ser excluídos.
+            </li>
+            <li>
+              <strong>Tipos de pessoa:</strong> tipos usados para classificar as pessoas (ex.: Responsável, Voluntário) e
+              para definir signatários por tipo no template. Informe <strong>Nome do tipo</strong> e <strong>Ativo</strong>{" "}
+              e clique em <strong>Adicionar tipo</strong>. Nome repetido é recusado e tipos com pessoas vinculadas não
+              podem ser excluídos. A chave de liberação é <code>assinatura_tipos_pessoa</code>.
+            </li>
+          </Itens>
+          <Nota titulo="Importante">
+            As chaves de permissão não mudaram. Quem já tinha acesso continua acessando normalmente — muda só a pasta
+            onde o item aparece.
+          </Nota>
+        </Secao>
+
+        <Secao id="assinaturas-govbr" titulo="Assinaturas (GOV.br)" rota="/assinatura/templates">
+          <p>
+            O submenu <strong>Assinaturas</strong> reúne <strong>Templates</strong>, <strong>Lote de documentos</strong>{" "}
+            e <strong>Documentos</strong>. O cadastro de <strong>Pessoas</strong> e de <strong>Tipos de pessoa</strong>{" "}
+            agora fica no menu <strong>Pessoas</strong>.
+          </p>
+          <Itens>
+            <li>
+              <strong>Template:</strong> defina Nome, Cabeçalho (opcional), Conteúdo com placeholders e os{" "}
+              <strong>Signatários do template</strong>.
+            </li>
+            <li>
+              <strong>Sem local de assinatura no texto:</strong> como a assinatura é feita no <strong>GOV.br</strong>,
+              não existe mais o botão “+ Local de assinatura”, nem marcadores{" "}
+              <code>{"{{assinatura_1}}"}</code>, nem a coluna “Local”. No GOV.br você marca visualmente onde cada
+              pessoa assina. Tags antigas <code>{"{{assinatura_N}}"}</code> são removidas automaticamente ao salvar o
+              template e ao gerar os documentos, para não aparecerem no PDF.
+            </li>
+            <li>
+              <strong>Signatários continuam no template:</strong> informe Tipo (Pessoa fixa ou Tipo de pessoa),
+              Pessoa/Tipo, Quantidade, Ordem (sequência), Rótulo e Obrigatório. Eles são usados para{" "}
+              <strong>gerar os envios</strong>.
+            </li>
+            <li>
+              <strong>Geração de lote liberada:</strong> em <strong>Assinaturas › Lote de documentos</strong>, basta
+              escolher template ativo, datas e pessoas. O sistema preenche os placeholders e gera os documentos com os
+              signatários, <strong>sem exigir local de assinatura marcado no texto</strong>.
+            </li>
+          </Itens>
         </Secao>
 
         <Secao id="campanhas" titulo="Campanhas e rifas" rota="/campanhas">
@@ -624,8 +691,13 @@ export default async function Ajuda() {
               substitui a liberação da chave do menu. O mesmo vale para a função que avalia em relação às avaliações.
             </li>
             <li>
-              A ordem do menu é fixa: <strong>Dashboard</strong> primeiro, depois os grupos <strong>Avaliação</strong>,{" "}
-              <strong>Cadastros</strong> e <strong>Log</strong>, e por fim os itens avulsos em ordem alfabética.
+              Na barra lateral, somente o <strong>Dashboard</strong> é fixo na primeira posição. As pastas recolhíveis
+              vêm em seguida em <strong>ordem alfabética</strong>: <strong>Assinaturas</strong>, <strong>Avaliação</strong>,{" "}
+              <strong>Cadastros</strong>, <strong>Campanha</strong>, <strong>Lista de Espera</strong>, <strong>Log</strong>,{" "}
+              <strong>Loja</strong> e <strong>Pessoas</strong>. Por último ficam os links soltos{" "}
+              <strong>Fornecedores</strong> (consulta), <strong>Lenços</strong> e <strong>Promessas</strong>, também em
+              ordem alfabética. No celular, a folha do menu segue a mesma ordem e reúne esses links soltos no bloco
+              “Geral” no fim. Dentro de cada pasta, os itens também aparecem em ordem alfabética.
             </li>
           </Itens>
         </Secao>
@@ -648,6 +720,11 @@ export default async function Ajuda() {
               <strong>Onde fica o cadastro de jovens?</strong> Dentro de <strong>Cadastros › Jovens</strong>. Ele usa a
               mesma chave de liberação de antes (<code>jovens</code>), então não é preciso ajustar os acessos por causa
               da mudança de lugar.
+            </li>
+            <li>
+              <strong>Onde ficam Pessoas, Ramos, Seções, Tipos de pessoa, Situações e Funções?</strong> No menu{" "}
+              <strong>Pessoas</strong>. Eles saíram de Cadastros e Assinaturas para ficar reunidos, mas as chaves de
+              permissão são as mesmas: quem já tinha acesso continua acessando sem precisar de nova liberação.
             </li>
             <li>
               <strong>O que é “Não Pontua”?</strong> É o estado de uma etapa do questionário cujas respostas são

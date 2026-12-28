@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
-import { aplicarPlaceholdersExemplo, escaparHtml } from "@/lib/assinatura-templates";
+import { aplicarPlaceholdersExemplo, escaparHtml, limparMarcadoresAssinatura } from "@/lib/assinatura-templates";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -13,8 +13,8 @@ export async function POST(request: Request) {
 
   const form = await request.formData();
   const nome = String(form.get("nome") ?? "").trim() || "Template (visualização)";
-  const conteudo = String(form.get("conteudo") ?? "");
-  const cabecalho = String(form.get("cabecalho") ?? "").trim();
+  const conteudo = limparMarcadoresAssinatura(String(form.get("conteudo") ?? ""));
+  const cabecalho = limparMarcadoresAssinatura(String(form.get("cabecalho") ?? "")).trim();
 
   const conteudoHtml = aplicarPlaceholdersExemplo(conteudo);
   const cabecalhoHtml = cabecalho ? aplicarPlaceholdersExemplo(cabecalho) : "";

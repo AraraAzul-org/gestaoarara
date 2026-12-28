@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { ChangeEvent } from "react";
-import { PLACEHOLDERS_TEMPLATE, extrairMarcadoresAssinatura } from "@/lib/assinatura-templates";
+import { PLACEHOLDERS_TEMPLATE } from "@/lib/assinatura-templates";
 
 const btn =
   "rounded border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 hover:bg-gray-50";
@@ -18,9 +18,6 @@ export function EditorRichTexto({
   minHeightClass = "min-h-[320px]",
   showPlaceholders = true,
   extraPlaceholders = [],
-  opcoesAssinatura = [],
-  totalSignatarios = 0,
-  onTextoChange,
 }: {
   name: string;
   defaultValue?: string;
@@ -28,10 +25,6 @@ export function EditorRichTexto({
   minHeightClass?: string;
   showPlaceholders?: boolean;
   extraPlaceholders?: string[];
-  opcoesAssinatura?: { numero: number; rotulo: string }[];
-  totalSignatarios?: number;
-  /** Chamado a cada alteração com o HTML atual do editor. */
-  onTextoChange?: (html: string) => void;
 }) {
   const editorRef = useRef<HTMLDivElement | null>(null);
   const hiddenRef = useRef<HTMLInputElement | null>(null);
@@ -46,7 +39,6 @@ export function EditorRichTexto({
         html === "<p><br></p>" ||
         html.trim() === "";
       hiddenRef.current.value = vazio ? "" : html;
-      onTextoChange?.(hiddenRef.current.value);
     }
   }
 
@@ -85,32 +77,6 @@ export function EditorRichTexto({
     if (!url) return;
     editorRef.current?.focus();
     cmd("insertImage", url);
-    sync();
-  }
-
-  function inserirMarcadorAssinatura() {
-    if (!editorRef.current) return;
-    if (!opcoesAssinatura || opcoesAssinatura.length === 0) {
-      window.alert("Todos os signatários já têm local de assinatura marcado.");
-      return;
-    }
-    let numero: number;
-    if (opcoesAssinatura.length === 1) {
-      numero = opcoesAssinatura[0].numero;
-    } else {
-      const lista = opcoesAssinatura
-        .map((o) => `${o.numero} - ${o.rotulo || "Signatário " + o.numero}`)
-        .join("\n");
-      const n = window.prompt(`Escolha o número do signatário:\n${lista}`);
-      if (!n) return;
-      numero = Number(n);
-      if (!opcoesAssinatura.some((o) => o.numero === numero)) {
-        window.alert("Número de signatário inválido.");
-        return;
-      }
-    }
-    editorRef.current.focus();
-    document.execCommand("insertText", false, `{{assinatura_${numero}}}`);
     sync();
   }
 
@@ -190,10 +156,6 @@ export function EditorRichTexto({
           Imagem (arquivo)
         </button>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onArquivoImagem} />
-        <span className="mx-1 h-5 w-px bg-gray-300" />
-        <button type="button" className={btn} onMouseDown={(e) => e.preventDefault()} onClick={inserirMarcadorAssinatura}>
-          + Local de assinatura
-        </button>
       </div>
 
       {showPlaceholders && (

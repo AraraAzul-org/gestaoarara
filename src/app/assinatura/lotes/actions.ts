@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
-import { aplicarPlaceholders, formatarDataBr, templateUsaJovem, validarMarcadoresAssinatura } from "@/lib/assinatura-templates";
+import { aplicarPlaceholders, formatarDataBr, limparMarcadoresAssinatura, templateUsaJovem } from "@/lib/assinatura-templates";
 import { mascaraCpf } from "@/lib/assinatura";
 
 const ROTA = "/assinatura/lotes";
@@ -66,11 +66,6 @@ export async function gerarLote(formData: FormData) {
 
   if (tplErr || !tpl) voltar("erro", "Template não encontrado.");
   if (!tpl.ativo) voltar("erro", "O template selecionado está inativo.");
-
-  const erroMarcadores = validarMarcadoresAssinatura((sigTpl ?? []).length, tpl.cabecalho, tpl.conteudo);
-  if (erroMarcadores) {
-    voltar("erro", `Template incompleto: ${erroMarcadores} Marque os locais de assinatura no template antes de gerar documentos.`);
-  }
 
   const pessoasMap = new Map<number, PessoaRow>();
   for (const p of (pessoas ?? []) as PessoaRow[]) pessoasMap.set(p.id, p);
@@ -203,8 +198,8 @@ export async function gerarLote(formData: FormData) {
         jovem_cpf: j?.cpf ? mascaraCpf(j.cpf) : "",
         jovem_data_nascimento: formatarDataBr(j?.datanascimento ?? null),
       };
-      const conteudoHtml = aplicarPlaceholders(tpl.conteudo ?? "", valores);
-      const cabecalhoHtml = tpl.cabecalho ? aplicarPlaceholders(tpl.cabecalho, valores) : null;
+      const conteudoHtml = aplicarPlaceholders(limparMarcadoresAssinatura(tpl.conteudo), valores);
+      const cabecalhoHtml = tpl.cabecalho ? aplicarPlaceholders(limparMarcadoresAssinatura(tpl.cabecalho), valores) : null;
       const nomeSnapshot = j ? `${pessoa.nome} - ${j.nome}` : pessoa.nome;
       docsParaInserir.push({
         lote_id: loteId,

@@ -1,17 +1,18 @@
 // Lista canônica dos itens de menu. A chave é o que fica gravada em
 // public.usuario_menu e é usada tanto no menu quanto nos guards das rotas.
 // Ordem dos grupos na tela de liberações. Na barra lateral o Dashboard vem
-// primeiro e os grupos recolhíveis seguem em Avaliação, Cadastros, Campanha, Lista de Espera, Assinaturas, Loja e Log.
-export const MENU_GRUPOS = ["Avaliação", "Cadastros", "Campanha", "Lista de Espera", "Assinaturas", "Loja", "Log", "Geral"] as const;
+// primeiro e os grupos recolhíveis seguem em ordem alfabética.
+export const MENU_GRUPOS = ["Avaliação", "Cadastros", "Pessoas", "Campanha", "Lista de Espera", "Assinaturas", "Loja", "Log", "Geral"] as const;
 
-// Grupos recolhíveis, na ordem fixa pedida pelo usuário. Usados pelo menu
-// desktop e pela folha do celular.
-export const GRUPOS_RECOLHEIS = ["Avaliação", "Cadastros", "Campanha", "Lista de Espera", "Assinaturas", "Loja", "Log"] as const;
+// Grupos recolhíveis em ordem alfabética, exibidos após o Dashboard no menu
+// desktop e na folha do celular. Os links soltos vêm depois das pastas.
+export const GRUPOS_RECOLHEIS = ["Assinaturas", "Avaliação", "Cadastros", "Campanha", "Lista de Espera", "Log", "Loja", "Pessoas"] as const;
 
 export const IDS_GRUPO: Record<string, string> = {
   "Avaliação": "avaliacao",
   Log: "log",
   Cadastros: "cadastros",
+  Pessoas: "pessoas",
   Campanha: "campanha",
   "Lista de Espera": "lista-espera",
   Assinaturas: "assinaturas",
@@ -47,12 +48,12 @@ export const ITENS_MENU: ItemMenu[] = [
     href: "/ficha-espera/configuracao",
     grupo: "Lista de Espera",
   },
-  { chave: "assinatura_pessoas", rotulo: "Pessoas", href: "/assinatura/pessoas", grupo: "Assinaturas" },
+  { chave: "assinatura_pessoas", rotulo: "Pessoas", href: "/assinatura/pessoas", grupo: "Pessoas" },
   {
     chave: "assinatura_tipos_pessoa",
     rotulo: "Tipos de pessoa",
     href: "/assinatura/tipos-pessoa",
-    grupo: "Assinaturas",
+    grupo: "Pessoas",
   },
   { chave: "assinatura_templates", rotulo: "Templates", href: "/assinatura/templates", grupo: "Assinaturas" },
   { chave: "assinatura_lotes", rotulo: "Lote de documentos", href: "/assinatura/lotes", grupo: "Assinaturas" },
@@ -79,10 +80,10 @@ export const ITENS_MENU: ItemMenu[] = [
   },
   { chave: "acessospadrao", rotulo: "Acessos padrão", href: "/acessos-padrao", grupo: "Cadastros" },
   { chave: "usuarios", rotulo: "Usuários", href: "/usuarios", grupo: "Cadastros" },
-  { chave: "ramos", rotulo: "Ramos", href: "/ramos", grupo: "Cadastros" },
-  { chave: "secoes", rotulo: "Seções", href: "/secoes", grupo: "Cadastros" },
-  { chave: "funcoes", rotulo: "Funções", href: "/funcoes", grupo: "Cadastros" },
-  { chave: "situacoes", rotulo: "Situações", href: "/situacoes", grupo: "Cadastros" },
+  { chave: "ramos", rotulo: "Ramos", href: "/ramos", grupo: "Pessoas" },
+  { chave: "secoes", rotulo: "Seções", href: "/secoes", grupo: "Pessoas" },
+  { chave: "funcoes", rotulo: "Funções", href: "/funcoes", grupo: "Pessoas" },
+  { chave: "situacoes", rotulo: "Situações", href: "/situacoes", grupo: "Pessoas" },
   { chave: "fornecedores", rotulo: "Fornecedores", href: "/fornecedores", grupo: "Cadastros" },
   {
     chave: "campanha",
@@ -112,8 +113,8 @@ export const ITENS_MENU: ItemMenu[] = [
   { chave: "logbackup", rotulo: "Log de Backup", href: "/log-backup", grupo: "Log" },
 ];
 
-// Ordem de exibição: alfabética por rótulo dentro de cada grupo. Os grupos
-// Avaliação e Log são exibidos no topo pelo MenuItens; Dashboard vem em seguida.
+// Ordem de exibição: Dashboard primeiro e os demais itens em ordem alfabética
+// por rótulo; o agrupamento nas pastas é feito no MenuItens e no MenuMobile.
 export function itensMenuOrdenados(itens: ItemMenu[] = ITENS_MENU): ItemMenu[] {
   return [...itens].sort((a, b) => {
     if (a.chave === "inicio" || b.chave === "inicio") {

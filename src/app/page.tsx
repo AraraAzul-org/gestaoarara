@@ -570,7 +570,7 @@ export default async function Home() {
               ) : (
                 <div
                   role="img"
-                  aria-label={`Gr?fico de barras do estoque por categoria, total de ${moedaBR(totalEstoque)}`}
+                  aria-label={`Gráfico de barras do estoque por categoria, total de ${moedaBR(totalEstoque)}`}
                   className="mt-1 space-y-3"
                 >
                   {(() => {

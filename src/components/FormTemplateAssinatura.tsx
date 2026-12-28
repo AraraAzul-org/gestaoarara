@@ -2,22 +2,21 @@
 
 import { useState } from "react";
 import { EditorRichTexto } from "@/components/EditorRichTexto";
-import {
-  PLACEHOLDERS_TEMPLATE,
-  extrairMarcadoresAssinatura,
-  validarMarcadoresAssinatura,
-  type AssinaturaTemplateSignatario,
-} from "@/lib/assinatura-templates";
+import type { AssinaturaTemplateSignatario } from "@/lib/assinatura-templates";
 import type { AssinaturaPessoa, AssinaturaTipoPessoa } from "@/lib/assinatura";
-import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
+import {
+  botao,
+  botaoCompacto,
+  botaoIcone,
+  IconeAdicionar,
+  IconeExcluir,
+  IconeSalvar,
+  IconeVisualizar,
+} from "@/components/Botoes";
 
 const campo =
   "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20";
 const rotulo = "text-[11px] font-medium uppercase tracking-wide text-gray-600";
-const btn =
-  "rounded bg-azul px-3 py-1.5 text-sm font-medium text-white hover:bg-azul-escuro";
-const btnSec =
-  "rounded border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50";
 
 type SigLinha = {
   ordem: number;
@@ -57,14 +56,6 @@ export function FormTemplateAssinatura({
   rotuloBotao?: string;
 }) {
   const [linhas, setLinhas] = useState<SigLinha[]>(signatarios.map(toLinha));
-  const [cabecalhoHtml, setCabecalhoHtml] = useState(valores?.cabecalho ?? "");
-  const [conteudoHtml, setConteudoHtml] = useState(valores?.conteudo ?? "");
-
-  const marcadores = extrairMarcadoresAssinatura(cabecalhoHtml, conteudoHtml);
-  const erroMarcadores = validarMarcadoresAssinatura(linhas.length, cabecalhoHtml, conteudoHtml);
-  const opcoesAssinatura = linhas
-    .map((l, i) => ({ numero: i + 1, rotulo: l.rotulo?.trim() || `Signatário ${i + 1}` }))
-    .filter((o) => !marcadores.includes(o.numero));
 
   function addLinha() {
     setLinhas((prev) => [
@@ -103,160 +94,161 @@ export function FormTemplateAssinatura({
 
       <div className="flex flex-col gap-1">
         <span className={rotulo}>Cabeçalho (opcional)</span>
-        <EditorRichTexto name="cabecalho" defaultValue={valores?.cabecalho ?? ""} placeholder="Cabeçalho do documento (pode incluir logo/imagem, texto formatado...)" minHeightClass="min-h-[140px]" showPlaceholders={true} onTextoChange={setCabecalhoHtml} opcoesAssinatura={opcoesAssinatura} totalSignatarios={linhas.length} />
+        <EditorRichTexto
+          name="cabecalho"
+          defaultValue={valores?.cabecalho ?? ""}
+          placeholder="Cabeçalho do documento (pode incluir logo/imagem, texto formatado...)"
+          minHeightClass="min-h-[140px]"
+          showPlaceholders={true}
+        />
         <p className="text-xs text-gray-500">O cabeçalho aparece no topo do PDF. Pode conter imagem, texto formatado e placeholders.</p>
       </div>
 
       <div className="flex flex-col gap-1">
         <span className={rotulo}>Conteúdo do documento *</span>
-        <EditorRichTexto name="conteudo" defaultValue={valores?.conteudo ?? ""} placeholder="Escreva o texto do documento e use os placeholders..." onTextoChange={setConteudoHtml} opcoesAssinatura={opcoesAssinatura} totalSignatarios={linhas.length} />
-        <p className="text-xs text-amber-800">Para cada signatário, clique em <strong>“+ Local de assinatura”</strong> na barra do editor e escolha o signatário na lista (Assinatura 1, Assinatura 2, ...). O marcador não tem linha nem texto: a assinatura eletrônica substituirá esse espaço no PDF. <strong>Marque o local de todos os signatários antes de gerar documentos.</strong> Você pode salvar o template e marcar os locais depois.</p>
-        {linhas.length > 0 && (
-          <ul className="flex flex-wrap gap-2 text-xs">
-            {linhas.map((l, i) => {
-              const presente = marcadores.includes(i + 1);
-              return (
-                <li key={i} className={`inline-flex items-center gap-1 rounded px-2 py-0.5 ring-1 ${presente ? "bg-green-50 text-green-800 ring-green-200" : "bg-red-50 text-red-700 ring-red-200"}`}>
-                  {presente ? "✓" : "✗"} Assinatura {i + 1}
-                  {l.rotulo ? ` (${l.rotulo})` : ""}
-                </li>
-                );
-              })}
-            </ul>
-          )}
-          {erroMarcadores && (
-            <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{erroMarcadores}</p>
-          )}
+        <EditorRichTexto
+          name="conteudo"
+          defaultValue={valores?.conteudo ?? ""}
+          placeholder="Escreva o texto do documento e use os placeholders..."
+        />
+      </div>
+
+      <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-950">
+        <p className="font-semibold">Assinatura pelo GOV.br — sem marcação de local no texto</p>
+        <p className="mt-1 text-xs text-blue-900">
+          Não é mais necessário indicar no documento onde cada pessoa assina (não use tags como <code>{"{{assinatura_1}}"}</code>).
+          Os <strong>signatários</strong> abaixo continuam sendo usados para <strong>gerar os envios</strong>; no <strong>GOV.br</strong> você marca visualmente onde cada assinatura será colocada.
+        </p>
+      </div>
+
+      <div className="rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
+          <div>
+            <h2 className="text-sm font-semibold text-gray-900">Signatários do template</h2>
+            <p className="mt-0.5 text-xs text-gray-600">
+              Defina quem assina: pessoa fixa ou por tipo de pessoa (quantidade). A ordem define a sequência.
+              Estes signatários são usados para gerar os envios; o local da assinatura é marcado no GOV.br.
+            </p>
+          </div>
+          <button type="button" onClick={addLinha} className={botaoCompacto}>
+            <IconeAdicionar />
+            Adicionar signatário
+          </button>
         </div>
 
-        <div className="rounded-lg border border-gray-200 bg-white">
-          <div className="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
-            <div>
-              <h2 className="text-sm font-semibold text-gray-900">Signatários do template</h2>
-              <p className="text-xs text-gray-600">Defina quem assina: pessoa fixa ou por tipo de pessoa (quantidade). Ordem define a sequência. Use o marcador de local de assinatura no texto para indicar onde assinar.</p>
-            </div>
-            <button type="button" onClick={addLinha} className={btnSec}>+ Adicionar signatário</button>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead className="bg-gray-50 text-left text-gray-700">
-                <tr>
-                  <th className="px-3 py-2">Ordem</th>
-                  <th className="px-3 py-2">Local</th>
-                  <th className="px-3 py-2">Tipo</th>
-                  <th className="px-3 py-2">Pessoa / Tipo de pessoa</th>
-                  <th className="px-3 py-2">Qtd.</th>
-                  <th className="px-3 py-2">Rótulo (opcional)</th>
-                  <th className="px-3 py-2">Obrig.</th>
-                  <th className="px-3 py-2">Ações</th>
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead className="bg-gray-50 text-left text-gray-700">
+              <tr>
+                <th className="px-3 py-2">Ordem</th>
+                <th className="px-3 py-2">Tipo</th>
+                <th className="px-3 py-2">Pessoa / Tipo de pessoa</th>
+                <th className="px-3 py-2">Qtd.</th>
+                <th className="px-3 py-2">Rótulo (opcional)</th>
+                <th className="px-3 py-2 text-center">Obrig.</th>
+                <th className="px-3 py-2">Ações</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {linhas.map((l, i) => (
+                <tr key={i} className="align-top">
+                  <td className="w-20 px-3 py-2">
+                    <input name="sig_ordem" type="number" min={1} value={l.ordem} onChange={(e) => mudar(i, { ordem: Number(e.target.value) })} className={`${campo} w-16`} />
+                  </td>
+                  <td className="min-w-44 px-3 py-2">
+                    <select
+                      name="sig_tipo"
+                      value={l.tipo}
+                      onChange={(e) => mudar(i, { tipo: e.target.value as SigLinha["tipo"], pessoa_id: "", tipo_pessoa_id: "" })}
+                      className={campo}
+                    >
+                      <option value="tipo_pessoa">Tipo de pessoa</option>
+                      <option value="pessoa">Pessoa fixa</option>
+                    </select>
+                  </td>
+                  <td className="min-w-56 px-3 py-2">
+                    {l.tipo === "pessoa" ? (
+                      <>
+                        <select
+                          name="sig_pessoa_id"
+                          value={l.pessoa_id}
+                          onChange={(e) => mudar(i, { pessoa_id: e.target.value })}
+                          className={campo}
+                        >
+                          <option value="">Selecione a pessoa...</option>
+                          {pessoas.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.nome}{p.cpf ? ` (${p.cpf})` : ""}
+                            </option>
+                          ))}
+                        </select>
+                        <input type="hidden" name="sig_tipo_pessoa_id" value="" />
+                      </>
+                    ) : (
+                      <>
+                        <select
+                          name="sig_tipo_pessoa_id"
+                          value={l.tipo_pessoa_id}
+                          onChange={(e) => mudar(i, { tipo_pessoa_id: e.target.value })}
+                          className={campo}
+                        >
+                          <option value="">Selecione o tipo...</option>
+                          {tiposPessoa.map((t) => (
+                            <option key={t.id} value={t.id}>{t.nome}{!t.ativo ? " (inativo)" : ""}</option>
+                          ))}
+                        </select>
+                        <input type="hidden" name="sig_pessoa_id" value="" />
+                      </>
+                    )}
+                  </td>
+                  <td className="w-24 px-3 py-2">
+                    <input name="sig_quantidade" type="number" min={1} value={l.quantidade} onChange={(e) => mudar(i, { quantidade: Number(e.target.value) })} className={`${campo} w-16`} />
+                  </td>
+                  <td className="px-3 py-2">
+                    <input name="sig_rotulo" value={l.rotulo} onChange={(e) => mudar(i, { rotulo: e.target.value })} className={campo} placeholder="Ex.: Responsável" />
+                  </td>
+                  <td className="px-3 py-2 text-center">
+                    <input type="hidden" name="sig_obrigatorio" value={l.obrigatorio ? "true" : "false"} />
+                    <input type="checkbox" checked={l.obrigatorio} onChange={(e) => mudar(i, { obrigatorio: e.target.checked })} className="h-4 w-4 accent-azul" />
+                  </td>
+                  <td className="px-3 py-2">
+                    <button type="button" onClick={() => remover(i)} className={botaoIcone} title="Remover signatário" aria-label="Remover signatário">
+                      <IconeExcluir className="icone-acao" />
+                    </button>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {linhas.map((l, i) => (
-                  <tr key={i} className="border-t align-top">
-                    <td className="w-20 px-3 py-2">
-                      <input name="sig_ordem" type="number" min={1} value={l.ordem} onChange={(e) => mudar(i, { ordem: Number(e.target.value) })} className={`${campo} w-20`} />
-                    </td>
-                    <td className="px-3 py-2">
-                      {marcadores.includes(i + 1) ? (
-                        <span className="inline-flex items-center gap-1 rounded bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700 ring-1 ring-green-200">? marcado</span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 ring-1 ring-red-200">? falta</span>
-                      )}
-                    </td>
-                    <td className="min-w-44 px-3 py-2">
-                      <select
-                        name="sig_tipo"
-                        value={l.tipo}
-                        onChange={(e) => mudar(i, { tipo: e.target.value as SigLinha["tipo"], pessoa_id: "", tipo_pessoa_id: "" })}
-                        className={campo}
-                      >
-                        <option value="tipo_pessoa">Tipo de pessoa</option>
-                        <option value="pessoa">Pessoa fixa</option>
-                      </select>
-                    </td>
-                    <td className="min-w-56 px-3 py-2">
-                      {l.tipo === "pessoa" ? (
-                        <>
-                          <select
-                            name="sig_pessoa_id"
-                            value={l.pessoa_id}
-                            onChange={(e) => mudar(i, { pessoa_id: e.target.value })}
-                            className={campo}
-                          >
-                            <option value="">Selecione a pessoa...</option>
-                            {pessoas.map((p) => (
-                              <option key={p.id} value={p.id}>
-                                {p.nome}{p.cpf ? ` (${p.cpf})` : ""}
-                              </option>
-                            ))}
-                          </select>
-                          <input type="hidden" name="sig_tipo_pessoa_id" value="" />
-                        </>
-                      ) : (
-                        <>
-                          <select
-                            name="sig_tipo_pessoa_id"
-                            value={l.tipo_pessoa_id}
-                            onChange={(e) => mudar(i, { tipo_pessoa_id: e.target.value })}
-                            className={campo}
-                          >
-                            <option value="">Selecione o tipo...</option>
-                            {tiposPessoa.map((t) => (
-                              <option key={t.id} value={t.id}>{t.nome}{!t.ativo ? " (inativo)" : ""}</option>
-                            ))}
-                          </select>
-                          <input type="hidden" name="sig_pessoa_id" value="" />
-                        </>
-                      )}
-                    </td>
-                    <td className="w-24 px-3 py-2">
-                      <input name="sig_quantidade" type="number" min={1} value={l.quantidade} onChange={(e) => mudar(i, { quantidade: Number(e.target.value) })} className={`${campo} w-20`} />
-                    </td>
-                    <td className="px-3 py-2">
-                      <input name="sig_rotulo" value={l.rotulo} onChange={(e) => mudar(i, { rotulo: e.target.value })} className={campo} placeholder="Ex.: Responsável" />
-                    </td>
-                    <td className="px-3 py-2 text-center">
-                      <input type="hidden" name="sig_obrigatorio" value={l.obrigatorio ? "true" : "false"} />
-                      <input type="checkbox" checked={l.obrigatorio} onChange={(e) => mudar(i, { obrigatorio: e.target.checked })} className="h-4 w-4 accent-azul" />
-                    </td>
-                    <td className="px-3 py-2">
-                      <button type="button" onClick={() => remover(i)} className={botaoCompacto}>Remover</button>
-                    </td>
-                  </tr>
-                ))}
-                {!linhas.length && (
-                  <tr>
-                    <td className="px-3 py-4 text-gray-500" colSpan={8}>
-                      Nenhum signatário definido. Você pode salvar o template sem signatários e definir depois.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+              ))}
+              {!linhas.length && (
+                <tr>
+                  <td className="px-3 py-4 text-gray-500" colSpan={7}>
+                    Nenhum signatário definido. Você pode salvar o template sem signatários e definir depois.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
+      </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button className={btn} title="Salvar template">
-            {rotuloBotao}
-          </button>
-          <button
-            type="submit"
-            formAction="/api/assinatura/templates/preview"
-            formMethod="post"
-            formTarget="_blank"
-            className={btnSec}
-          >
-            Visualizar / Gerar PDF
-          </button>
-          <span className="text-xs text-gray-500">
-            {erroMarcadores
-              ? "Você pode salvar o template, mas não será possível gerar documentos enquanto faltar o local de assinatura de algum signatário (use o botão “+ Local de assinatura”)."
-              : "A visualização usa dados de exemplo nos placeholders."}
-          </span>
-        </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button className={botao} title={rotuloBotao}>
+          <IconeSalvar />
+          {rotuloBotao}
+        </button>
+        <button
+          type="submit"
+          formAction="/api/assinatura/templates/preview"
+          formMethod="post"
+          formTarget="_blank"
+          className={botao}
+        >
+          <IconeVisualizar />
+          Visualizar / Gerar PDF
+        </button>
+        <span className="text-xs text-gray-600">
+          A visualização usa dados de exemplo nos placeholders. Não é mais preciso marcar locais de assinatura no texto para salvar nem para gerar documentos.
+        </span>
+      </div>
     </form>
   );
 }

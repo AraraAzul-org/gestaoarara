@@ -151,25 +151,15 @@ export const CHAVES_PADRAO = [
   "meus-assessorados",
 ];
 
-// Liberação inicial de um associado recém-criado: equivale às regras antigas.
-// A tela de acessos abre logo depois para que a direção ajuste se precisar.
-export function acessosIniciais(d: {
+// Semeadura padrão: apenas consulta de Lenços e de Fornecedores.
+// Vale na criação manual de usuário e como fallback quando não há padrão
+// configurado na tela "Acessos padrão" (Pessoa/Jovem).
+export function acessosIniciais(_d: {
   membrogrupo: boolean;
   cargoAvalia: boolean;
   linha: string;
   acessocadastros: boolean;
 }) {
-  const chaves = new Set<string>();
-  if (!d.membrogrupo) {
-    chaves.add("meus-assessorados");
-    return [...chaves];
-  }
-  CHAVES_PADRAO.forEach((chave) => chaves.add(chave));
-  if (d.cargoAvalia || d.acessocadastros) {
-    CHAVES_CADASTRO.forEach((chave) => chaves.add(chave));
-  }
-  if (d.cargoAvalia && d.linha === "Dirigente") {
-    ["parecer", "resultados", "acessolog", "logbackup"].forEach((chave) => chaves.add(chave));
-  }
-  return [...chaves];
+  void _d;
+  return ["lencos", "fornecedoresconsulta"];
 }

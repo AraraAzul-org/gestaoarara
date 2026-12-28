@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { gerirAcesso } from "@/lib/acesso";
-import { acessosIniciais, CHAVES_MENU } from "@/lib/menu";
+import { chavesPadraoPessoa, gravarAcessos } from "@/lib/acesso-padrao";
 import { normalizarCpf, normalizarTexto } from "@/lib/assinatura";
 import { tituloInteligente } from "@/lib/nome";
 
@@ -106,7 +106,14 @@ export async function salvarPessoa(formData: FormData) {
   const funcaoIds = ids(formData, "funcoes");
 
   let pessoaId = id;
+  let usuarioAntigo: number | null = null;
   if (Number.isInteger(id) && id > 0) {
+    const { data: antes } = await supabase
+      .from("assinatura_pessoa")
+      .select("idusuario")
+      .eq("id", id)
+      .maybeSingle();
+    usuarioAntigo = (antes?.idusuario as number | null) ?? null;
     const { error } = await supabase.from("assinatura_pessoa").update(dados).eq("id", id);
     if (error) return voltar("erro", erroPessoa(error));
   } else {
@@ -136,6 +143,12 @@ export async function salvarPessoa(formData: FormData) {
       funcaoIds.map((funcao_id) => ({ pessoa_id: pessoaId, idcargo: funcao_id })),
     );
     if (error) return voltar("erro", "Pessoa salva, mas não foi possível salvar as funções.");
+  }
+
+  // Ao vincular um usuário à pessoa, aplica o padrão de acesso do perfil/função.
+  if (idusuario && idusuario !== usuarioAntigo) {
+    const chaves = await chavesPadraoPessoa(supabase, pessoaId);
+    await gravarAcessos(supabase, idusuario, chaves);
   }
 
   voltar("ok", "Pessoa salva.", extra);
@@ -231,11 +244,8 @@ export async function criarUsuarioParaPessoa(formData: FormData) {
     return voltarEditarPessoa("erro", acesso.erro ?? "N?o foi poss?vel criar o acesso do usu?rio.", pessoaId, extra);
   }
 
-  const iniciais = acessosIniciais({ membrogrupo: true, cargoAvalia: false, linha: "", acessocadastros: false });
-  await supabase.from("usuario_menu").upsert(
-    CHAVES_MENU.map((chave) => ({ idusuario: novo.idusuario, chave, permitido: iniciais.includes(chave) })),
-    { onConflict: "idusuario,chave" },
-  );
+  const chaves = await chavesPadraoPessoa(supabase, pessoaId);
+  await gravarAcessos(supabase, novo.idusuario, chaves);
 
   const { error: errLink } = await supabase.from("assinatura_pessoa").update({ idusuario: novo.idusuario }).eq("id", pessoaId);
   if (errLink) {

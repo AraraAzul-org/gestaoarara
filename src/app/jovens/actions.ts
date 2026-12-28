@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { gerirAcesso } from "@/lib/acesso";
-import { acessosIniciais, CHAVES_MENU } from "@/lib/menu";
+import { chavesPadraoJovem, gravarAcessos } from "@/lib/acesso-padrao";
 import { tituloInteligente } from "@/lib/nome";
 
 function ler(f: FormData) {
@@ -166,11 +166,8 @@ export async function criarUsuarioParaJovem(formData: FormData) {
     return volta("erro", acesso.erro ?? "N?o foi poss?vel criar o acesso do usu?rio.");
   }
 
-  const iniciais = acessosIniciais({ membrogrupo: true, cargoAvalia: false, linha: "", acessocadastros: false });
-  await supabase.from("usuario_menu").upsert(
-    CHAVES_MENU.map((chave) => ({ idusuario: novo.idusuario, chave, permitido: iniciais.includes(chave) })),
-    { onConflict: "idusuario,chave" },
-  );
+  const chaves = await chavesPadraoJovem(supabase);
+  await gravarAcessos(supabase, novo.idusuario, chaves);
 
   const { error: errLink } = await supabase.from("jovem").update({ idusuario: novo.idusuario }).eq("idjovem", idjovem);
   if (errLink) return volta("erro", "Usu?rio criado, mas n?o foi poss?vel vincular ao jovem. Vincule manualmente.");

@@ -19,6 +19,7 @@ function ler(f: FormData) {
     email: String(f.get("email") ?? "").trim().toLowerCase() || null,
     idsecao: num("idsecao"),
     idpessoa: num("idpessoa"),
+    idpessoa_responsavel2: num("idpessoa_responsavel2"),
     dataregistro: data("dataregistro"),
     datanascimento: data("datanascimento"),
     dataacolhida: data("dataacolhida"),
@@ -64,6 +65,9 @@ function validar(d: ReturnType<typeof ler>): string | null {
   if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return "E-mail inválido.";
   if (!d.idsecao) return "Informe a seção.";
   if (!d.datanascimento) return "Informe a data de nascimento.";
+  if (d.idpessoa && d.idpessoa_responsavel2 && d.idpessoa === d.idpessoa_responsavel2) {
+    return "O segundo responsável deve ser diferente do primeiro.";
+  }
   const deducoes = [d.deducaolobinho, d.deducaoescoteiro, d.deducaosenior, d.deducaopioneiro];
   if (deducoes.some((v) => v !== null && (!Number.isInteger(v) || v < 0))) {
     return "As deduções devem ser números inteiros de anos, sem valor negativo.";

@@ -18,6 +18,7 @@ export type ValoresJovem = {
   idusuario?: number | null;
   idsecao?: number | null;
   idpessoa?: number | null;
+  idpessoa_responsavel2?: number | null;
   dataregistro?: string | null;
   datanascimento?: string | null;
   dataacolhida?: string | null;
@@ -85,6 +86,10 @@ export function FormJovem(props: {
 }) {
   const v = props.valores ?? {};
   const [idsecao, setIdsecao] = useState(String(v.idsecao ?? ""));
+  const [idpessoa1, setIdpessoa1] = useState(String(v.idpessoa ?? ""));
+  const [idpessoa2, setIdpessoa2] = useState(String(v.idpessoa_responsavel2 ?? ""));
+  // Os dois vínculos são opcionais; quando preenchidos, não podem repetir a mesma pessoa.
+  const erroResponsaveis = idpessoa1 !== "" && idpessoa2 !== "" && idpessoa1 === idpessoa2;
   const secaoAtual = props.secoes.find((s) => String(s.id) === idsecao);
   const idramo = secaoAtual ? String(secaoAtual.idramo) : "";
   const [cpf, setCpf] = useState(mascaraCpf(v.cpf ?? ""));
@@ -138,6 +143,9 @@ export function FormJovem(props: {
     <>
     <form
       action={props.action}
+      onSubmit={(e) => {
+        if (erroResponsaveis) e.preventDefault();
+      }}
       className="mt-4 grid gap-3 rounded border border-gray-200 border-l-4 border-l-amarelo bg-white p-4 sm:grid-cols-2"
     >
       {props.retorno ? <input type="hidden" name="retorno" value={props.retorno} /> : null}
@@ -198,10 +206,11 @@ export function FormJovem(props: {
             className={`${campo} max-w-[30ch] cursor-default bg-gray-50 text-gray-700`}
           />
         </label>
-        <label className="text-sm">Pessoa vinculada (opcional)
+        <label className="text-sm">Primeiro responsável (opcional)
           <select
             name="idpessoa"
-            defaultValue={v.idpessoa ?? ""}
+            value={idpessoa1}
+            onChange={(e) => setIdpessoa1(e.target.value)}
             className={campo}
           >
             <option value="">Sem vínculo</option>
@@ -209,6 +218,21 @@ export function FormJovem(props: {
               <option key={p.id} value={p.id}>{p.nome}</option>
             ))}
           </select>
+          <span className="block text-xs text-gray-500">Usado no vínculo do Paxtu e nos acessos de Responsável.</span>
+        </label>
+        <label className="text-sm">Segundo responsável (opcional)
+          <select
+            name="idpessoa_responsavel2"
+            value={idpessoa2}
+            onChange={(e) => setIdpessoa2(e.target.value)}
+            className={campo}
+          >
+            <option value="">Sem vínculo</option>
+            {(props.pessoas ?? []).map((p) => (
+              <option key={p.id} value={p.id}>{p.nome}</option>
+            ))}
+          </select>
+          <span className="block text-xs text-gray-500">Também é opcional. Não pode ser igual ao primeiro.</span>
         </label>
         <Data nome="dataregistro" rotulo="Data de registro" valor={v.dataregistro} />
         <Data nome="datanascimento" rotulo="Data de nascimento" valor={v.datanascimento} obrigatoria />
@@ -220,6 +244,11 @@ export function FormJovem(props: {
             className={`${campo} max-w-[170px]`}
           />
         </label>
+        {erroResponsaveis && (
+          <p className="rounded bg-red-50 p-2 text-sm text-red-700 sm:col-span-3">
+            O segundo responsável deve ser diferente do primeiro.
+          </p>
+        )}
       </div>
 
       <label className="flex items-center gap-2 text-sm sm:col-span-2">

@@ -14,6 +14,8 @@ export type ValoresJovem = {
   registro?: string | null;
   nome?: string | null;
   cpf?: string | null;
+  email?: string | null;
+  idusuario?: number | null;
   idsecao?: number | null;
   idpessoa?: number | null;
   dataregistro?: string | null;
@@ -72,6 +74,8 @@ function RamoBloco({
 
 export function FormJovem(props: {
   action: (formData: FormData) => Promise<void>;
+  criarUsuarioAction?: (formData: FormData) => Promise<void>;
+  jovemId?: number;
   secoes: SecaoOpcao[];
   pessoas?: PessoaOpcao[];
   valores?: ValoresJovem;
@@ -131,6 +135,7 @@ export function FormJovem(props: {
     .join(" · ");
 
   return (
+    <>
     <form
       action={props.action}
       className="mt-4 grid gap-3 rounded border border-gray-200 border-l-4 border-l-amarelo bg-white p-4 sm:grid-cols-2"
@@ -157,6 +162,15 @@ export function FormJovem(props: {
             onChange={(e) => setCpf(mascaraCpf(e.target.value))}
             placeholder="000.000.000-00"
             className={`${campo} max-w-44`}
+          />
+        </label>
+        <label className="text-sm">E-mail (para acesso ao sistema)
+          <input
+            name="email"
+            type="email"
+            defaultValue={v.email ?? ""}
+            placeholder="nome@exemplo.com"
+            className={campo}
           />
         </label>
         <label className="text-sm">Seção *
@@ -401,5 +415,29 @@ export function FormJovem(props: {
         {props.botao}
       </button>
     </form>
+
+      {props.jovemId && props.criarUsuarioAction ? (
+        <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50/40 p-4">
+          <h3 className="text-sm font-semibold text-azul">Acesso ao sistema (usu?rio)</h3>
+          {v.idusuario ? (
+            <p className="mt-2 text-sm text-gray-700">
+              Usu?rio vinculado (id: {v.idusuario}).
+            </p>
+          ) : (
+            <form action={props.criarUsuarioAction} className="mt-2 flex flex-wrap items-end gap-3">
+              <input type="hidden" name="idjovem" value={props.jovemId} />
+              <p className="text-sm text-gray-700">
+                Sem usu?rio vinculado. A senha provis?ria padr?o ser? <strong>arara12345</strong> (troca obrigat?ria no primeiro acesso).
+              </p>
+              <button className={botao} type="submit">
+                <IconeAdicionar />
+                Criar usu?rio
+              </button>
+            </form>
+          )}
+          <p className="mt-2 text-xs text-gray-500">A libera??o de menus continua no cadastro de Usu?rios.</p>
+        </div>
+      ) : null}
+    </>
   );
 }

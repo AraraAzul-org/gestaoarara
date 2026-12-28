@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
+import { gerirAcesso } from "@/lib/acesso";
+import { acessosIniciais, CHAVES_MENU } from "@/lib/menu";
 import { normalizarCpf, normalizarTexto } from "@/lib/assinatura";
 import { tituloInteligente } from "@/lib/nome";
 
@@ -157,4 +159,88 @@ export async function excluirPessoa(formData: FormData) {
     voltar("erro", msg);
   }
   voltar("ok", "Pessoa desativada.");
+}
+
+
+const SENHA_PADRAO = "arara12345";
+
+function voltarEditarPessoa(tipo: "ok" | "erro", msg: string, pessoaId: number, extra?: { tipoFiltro?: number; q?: string }): never {
+  revalidatePath(ROTA);
+  const qs = new URLSearchParams();
+  qs.set(tipo, msg);
+  if (extra?.tipoFiltro && extra.tipoFiltro > 0) qs.set("tipo", String(extra.tipoFiltro));
+  if (extra?.q) qs.set("q", extra.q);
+  qs.set("editar", String(pessoaId));
+  redirect(`${ROTA}?${qs.toString()}`);
+}
+
+export async function criarUsuarioParaPessoa(formData: FormData) {
+  const supabase = await autorizado();
+  const pessoaId = Number(formData.get("pessoa_id") ?? 0);
+  const filtroTipo = Number(formData.get("filtro_tipo") ?? 0);
+  const filtroQ = String(formData.get("filtro_q") ?? "").trim();
+  const extra = { tipoFiltro: filtroTipo > 0 ? filtroTipo : undefined, q: filtroQ || undefined };
+
+  if (!Number.isInteger(pessoaId) || pessoaId <= 0) voltar("erro", "Pessoa inv?lida.");
+
+  const { data: pessoa, error } = await supabase
+    .from("assinatura_pessoa")
+    .select("id, nome, email, idusuario")
+    .eq("id", pessoaId)
+    .maybeSingle();
+  if (error || !pessoa) voltar("erro", "Pessoa n?o encontrada.");
+  if (pessoa.idusuario) voltarEditarPessoa("erro", "Esta pessoa j? tem usu?rio vinculado.", pessoaId, extra);
+
+  const nome = String(pessoa.nome ?? "").trim();
+  const email = String(pessoa.email ?? "").trim().toLowerCase();
+  if (!nome) voltarEditarPessoa("erro", "Preencha o nome da pessoa antes de criar o usu?rio.", pessoaId, extra);
+  if (!email) voltarEditarPessoa("erro", "Preencha o e-mail da pessoa antes de criar o usu?rio.", pessoaId, extra);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) voltarEditarPessoa("erro", "E-mail da pessoa ? inv?lido.", pessoaId, extra);
+
+  // Valida??o de e-mail ?nico (no clique)
+  const { data: outroUsuario } = await supabase.from("usuario").select("idusuario").ilike("email", email).maybeSingle();
+  if (outroUsuario) voltarEditarPessoa("erro", "Este e-mail j? est? em uso por outro usu?rio.", pessoaId, extra);
+
+  const { data: outraPessoa } = await supabase
+    .from("assinatura_pessoa")
+    .select("id")
+    .ilike("email", email)
+    .neq("id", pessoaId)
+    .limit(1)
+    .maybeSingle();
+  if (outraPessoa) voltarEditarPessoa("erro", "Este e-mail j? est? em uso por outra pessoa.", pessoaId, extra);
+
+  const { data: outroJovem } = await supabase
+    .from("jovem")
+    .select("idjovem")
+    .ilike("email", email)
+    .limit(1)
+    .maybeSingle();
+  if (outroJovem) voltarEditarPessoa("erro", "Este e-mail j? est? em uso por um jovem.", pessoaId, extra);
+
+  const { data: novo, error: errIns } = await supabase
+    .from("usuario")
+    .insert({ nome, email, ativo: true })
+    .select("idusuario")
+    .single();
+  if (errIns || !novo) return voltarEditarPessoa("erro", errIns?.code === "23505" ? "J? existe usu?rio com este e-mail." : "N?o foi poss?vel criar o usu?rio.", pessoaId, extra);
+
+  const acesso = await gerirAcesso(supabase, { acao: "definir_senha", idusuario: novo.idusuario, senha: SENHA_PADRAO });
+  if (!acesso.ok) {
+    await supabase.from("usuario").delete().eq("idusuario", novo.idusuario);
+    return voltarEditarPessoa("erro", acesso.erro ?? "N?o foi poss?vel criar o acesso do usu?rio.", pessoaId, extra);
+  }
+
+  const iniciais = acessosIniciais({ membrogrupo: true, cargoAvalia: false, linha: "", acessocadastros: false });
+  await supabase.from("usuario_menu").upsert(
+    CHAVES_MENU.map((chave) => ({ idusuario: novo.idusuario, chave, permitido: iniciais.includes(chave) })),
+    { onConflict: "idusuario,chave" },
+  );
+
+  const { error: errLink } = await supabase.from("assinatura_pessoa").update({ idusuario: novo.idusuario }).eq("id", pessoaId);
+  if (errLink) {
+    return voltarEditarPessoa("erro", "Usu?rio criado, mas n?o foi poss?vel vincular ? pessoa. Vincule manualmente no cadastro.", pessoaId, extra);
+  }
+
+  voltarEditarPessoa("ok", "Usu?rio criado e vinculado. Senha provis?ria: arara12345 (troca obrigat?ria no primeiro acesso). A libera??o de menus ? feita no cadastro de Usu?rios.", pessoaId, extra);
 }

@@ -4,7 +4,7 @@ import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { Voltar } from "@/components/Voltar";
 import { FormJovem } from "@/components/FormJovem";
-import { atualizarJovem } from "../actions";
+import { atualizarJovem, criarUsuarioParaJovem } from "../actions";
 
 export const instant = false;
 
@@ -44,7 +44,7 @@ export default async function EditarJovem({
         <Voltar href="/jovens" />
         <h1 className="mt-2 text-xl font-semibold text-azul">Editar jovem</h1>
         {erro && <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{erro}</p>}
-        {ok && <p className="mt-3 rounded bg-green-50 p-2 text-sm text-green-800">Dados salvos.</p>}
+        {ok && <p className="mt-3 rounded bg-green-50 p-2 text-sm text-green-800">{ok === "1" ? "Dados salvos." : ok}</p>}
         <FormJovem
           action={atualizarJovem.bind(null, id)}
           botao="Salvar alterações"

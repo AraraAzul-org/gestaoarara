@@ -5,7 +5,7 @@ import { useState } from "react";
 import { SEXOS, mascaraCpf, type AssinaturaFuncao, type AssinaturaTipoPessoa } from "@/lib/assinatura";
 import { anosPromessa } from "@/lib/promessa";
 import { aoDigitarNome, aoSairNome } from "@/lib/nome";
-import { botao, IconeLimpar, IconeSalvar } from "@/components/Botoes";
+import { botao, IconeAdicionar, IconeLimpar, IconeSalvar } from "@/components/Botoes";
 
 const campo =
   "w-full rounded border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 focus:border-azul focus:outline-none focus:ring-2 focus:ring-azul/20";
@@ -42,6 +42,7 @@ export type PessoaFormValores = {
 
 export function FormPessoaAssinatura({
   action,
+  criarUsuarioAction,
   valores,
   tipos,
   funcoes,
@@ -54,6 +55,7 @@ export function FormPessoaAssinatura({
   filtroQ,
 }: {
   action: (formData: FormData) => Promise<void>;
+  criarUsuarioAction?: (formData: FormData) => Promise<void>;
   valores?: PessoaFormValores;
   tipos: AssinaturaTipoPessoa[];
   funcoes: AssinaturaFuncao[];
@@ -76,6 +78,7 @@ export function FormPessoaAssinatura({
   const anos = anosPromessa(promessa || null, deducao === "" ? null : Number(deducao));
 
   return (
+    <>
     <form action={action} className="mt-3">
       {filtroTipo ? <input type="hidden" name="filtro_tipo" value={filtroTipo} /> : null}
       {filtroQ ? <input type="hidden" name="filtro_q" value={filtroQ} /> : null}
@@ -246,5 +249,31 @@ export function FormPessoaAssinatura({
         </Link>
       </div>
     </form>
+
+      {valores?.id && criarUsuarioAction ? (
+        <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50/40 p-4">
+          <h3 className="text-sm font-semibold text-azul">Acesso ao sistema (usu?rio)</h3>
+          {valores.idusuario ? (
+            <p className="mt-2 text-sm text-gray-700">
+              Usu?rio vinculado: <strong>{usuarios.find((u) => u.id === valores.idusuario)?.nome ?? `#${valores.idusuario}`}</strong>
+            </p>
+          ) : (
+            <form action={criarUsuarioAction} className="mt-2 flex flex-wrap items-end gap-3">
+              <input type="hidden" name="pessoa_id" value={valores.id} />
+              {filtroTipo ? <input type="hidden" name="filtro_tipo" value={filtroTipo} /> : null}
+              {filtroQ ? <input type="hidden" name="filtro_q" value={filtroQ} /> : null}
+              <p className="text-sm text-gray-700">
+                Sem usu?rio vinculado. A senha provis?ria padr?o ser? <strong>arara12345</strong> (troca obrigat?ria no primeiro acesso).
+              </p>
+              <button className={botao} type="submit">
+                <IconeAdicionar />
+                Criar usu?rio
+              </button>
+            </form>
+          )}
+          <p className="mt-2 text-xs text-gray-500">A libera??o de menus continua no cadastro de Usu?rios.</p>
+        </div>
+      ) : null}
+    </>
   );
 }

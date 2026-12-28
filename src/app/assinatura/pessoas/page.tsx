@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { FormPessoaAssinatura } from "@/components/FormPessoaAssinatura";
-import { excluirPessoa, salvarPessoa } from "./actions";
+import { criarUsuarioParaPessoa, excluirPessoa, salvarPessoa } from "./actions";
 import type {
   AssinaturaFuncao,
   AssinaturaPessoa,

@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
+import { gerirAcesso } from "@/lib/acesso";
+import { acessosIniciais, CHAVES_MENU } from "@/lib/menu";
 import { tituloInteligente } from "@/lib/nome";
 
 function ler(f: FormData) {
@@ -14,6 +16,7 @@ function ler(f: FormData) {
     registro: String(f.get("registro") ?? "").trim(),
     nome: tituloInteligente(String(f.get("nome") ?? "")),
     cpf: cpfDig || null,
+    email: String(f.get("email") ?? "").trim().toLowerCase() || null,
     idsecao: num("idsecao"),
     idpessoa: num("idpessoa"),
     dataregistro: data("dataregistro"),
@@ -58,6 +61,7 @@ function validar(d: ReturnType<typeof ler>): string | null {
   if (!d.registro) return "Informe o registro.";
   if (!d.nome) return "Informe o nome.";
   if (d.cpf && d.cpf.length !== 11) return "CPF deve ter 11 dígitos.";
+  if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return "E-mail inv?lido.";
   if (!d.idsecao) return "Informe a seção.";
   if (!d.datanascimento) return "Informe a data de nascimento.";
   const deducoes = [d.deducaolobinho, d.deducaoescoteiro, d.deducaosenior, d.deducaopioneiro];
@@ -117,4 +121,59 @@ export async function atualizarJovem(id: number, formData: FormData) {
   if (error || !data?.length) volta(msgErro(error));
   revalidatePath("/jovens");
   redirect(`/jovens?${retorno ? `${retorno}&` : ""}ok=salvo`);
+}
+
+
+const SENHA_PADRAO = "arara12345";
+
+export async function criarUsuarioParaJovem(formData: FormData) {
+  const { supabase } = await exigirCadastro();
+  const idjovem = Number(formData.get("idjovem") ?? 0);
+  if (!Number.isInteger(idjovem) || idjovem <= 0) redirect("/jovens?erro=" + encodeURIComponent("Jovem inv?lido."));
+
+  const { data: jovem, error } = await supabase
+    .from("jovem")
+    .select("idjovem, nome, email, idusuario")
+    .eq("idjovem", idjovem)
+    .maybeSingle();
+  const volta = (tipo: "ok" | "erro", msg: string): never => {
+    revalidatePath("/jovens");
+    revalidatePath(`/jovens/${idjovem}`);
+    redirect(`/jovens/${idjovem}?${tipo}=${encodeURIComponent(msg)}`);
+  };
+  if (error || !jovem) redirect("/jovens?erro=" + encodeURIComponent("Jovem n?o encontrado."));
+  if (jovem.idusuario) volta("erro", "Este jovem j? tem usu?rio vinculado.");
+
+  const nome = String(jovem.nome ?? "").trim();
+  const email = String(jovem.email ?? "").trim().toLowerCase();
+  if (!nome) volta("erro", "Preencha o nome do jovem antes de criar o usu?rio.");
+  if (!email) volta("erro", "Preencha o e-mail do jovem antes de criar o usu?rio.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) volta("erro", "E-mail do jovem ? inv?lido.");
+
+  const { data: outroUsuario } = await supabase.from("usuario").select("idusuario").ilike("email", email).maybeSingle();
+  if (outroUsuario) volta("erro", "Este e-mail j? est? em uso por outro usu?rio.");
+  const { data: outraPessoa } = await supabase.from("assinatura_pessoa").select("id").ilike("email", email).limit(1).maybeSingle();
+  if (outraPessoa) volta("erro", "Este e-mail j? est? em uso por uma pessoa.");
+  const { data: outroJovem } = await supabase.from("jovem").select("idjovem").ilike("email", email).neq("idjovem", idjovem).limit(1).maybeSingle();
+  if (outroJovem) volta("erro", "Este e-mail j? est? em uso por outro jovem.");
+
+  const { data: novo, error: errIns } = await supabase.from("usuario").insert({ nome, email, ativo: true }).select("idusuario").single();
+  if (errIns || !novo) return volta("erro", errIns?.code === "23505" ? "J? existe usu?rio com este e-mail." : "N?o foi poss?vel criar o usu?rio.");
+
+  const acesso = await gerirAcesso(supabase, { acao: "definir_senha", idusuario: novo.idusuario, senha: SENHA_PADRAO });
+  if (!acesso.ok) {
+    await supabase.from("usuario").delete().eq("idusuario", novo.idusuario);
+    return volta("erro", acesso.erro ?? "N?o foi poss?vel criar o acesso do usu?rio.");
+  }
+
+  const iniciais = acessosIniciais({ membrogrupo: true, cargoAvalia: false, linha: "", acessocadastros: false });
+  await supabase.from("usuario_menu").upsert(
+    CHAVES_MENU.map((chave) => ({ idusuario: novo.idusuario, chave, permitido: iniciais.includes(chave) })),
+    { onConflict: "idusuario,chave" },
+  );
+
+  const { error: errLink } = await supabase.from("jovem").update({ idusuario: novo.idusuario }).eq("idjovem", idjovem);
+  if (errLink) return volta("erro", "Usu?rio criado, mas n?o foi poss?vel vincular ao jovem. Vincule manualmente.");
+
+  volta("ok", "Usu?rio criado e vinculado. Senha provis?ria: arara12345 (troca obrigat?ria no primeiro acesso). A libera??o de menus ? feita no cadastro de Usu?rios.");
 }

@@ -87,4 +87,12 @@ export const CADASTROS: Record<string, ConfigCadastro> = {
     ajuda: "Classificação dos produtos (lanche, higiene, papelaria...).",
     campos: [{ nome: "nome", rotulo: "Nome do tipo", tipo: "texto" }],
   },
+  situacao: {
+    chave: "idsituacao",
+    rota: "/situacoes",
+    chaveMenu: "situacoes",
+    titulo: "Situações",
+    ajuda: "Situações cadastrais.",
+    campos: [{ nome: "situacao", rotulo: "Situação", tipo: "texto" }],
+  },
 };

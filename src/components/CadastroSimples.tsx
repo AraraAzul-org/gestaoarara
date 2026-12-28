@@ -16,6 +16,7 @@ function Campos({
   tabela,
   cfgKey,
   comRotulo = false,
+  rotuloLimpo = false,
   opcoes,
 }: {
   campos: CampoCadastro[];
@@ -23,8 +24,10 @@ function Campos({
   tabela?: string;
   cfgKey?: string;
   comRotulo?: boolean;
+  rotuloLimpo?: boolean;
   opcoes: Map<string, { valor: string; rotulo: string }[]>;
 }) {
+  const rotuloClasse = rotuloLimpo ? "text-sm font-medium text-gray-700" : rotulo;
   return (
     <>
       {campos.map((c) => {
@@ -36,7 +39,7 @@ function Campos({
           const thumb = temImagem ? `/api/cadastro-logo?tabela=${tabela}&id=${String(id)}` : undefined;
           return (
             <label key={c.nome} className="flex w-52 flex-col gap-1">
-              <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
+              <span className={comRotulo ? rotuloClasse : "sr-only"}>{c.rotulo}</span>
               <input
                 name={c.nome}
                 type="file"
@@ -60,14 +63,14 @@ function Campos({
           const op = opcoes.get(c.nome) ?? [];
           return (
             <label key={c.nome} className="min-w-48 flex-1">
-              <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
+              <span className={comRotulo ? rotuloClasse : "sr-only"}>{c.rotulo}</span>
               <select
                 name={c.nome}
                 defaultValue={String(valores?.[c.nome] ?? "")}
                 required={!c.opcional}
                 className={campo}
               >
-                <option value="">{c.rotulo}...</option>
+                <option value="">{rotuloLimpo ? "Selecione..." : `${c.rotulo}...`}</option>
                 {op.map((o) => (
                   <option key={o.valor} value={o.valor}>
                     {o.rotulo}
@@ -94,12 +97,12 @@ function Campos({
               </>
             ) : (
               <>
-                <span className={comRotulo ? rotulo : "sr-only"}>{c.rotulo}</span>
+                <span className={comRotulo ? rotuloClasse : "sr-only"}>{c.rotulo}</span>
                 <input
                   name={c.nome}
                   type="text"
                   defaultValue={String(valores?.[c.nome] ?? "")}
-                  placeholder={c.rotulo}
+                  placeholder={rotuloLimpo ? "" : c.rotulo}
                   required={!c.opcional}
                   className={campo}
                 />
@@ -195,15 +198,9 @@ export async function CadastroSimples({
             <h2 className="text-sm font-semibold text-gray-800">
               {linhaEditar ? `Editar: ${String(linhaEditar[campoNome] ?? "")}` : "Novo cadastro"}
             </h2>
-            {linhaEditar && (
-              <a href={cfg.rota} className={botaoCompacto}>
-                <IconeLimpar />
-                Cancelar edição
-              </a>
-            )}
           </div>
           <div className="flex flex-wrap items-end gap-3">
-            <Campos campos={cfg.campos} tabela={tabela} cfgKey={cfg.chave} valores={linhaEditar} comRotulo opcoes={opcoes} />
+            <Campos campos={cfg.campos} tabela={tabela} cfgKey={cfg.chave} valores={linhaEditar} comRotulo rotuloLimpo={tabela === "secao"} opcoes={opcoes} />
             <div className="flex items-center gap-2">
               <button className={botao}>
                 {linhaEditar ? <IconeSalvar /> : <IconeAdicionar />}

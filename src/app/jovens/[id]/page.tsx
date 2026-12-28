@@ -4,7 +4,7 @@ import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { Voltar } from "@/components/Voltar";
 import { FormJovem } from "@/components/FormJovem";
-import { atualizarJovem, criarUsuarioParaJovem } from "../actions";
+import { atualizarJovem } from "../actions";
 
 export const instant = false;
 

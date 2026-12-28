@@ -7,7 +7,7 @@ import { ConfirmarExclusao } from "@/components/ConfirmarExclusao";
 import { ConfirmarCancelamento } from "@/components/ConfirmarCancelamento";
 import { salvarAvaliacao, alternarPpf } from "./actions";
 import { dataBR } from "@/lib/data";
-import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
+import { botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeAdicionar } from "@/components/Botoes";
 
 export const instant = false;
 

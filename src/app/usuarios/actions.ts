@@ -14,7 +14,6 @@ function ler(f: FormData) {
     email: String(f.get("email") ?? "").trim().toLowerCase(),
     registro: String(f.get("registro") ?? "").trim() || null,
     ativo: f.get("ativo") === "on",
-    acessocadastros: f.get("acessocadastros") === "on",
   };
 }
 
@@ -62,13 +61,9 @@ export async function criarUsuario(formData: FormData) {
     return volta(acesso.erro ?? "Não foi possível criar o acesso.");
   }
 
-  // Semeadura inicial de acessos. Perfil/função ficam no cadastro de Pessoas.
-  const iniciais = acessosIniciais({
-    membrogrupo: false,
-    cargoAvalia: false,
-    linha: "",
-    acessocadastros: d.acessocadastros,
-  });
+  // Semeadura inicial de acessos. Perfil/função ficam no cadastro de Pessoas;
+  // as liberações de verdade ficam na tela de acessos.
+  const iniciais = acessosIniciais();
   const { error: erroAcessos } = await supabase.from("usuario_menu").upsert(
     CHAVES_MENU.map((chave) => ({
       idusuario: novo.idusuario,

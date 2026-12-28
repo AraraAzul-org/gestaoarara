@@ -214,7 +214,7 @@ export async function carregarPerfil(s: SessaoPaxtu, id: number): Promise<Perfil
 
   const uf = v.get("region") ?? null;
   const ufNasc = v.get("birth-region") ?? null;
-  const [cidade, cidadeNasc] = await Promise.all([
+  const [cidade] = await Promise.all([
     nomeCidade(s, uf, valorSelecionado(html, "city") ?? v.get("city") ?? null),
     nomeCidade(s, ufNasc, valorSelecionado(html, "birth-city") ?? v.get("birth-city") ?? null),
   ]);

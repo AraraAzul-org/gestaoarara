@@ -4,7 +4,7 @@ import { Shell } from "@/components/Shell";
 import { carregarEu } from "@/lib/eu";
 import { createClient } from "@/lib/supabase/server";
 import { salvarMensagem } from "../actions";
-import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
+import { botaoCompacto, IconeEditar } from "@/components/Botoes";
 
 export const instant = false;
 

@@ -1,13 +1,12 @@
 ﻿"use client";
 
 import { aoDigitarNome, aoSairNome } from "@/lib/nome";
-import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
+import { botao } from "@/components/Botoes";
 
 export type ValoresUsuario = {
   nome?: string;
   email?: string;
   ativo?: boolean;
-  acessocadastros?: boolean;
 };
 
 const campo = "w-full rounded border border-gray-300 p-2 text-sm";

@@ -47,6 +47,7 @@ function Campos({
                 className="block w-full text-sm text-gray-600 file:mr-2 file:rounded file:border-0 file:bg-azul file:px-3 file:py-1.5 file:text-white hover:file:bg-azul-escuro"
               />
               {thumb && (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={thumb}
                   alt={c.rotulo}
@@ -238,6 +239,7 @@ export async function CadastroSimples({
                           const temUrl = typeof l[`${c.nome}_url`] === "string" && String(l[`${c.nome}_url`]).length > 0;
                           if (!id || (!temTipo && !temUrl)) return <span className="text-gray-400">-</span>;
                           return (
+                            // eslint-disable-next-line @next/next/no-img-element
                             <img
                               src={`/api/cadastro-logo?tabela=${tabela}&id=${String(id)}`}
                               alt={String(l[campoNome] ?? c.rotulo)}

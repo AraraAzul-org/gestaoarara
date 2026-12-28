@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
+import { botaoCompacto } from "@/components/Botoes";
 
 export type EixoRadar = { codigo: string; descricao: string };
 export type SerieRadar = { id: string; nome: string; cor: string; valores: number[] };

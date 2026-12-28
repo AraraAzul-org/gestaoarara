@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { calcularJovem, RAMO_JOVEM } from "@/lib/jovem";
 import { mascaraCpf } from "@/lib/assinatura";
 import { aoDigitarNome, aoSairNome } from "@/lib/nome";
-import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
+import { botao, IconeAdicionar } from "@/components/Botoes";
 
 type Opcao = { id: number; rotulo: string };
 type SecaoOpcao = Opcao & { idramo: number; ramo: string };

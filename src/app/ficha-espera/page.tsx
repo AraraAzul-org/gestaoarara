@@ -8,7 +8,6 @@ import {
   carregarStatusFichaEspera,
   mapaRotulos,
   nomeStatus,
-  type InscricaoFichaEspera,
 } from "@/lib/ficha-espera";
 import { botaoCompacto, botaoIcone, IconeBuscar, IconeChamada, IconeVisualizar } from "@/components/Botoes";
 
@@ -85,13 +84,6 @@ export default async function FichaEsperaPage({
   ];
   const secoesSet = new Set(inscricoes.map((i) => i.secao_ingresso).filter(Boolean));
   const secoes = SECOES_ORDEM.filter((s) => secoesSet.has(s));
-
-  // Ordenar chamadas para pegar a última de cada inscrição
-  const linhas = inscricoes.map((i) => {
-    const lista = Array.isArray(i.chamadas) ? i.chamadas : i.chamadas ? [i.chamadas] : [];
-    const ultima = [...lista].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())[0] ?? null;
-    return { ...i, ultima };
-  });
 
   return (
     <Shell>

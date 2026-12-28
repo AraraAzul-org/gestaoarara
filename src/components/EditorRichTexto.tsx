@@ -55,7 +55,8 @@ export function EditorRichTexto({
             .replace(/\n/g, "<br>");
       sync();
     }
-  }, []);
+    // defaultValue é uma string primitiva: só refaz a carga inicial se mudar.
+  }, [defaultValue]);
 
   useEffect(() => {
     const input = hiddenRef.current;

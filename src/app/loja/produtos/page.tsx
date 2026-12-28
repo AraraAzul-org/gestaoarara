@@ -5,7 +5,7 @@ import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
 import { desativarProduto, salvarProduto } from "./actions";
 import { ProdutoDesativar } from "./ProdutoDesativar";
-import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
+import { botao, botaoIcone, IconeSalvar, IconeEditar } from "@/components/Botoes";
 
 export const instant = false;
 

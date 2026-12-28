@@ -9,7 +9,7 @@ import { FormLenco } from "@/components/FormLenco";
 import { comFotosAssinadas, type Lenco } from "@/lib/lencos";
 import { dataBR } from "@/lib/data";
 import { atualizarLenco, excluirLenco } from "../actions";
-import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
+import { botaoIcone } from "@/components/Botoes";
 
 export const instant = false;
 

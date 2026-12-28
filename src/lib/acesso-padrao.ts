@@ -43,7 +43,7 @@ export async function chavesPadraoJovem(supabase: SupabaseClient): Promise<strin
     .is("idcargo", null);
   const linhas = (data ?? []) as PadraoLinha[];
   if (!linhas.length) {
-    return acessosIniciais({ membrogrupo: true, cargoAvalia: false, linha: "", acessocadastros: false });
+    return acessosIniciais();
   }
   return unirPadroes(linhas);
 }
@@ -100,13 +100,13 @@ export async function chavesPadraoPessoa(
     );
   }
   if (!consultas.length) {
-    return acessosIniciais({ membrogrupo: true, cargoAvalia: false, linha: "", acessocadastros: false });
+    return acessosIniciais();
   }
 
   const respostas = await Promise.all(consultas);
   const linhas = respostas.flatMap((l) => l ?? []);
   if (!linhas.length) {
-    return acessosIniciais({ membrogrupo: true, cargoAvalia: false, linha: "", acessocadastros: false });
+    return acessosIniciais();
   }
   return unirPadroes(linhas);
 }

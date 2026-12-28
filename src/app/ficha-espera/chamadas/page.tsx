@@ -5,7 +5,7 @@ import { carregarEu } from "@/lib/eu";
 import { dataBR, dataHoraBR } from "@/lib/data";
 import { createClient } from "@/lib/supabase/server";
 import { carregarStatusFichaEspera, mapaRotulos, nomeStatus } from "@/lib/ficha-espera";
-import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
+import { botaoCompacto, IconeVisualizar, IconeChamada } from "@/components/Botoes";
 
 export const instant = false;
 

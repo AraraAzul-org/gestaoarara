@@ -271,18 +271,6 @@ export async function reenviarConfirmacao(
 
   const esc = (v: unknown) =>
     String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const linhasHtml: [string, string][] = [
-    ["Candidato", String(insc.nome_candidato)],
-    ["Data de nascimento", dataNasc],
-    ["Nome do contato", String(nomeContato)],
-    ["Nome da mãe", insc.nome_mae || "—"],
-    ["Nome do pai", insc.nome_pai || "—"],
-    ["Seção", String(insc.secao_ingresso)],
-    ["E-mail", String(insc.email)],
-    ["Telefone", String(insc.telefone)],
-    ["CEP", String(insc.cep)],
-    ["Endereço", String(insc.endereco)],
-  ];
   const corpoHtml = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>

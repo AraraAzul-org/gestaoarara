@@ -154,13 +154,8 @@ export const CHAVES_PADRAO = [
 
 // Semeadura padrão: apenas consulta de Lenços e de Fornecedores.
 // Vale na criação manual de usuário e como fallback quando não há padrão
-// configurado na tela "Acessos padrão" (Pessoa/Jovem).
-export function acessosIniciais(_d: {
-  membrogrupo: boolean;
-  cargoAvalia: boolean;
-  linha: string;
-  acessocadastros: boolean;
-}) {
-  void _d;
+// configurado na tela "Acessos padrão" (Pessoa/Jovem). O antigo campo
+// "acessocadastros" saiu: a tela de acessos é a fonte da verdade.
+export function acessosIniciais() {
   return ["lencos", "fornecedoresconsulta"];
 }

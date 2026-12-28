@@ -675,16 +675,15 @@ export default async function Ajuda() {
           </p>
           <Itens>
             <li>
-              Ser membro do grupo, ocupar determinado cargo ou ter acesso a cadastros{" "}
-              <strong>não libera menus por si só</strong>. Esses dados apenas definem as liberações iniciais no momento
-              em que o associado é criado. Depois disso, a tela de acessos é a fonte da verdade.
+              Ser membro do grupo ou ocupar determinado cargo <strong>não libera menus por si só</strong>. Esses dados
+              apenas definem as liberações iniciais no momento em que o associado é criado. Depois disso, a tela de
+              acessos é a fonte da verdade.
             </li>
             <li>
-              Na criação: quem não faz parte do grupo recebe somente Meus Assessorados; quem faz parte recebe Dashboard,
-              Jovens, Promessas, Lenços, cadastro de Lenços, Minhas Avaliações, Meu PPF e Meus Assessorados. Função que
-              avalia ou “Permite acesso aos Cadastros” acrescenta todos os cadastros; função que avalia somada à linha
-              Dirigente acrescenta Parecer, Resultados, Log de Acesso e Log de Backup. Jovens está no grupo Cadastros,
-              mas continua entre as liberações padrão de quem faz parte do grupo.
+              Na criação de um usuário manual, a semeadura inicial libera somente as consultas de <strong>Lenços</strong>{" "}
+              e de <strong>Fornecedores</strong>; para Jovens e Pessoas (Responsável/Voluntário), as liberações iniciais
+              vêm da tela <strong>Acessos padrão</strong>, quando configurada. O antigo campo “Permite acesso aos
+              Cadastros” saiu do cadastro de usuário; as liberações ficam todas na tela de acessos.
             </li>
             <li>
               A condição de dirigente continua valendo para filtros de dados (ramo em Jovens e Promessas), mas não

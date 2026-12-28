@@ -12,7 +12,7 @@ import {
   type DistribuicaoCampanha,
 } from "@/lib/campanhas";
 import { salvarCampanha } from "../actions";
-import { botao, botaoCompacto, botaoIcone, IconeSalvar, IconeEditar, IconeExcluir, IconeVoltar, IconeBuscar, IconeLimpar, IconeImportar, IconeVisualizar, IconeAdicionar, IconeAbrir, IconeConfirmar, IconeEnviar, IconeChamada } from "@/components/Botoes";
+import { botaoCompacto } from "@/components/Botoes";
 
 export const instant = false;
 

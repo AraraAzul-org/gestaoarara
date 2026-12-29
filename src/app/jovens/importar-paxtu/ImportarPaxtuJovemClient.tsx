@@ -228,7 +228,7 @@ function ImportarPaxtuJovemConteudo() {
               />
             </label>
             <button type="submit" className={btn} disabled={consultando}>
-              {consultando ? "Consultando o Paxtu..." : "Consultar beneficiários"}
+              {consultando ? "Consultando o Paxtu..." : "Pesquisar"}
             </button>
             <span className="text-xs text-gray-600">
               Usuário e senha são usados somente nesta consulta: nada é gravado no sistema e os

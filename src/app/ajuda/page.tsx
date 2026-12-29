@@ -15,6 +15,7 @@ const INDICE = [
   ["promessas", "Promessas"],
   ["lencos", "Lenços"],
   ["cadastros", "Cadastros"],
+  ["calendario", "Calendário"],
   ["pessoas", "Pessoas"],
   ["assinaturas-govbr", "Assinaturas (GOV.br)"],
   ["campanhas", "Campanhas e rifas"],
@@ -121,10 +122,11 @@ export default async function Ajuda() {
             </li>
             <li>
               Use o menu lateral para navegar. O <strong>Dashboard</strong> é fixo na primeira posição. Depois vêm as
-              pastas recolhíveis em <strong>ordem alfabética</strong>: <strong>Assinaturas</strong> (Documentos, Lote de
+              pastas recolhíveis em <strong>ordem alfabética</strong>: <strong>Acessos</strong> (Acessos padrão e
+              Usuários), <strong>Assinaturas</strong> (Documentos, Lote de
               documentos e Templates), <strong>Avaliação</strong> (Avaliações, Meu PPF, Meus Assessorados, Minhas
-              Avaliações, Parecer, Questionários e Resultados), <strong>Cadastros</strong> (Acessos padrão, Fornecedores,
-              Jovens, Lenços e Usuários), <strong>Campanha</strong> (Cadastro de Campanha e Gestão de Campanha),{" "}
+              Avaliações, Parecer, Questionários e Resultados), <strong>Cadastros</strong> (Fornecedores,
+              Jovens e Lenços), <strong>Calendário</strong> (Calendários e Eventos), <strong>Campanha</strong> (Cadastro de Campanha e Gestão de Campanha),{" "}
               <strong>Lista de Espera</strong> (Configuração, Ficha de Espera e Mensagens), <strong>Log</strong> (Log de
               Acesso e Log de Backup), <strong>Loja</strong> (Categorias, Compras, Consulta de pedidos, Estoque,
               Faltantes, Pedidos e Produtos) e <strong>Pessoas</strong> (Funções, Pessoas, Ramos, Seções, Situações e
@@ -278,8 +280,9 @@ export default async function Ajuda() {
 
         <Secao id="cadastros" titulo="Cadastros">
           <p>
-            O submenu <strong>Cadastros</strong> reúne Acessos padrão, Fornecedores, Jovens, Lenços (cadastro) e
-            Usuários (cadastro de Associados). Ramos, Seções, Funções, Situações, Pessoas e Tipos de pessoa ficam no
+            O submenu <strong>Cadastros</strong> reúne Fornecedores, Jovens e Lenços (cadastro). <strong>Acessos
+            padrão</strong> e <strong>Usuários</strong> (cadastro de Associados) ficam no submenu <strong>Acessos</strong>.
+            Ramos, Seções, Funções, Situações, Pessoas e Tipos de pessoa ficam no
             submenu <strong>Pessoas</strong>. Avaliações e Questionários ficam no submenu <strong>Avaliação</strong>, e
             Cadastro de Campanha e Gestão de Campanha ficam no submenu <strong>Campanha</strong>. Cada item pode ser
             liberado separadamente na tela de acessos.
@@ -353,6 +356,35 @@ export default async function Ajuda() {
               consulta fica no item separado “Lenços”, nos links soltos no fim do menu.
             </li>
           </ul>
+        </Secao>
+
+        <Secao id="calendario" titulo="Calendário">
+          <p>
+            O submenu <strong>Calendário</strong> reúne <strong>Calendários</strong> e <strong>Eventos</strong>. Um
+            calendário pode ficar vinculado a uma seção (o calendário da seção) ou ser geral, e tem uma cor que o
+            identifica nos eventos.
+          </p>
+          <Itens>
+            <li>
+              <strong>Calendários:</strong> informe a Descrição, a Seção (opcional — sem seção vale como calendário
+              geral) e a Cor, e clique em <strong>Salvar calendário</strong>. Calendário com eventos cadastrados não
+              pode ser excluído.
+            </li>
+            <li>
+              <strong>Eventos:</strong> informe o Calendário, o Título, a Data inicial e a Hora inicial (campos
+              separados), a Data final e a Hora final (opcionais), o Nome do local, o Endereço e a Localização (link do
+              mapa). O sistema valida que o fim do evento não vem antes do início.
+            </li>
+            <li>
+              <strong>Quem escolhe o calendário:</strong> diretores (função que avalia) escolhem qualquer calendário.
+              Os demais recebem automaticamente o calendário da própria seção; se a seção não tiver calendário
+              cadastrado, o evento não pode ser salvo até a direção criar um em Calendários.
+            </li>
+            <li>
+              <strong>Liberações:</strong> as chaves são <code>calendarios</code> (Calendários) e{" "}
+              <code>calendario_eventos</code> (Eventos), configuradas na tela de Acessos como qualquer módulo.
+            </li>
+          </Itens>
         </Secao>
 
         <Secao id="pessoas" titulo="Pessoas" rota="/assinatura/pessoas">
@@ -696,8 +728,8 @@ export default async function Ajuda() {
             </li>
             <li>
               Na barra lateral, somente o <strong>Dashboard</strong> é fixo na primeira posição. As pastas recolhíveis
-              vêm em seguida em <strong>ordem alfabética</strong>: <strong>Assinaturas</strong>, <strong>Avaliação</strong>,{" "}
-              <strong>Cadastros</strong>, <strong>Campanha</strong>, <strong>Lista de Espera</strong>, <strong>Log</strong>,{" "}
+              vêm em seguida em <strong>ordem alfabética</strong>: <strong>Acessos</strong>, <strong>Assinaturas</strong>, <strong>Avaliação</strong>,{" "}
+              <strong>Cadastros</strong>, <strong>Calendário</strong>, <strong>Campanha</strong>, <strong>Lista de Espera</strong>, <strong>Log</strong>,{" "}
               <strong>Loja</strong> e <strong>Pessoas</strong>. Por último ficam os links soltos{" "}
               <strong>Fornecedores</strong> (consulta), <strong>Lenços</strong> e <strong>Promessas</strong>, também em
               ordem alfabética. No celular, a folha do menu segue a mesma ordem e reúne esses links soltos no bloco

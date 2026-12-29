@@ -155,9 +155,9 @@ export default async function DocumentacaoTecnica() {
               só entrega não altera o cadastro. A distribuição (retirada/acerto/entrega avulsa) só é aceita com a
               campanha <strong>iniciada</strong> (bloqueada em rascunho ou finalizada). Na barra lateral, somente o{" "}
               <strong>Dashboard</strong> fica fixo na primeira posição; os grupos recolhíveis vêm em seguida em{" "}
-              <strong>ordem alfabética</strong>: <code>Assinaturas</code>, <code>Avaliação</code>, <code>Cadastros</code>,{" "}
-              <code>Campanha</code>, <code>Lista de Espera</code>, <code>Log</code>, <code>Loja</code> e{" "}
-              <code>Pessoas</code> (também na folha do menu do celular). No fim ficam os links soltos{" "}
+              <strong>ordem alfabética</strong>: <code>Acessos</code>, <code>Assinaturas</code>, <code>Avaliação</code>,{" "}
+              <code>Cadastros</code>, <code>Calendário</code>, <code>Campanha</code>, <code>Lista de Espera</code>, <code>Log</code>,{" "}
+              <code>Loja</code> e <code>Pessoas</code> (também na folha do menu do celular). No fim ficam os links soltos{" "}
               <code>Fornecedores</code> (consulta), <code>Lenços</code> e <code>Promessas</code>, em ordem alfabética
               (no celular, reunidos no bloco “Geral”). A chave{" "}
               <code>logbackup</code> protege a tela e a leitura de <code>public.log_backup</code>, enquanto a gravação
@@ -172,6 +172,26 @@ export default async function DocumentacaoTecnica() {
               <code>public.acesso_padrao</code> não precisam de migração, e <code>FormAcessos</code> /{" "}
               <code>FormAcessosPadrao</code> exibem o novo bloco automaticamente, com os itens em ordem alfabética
               dentro de cada bloco.
+            </li>
+            <li>
+              <strong>Grupo Acessos no menu:</strong> reúne as chaves <code>acessospadrao</code> (Acessos padrão) e{" "}
+              <code>usuarios</code> (Usuários), antes em <code>Cadastros</code>. Assim como no grupo Pessoas, apenas{" "}
+              <code>grupo</code> mudou em <code>ITENS_MENU</code> (com <code>Acessos</code> em{" "}
+              <code>MENU_GRUPOS</code>, <code>GRUPOS_RECOLHEIS</code> e <code>IDS_GRUPO.acessos</code>), sem alterar{" "}
+              <code>chave</code> nem <code>href</code>: <code>public.usuario_menu</code> e{" "}
+              <code>public.acesso_padrao</code> não precisam de migração, e o bloco aparece automaticamente nas telas{" "}
+              de acessos. <code>Cadastros</code> passa a reunir apenas <code>fornecedores</code>, <code>jovens</code> e{" "}
+              <code>lencoscadastro</code>.
+            </li>
+            <li>
+              <strong>Módulo Calendário:</strong> tabelas <code>calendario</code> (descrição, seção opcional e cor) e{" "}
+              <code>evento</code> (calendário, título, data e hora iniciais e finais gravadas separadamente, local,{" "}
+              endereço, localização e <code>idusuario</code> que cadastrou), com RLS no padrão do sistema: leitura para{" "}
+              usuários logados (<code>private.tem_cadastro()</code>) e escrita pela chave do menu via{" "}
+              <code>private.tem_chave(...)</code> (<code>calendarios</code> e <code>calendario_eventos</code>).{" "}
+              Diretores (função que avalia) escolhem qualquer calendário; os demais recebem automaticamente o calendário{" "}
+              da própria seção (<code>eu.idsecao</code>) e, sem calendário para a seção, não conseguem cadastrar evento.{" "}
+              Calendário com eventos não é excluído (FK <code>on delete restrict</code>, erro 23503 tratado com aviso).
             </li>
             <li>
               <strong>Templates e assinatura GOV.br:</strong> <code>assinatura_template</code> guarda texto e

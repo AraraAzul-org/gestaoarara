@@ -2,16 +2,18 @@
 // public.usuario_menu e é usada tanto no menu quanto nos guards das rotas.
 // Ordem dos grupos na tela de liberações. Na barra lateral o Dashboard vem
 // primeiro e os grupos recolhíveis seguem em ordem alfabética.
-export const MENU_GRUPOS = ["Avaliação", "Cadastros", "Pessoas", "Campanha", "Lista de Espera", "Assinaturas", "Loja", "Log", "Geral"] as const;
+export const MENU_GRUPOS = ["Acessos", "Avaliação", "Cadastros", "Calendário", "Pessoas", "Campanha", "Lista de Espera", "Assinaturas", "Loja", "Log", "Geral"] as const;
 
 // Grupos recolhíveis em ordem alfabética, exibidos após o Dashboard no menu
 // desktop e na folha do celular. Os links soltos vêm depois das pastas.
-export const GRUPOS_RECOLHEIS = ["Assinaturas", "Avaliação", "Cadastros", "Campanha", "Lista de Espera", "Log", "Loja", "Pessoas"] as const;
+export const GRUPOS_RECOLHEIS = ["Acessos", "Assinaturas", "Avaliação", "Cadastros", "Calendário", "Campanha", "Lista de Espera", "Log", "Loja", "Pessoas"] as const;
 
 export const IDS_GRUPO: Record<string, string> = {
+  Acessos: "acessos",
   "Avaliação": "avaliacao",
   Log: "log",
   Cadastros: "cadastros",
+  "Calendário": "calendario",
   Pessoas: "pessoas",
   Campanha: "campanha",
   "Lista de Espera": "lista-espera",
@@ -78,8 +80,10 @@ export const ITENS_MENU: ItemMenu[] = [
     href: "/consulta-fornecedores",
     grupo: "Geral",
   },
-  { chave: "acessospadrao", rotulo: "Acessos padrão", href: "/acessos-padrao", grupo: "Cadastros" },
-  { chave: "usuarios", rotulo: "Usuários", href: "/usuarios", grupo: "Cadastros" },
+  { chave: "acessospadrao", rotulo: "Acessos padrão", href: "/acessos-padrao", grupo: "Acessos" },
+  { chave: "usuarios", rotulo: "Usuários", href: "/usuarios", grupo: "Acessos" },
+  { chave: "calendarios", rotulo: "Calendários", href: "/calendarios", grupo: "Calendário" },
+  { chave: "calendario_eventos", rotulo: "Eventos", href: "/calendarios/eventos", grupo: "Calendário" },
   { chave: "ramos", rotulo: "Ramos", href: "/ramos", grupo: "Pessoas" },
   { chave: "secoes", rotulo: "Seções", href: "/secoes", grupo: "Pessoas" },
   { chave: "funcoes", rotulo: "Funções", href: "/funcoes", grupo: "Pessoas" },

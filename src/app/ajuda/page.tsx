@@ -204,8 +204,9 @@ export default async function Ajuda() {
               com acesso a Jovens pode cadastrar ou editar jovens de qualquer ramo.
             </li>
             <li>
-              <strong>Cadastrar:</strong> abre o formulário na própria tela. Primeira linha: Registro (alfanumérico),
-              Nome e Ramo. Segunda linha: Data de registro, Data de nascimento e Data da medalha Bons Serviços.
+              <strong>Cadastrar:</strong> abre o formulário na própria tela. Registro (alfanumérico), Nome, CPF,
+              E-mail, Seção (que define o Ramo), Primeiro responsável e Segundo responsável (ambos opcionais),
+              Data de registro, Data de nascimento e Data da medalha Bons Serviços.
             </li>
             <li>
               Depois do campo <strong>Ativo</strong> vêm os blocos por ramo. Em Filhotes vale a data de acolhida; em
@@ -217,8 +218,12 @@ export default async function Ajuda() {
               <strong>Editar</strong> para corrigir os dados. Registro duplicado é recusado.
             </li>
             <li>
-              A importação em massa é feita pela direção fora do aplicativo, com planilha modelo e script próprios; não
-              há botão de importação nesta tela.
+              <strong>Importar do Paxtu:</strong> a importação é feita nesta tela, com o login do Paxtu informado na
+              hora. Em <strong>Importar novos Jovens</strong>, o sistema traz Registro, Nome, CPF, Nascimento, E-mail,
+              a Seção correspondente ao ramo do Paxtu e os dois responsáveis (procura pelo CPF no cadastro de Pessoas e
+              cria se não existir; responsável sem CPF não é importado e não gera aviso). Em <strong>Atualizar
+              dados</strong>, o sistema compara jovem a jovem e corrige o que estiver diferente — inclusive a Seção,
+              quando o ramo do Paxtu apontar para outra.
             </li>
           </Itens>
         </Secao>

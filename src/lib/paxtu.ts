@@ -155,6 +155,7 @@ export type PerfilPaxtu = {
   endereco: string | null;
   profissao: string | null;
   responsavel: ResponsavelPaxtu | null;
+  responsavel2: ResponsavelPaxtu | null;
 };
 
 function valoresDeInputs(html: string) {
@@ -193,6 +194,65 @@ async function nomeCidade(s: SessaoPaxtu, uf: string | null, codigo: string | nu
   if (!res.ok) return null;
   const lista = (await res.json().catch(() => [])) as { cd_cidade: number; ds_cidade: string }[];
   return lista.find((c) => String(c.cd_cidade) === String(codigo))?.ds_cidade ?? null;
+}
+
+// A aba "Responsáveis" vem no mesmo HTML do perfil; não exige outro request.
+// O Paxtu usa o mesmo conjunto de campos para o primeiro (prefixo "primary")
+// e para o segundo responsável (prefixo "secondary").
+async function lerResponsavelPaxtu(
+  html: string,
+  v: Map<string, string>,
+  prefixo: string,
+  rotuloRegistro: string,
+): Promise<ResponsavelPaxtu | null> {
+  const nome = v.get(`${prefixo}-responsible-name`) ?? null;
+  if (!nome) return null;
+
+  const uf =
+    valorSelecionado(html, `${prefixo}-responsible-region`) ??
+    v.get(`${prefixo}-responsible-region`) ??
+    null;
+  const cidade = opcaoSelecionada(html, `${prefixo}-responsible-city`);
+  const enderecoPartes = [
+    v.get(`${prefixo}-responsible-address`),
+    v.get(`${prefixo}-responsible-address-number`)
+      ? `nº ${v.get(`${prefixo}-responsible-address-number`)}`
+      : null,
+    v.get(`${prefixo}-responsible-address-complement`),
+    v.get(`${prefixo}-responsible-address-district`),
+    cidade ? `${cidade}/${uf ?? ""}` : uf,
+    v.get(`${prefixo}-responsible-postal-code`)
+      ? `CEP ${v.get(`${prefixo}-responsible-postal-code`)}`
+      : null,
+  ].filter(Boolean);
+
+  const profissao = (
+    opcaoSelecionada(html, `${prefixo}-responsible-occupation`) ??
+    v.get(`search-${prefixo}-responsible-occupation`) ??
+    ""
+  )
+    .replace(/\*/g, "")
+    .trim();
+  const sexoBruto = (
+    valorSelecionado(html, `${prefixo}-responsible-gender`) ??
+    v.get(`${prefixo}-responsible-gender`) ??
+    ""
+  ).toUpperCase();
+  const registro =
+    (html.match(new RegExp(`${rotuloRegistro}[\\s\\S]{0,100}?Registro:\\s*(\\d+)`)) || [])[1] ?? null;
+
+  return {
+    nome,
+    cpf: v.get(`${prefixo}-responsible-cpf-number`) ?? null,
+    registro,
+    nascimento: v.get(`${prefixo}-responsible-birthdate`) ?? null,
+    sexo: sexoBruto === "F" ? "Feminino" : sexoBruto === "M" ? "Masculino" : null,
+    email: v.get(`${prefixo}-responsible-main-email`) ?? null,
+    fone: v.get(`${prefixo}-responsible-cellphone`) ?? null,
+    endereco: enderecoPartes.length ? enderecoPartes.join(" - ") : null,
+    profissao: profissao || null,
+    parentesco: opcaoSelecionada(html, `${prefixo}-responsible-type`) ?? null,
+  };
 }
 
 /** Carrega e extrai os campos do perfil do associado. */
@@ -235,65 +295,8 @@ export async function carregarPerfil(s: SessaoPaxtu, id: number): Promise<Perfil
   const sexoBruto = (valorSelecionado(html, "gender") ?? v.get("gender") ?? "").toUpperCase();
 
   // A aba "Responsáveis" vem no mesmo HTML do perfil; não exige outro request.
-  const responsavelNome = v.get("primary-responsible-name") ?? null;
-  const responsavelCpf = v.get("primary-responsible-cpf-number") ?? null;
-  const responsavelRegistro =
-    (html.match(/Primeiro Responsável[\s\S]{0,100}?Registro:\s*(\d+)/) || [])[1] ?? null;
-  const responsavelNascimento = v.get("primary-responsible-birthdate") ?? null;
-  const responsavelSexoBruto = (
-    valorSelecionado(html, "primary-responsible-gender") ??
-    v.get("primary-responsible-gender") ??
-    ""
-  ).toUpperCase();
-  const responsavelEmail = v.get("primary-responsible-main-email") ?? null;
-  const responsavelFone = v.get("primary-responsible-cellphone") ?? null;
-  const responsavelCidade = opcaoSelecionada(html, "primary-responsible-city");
-  const responsavelUf =
-    valorSelecionado(html, "primary-responsible-region") ??
-    v.get("primary-responsible-region") ??
-    null;
-  const responsavelEnderecoPartes = [
-    v.get("primary-responsible-address"),
-    v.get("primary-responsible-address-number")
-      ? `nº ${v.get("primary-responsible-address-number")}`
-      : null,
-    v.get("primary-responsible-address-complement"),
-    v.get("primary-responsible-address-district"),
-    responsavelCidade ? `${responsavelCidade}/${responsavelUf ?? ""}` : responsavelUf,
-    v.get("primary-responsible-postal-code")
-      ? `CEP ${v.get("primary-responsible-postal-code")}`
-      : null,
-  ].filter(Boolean);
-  const responsavelProfissao = (
-    opcaoSelecionada(html, "primary-responsible-occupation") ??
-    v.get("search-primary-responsible-occupation") ??
-    ""
-  )
-    .replace(/\*/g, "")
-    .trim();
-  const responsavelParentesco = opcaoSelecionada(html, "primary-responsible-type") ?? null;
-
-  const responsavel: ResponsavelPaxtu | null = responsavelNome
-    ? {
-        nome: responsavelNome,
-        cpf: responsavelCpf,
-        registro: responsavelRegistro,
-        nascimento: responsavelNascimento,
-        sexo:
-          responsavelSexoBruto === "F"
-            ? "Feminino"
-            : responsavelSexoBruto === "M"
-              ? "Masculino"
-              : null,
-        email: responsavelEmail,
-        fone: responsavelFone,
-        endereco: responsavelEnderecoPartes.length
-          ? responsavelEnderecoPartes.join(" - ")
-          : null,
-        profissao: responsavelProfissao || null,
-        parentesco: responsavelParentesco,
-      }
-    : null;
+  const responsavel = await lerResponsavelPaxtu(html, v, "primary", "Primeiro Responsável");
+  const responsavel2 = await lerResponsavelPaxtu(html, v, "secondary", "Segundo Responsável");
 
   return {
     id,
@@ -307,5 +310,6 @@ export async function carregarPerfil(s: SessaoPaxtu, id: number): Promise<Perfil
     endereco: enderecoPartes.length ? enderecoPartes.join(" - ") : null,
     profissao: profissao || null,
     responsavel,
+    responsavel2,
   };
 }

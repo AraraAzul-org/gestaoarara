@@ -82,6 +82,7 @@ function ImportarPaxtuJovemConteudo() {
         id: c.id,
         nome: c.nome,
         cpf: c.cpf ?? null,
+        email: c.email ?? null,
         data_nascimento: c.data_nascimento ?? null,
         sexo: c.sexo ?? null,
         fone: c.fone ?? null,
@@ -89,9 +90,13 @@ function ImportarPaxtuJovemConteudo() {
         profissao: c.profissao ?? null,
         numero_registro: c.numero_registro ?? null,
         ramo: c.ramo ?? null,
+        secaoCorrespondente: c.secaoCorrespondente ?? null,
         responsavelNome: c.responsavelNome ?? null,
         responsavelCpf: c.responsavelCpf ?? null,
         responsavelDados: c.responsavelDados ?? null,
+        responsavel2Nome: c.responsavel2Nome ?? null,
+        responsavel2Cpf: c.responsavel2Cpf ?? null,
+        responsavel2Dados: c.responsavel2Dados ?? null,
         ativo: c.ativo,
         jaCadastrado: c.jaCadastrado,
         temDiferenca: false,
@@ -176,7 +181,8 @@ function ImportarPaxtuJovemConteudo() {
           </div>
           <p className="mt-2 text-xs text-gray-500">
             Importar: traz jovens que ainda não estão cadastrados. Atualizar: compara os jovens já
-            cadastrados com o Paxtu e permite corrigir nome, CPF, registro, nascimento e responsável.
+            cadastrados com o Paxtu e permite corrigir nome, CPF, registro, nascimento, e-mail, seção
+            (pelo ramo do Paxtu) e os dois responsáveis.
           </p>
           <form
             onSubmit={async (e) => {
@@ -274,8 +280,10 @@ function ImportarPaxtuJovemConteudo() {
                   <th className="px-3 py-2">CPF</th>
                   <th className="px-3 py-2">Registro</th>
                   <th className="px-3 py-2">Nascimento</th>
-                  <th className="px-3 py-2">Responsável</th>
-                  <th className="px-3 py-2">CPF Responsável</th>
+                  <th className="px-3 py-2">E-mail</th>
+                  <th className="px-3 py-2">Seção (pelo ramo)</th>
+                  <th className="px-3 py-2">1º Responsável</th>
+                  <th className="px-3 py-2">2º Responsável</th>
                 </tr>
               </thead>
               <tbody>
@@ -299,12 +307,26 @@ function ImportarPaxtuJovemConteudo() {
                           {d.dadosSistema?.data_nascimento ?? "—"}
                         </td>
                         <td className="px-3 py-2 text-xs text-gray-600">
-                          {d.dadosSistema?.responsavelNome ?? "—"}
+                          {d.dadosSistema?.email ?? "—"}
                         </td>
-                        <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-600">
-                          {d.dadosSistema?.responsavelCpf
-                            ? mascaraCpf(d.dadosSistema.responsavelCpf)
-                            : "—"}
+                        <td className="px-3 py-2 text-xs text-gray-600">
+                          {d.dadosSistema?.secaoNome ?? "—"}
+                        </td>
+                        <td className="px-3 py-2 text-xs text-gray-600">
+                          {d.dadosSistema?.responsavelNome ?? "—"}
+                          {d.dadosSistema?.responsavelCpf && (
+                            <span className="block whitespace-nowrap">
+                              {mascaraCpf(d.dadosSistema.responsavelCpf)}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-3 py-2 text-xs text-gray-600">
+                          {d.dadosSistema?.responsavel2Nome ?? "—"}
+                          {d.dadosSistema?.responsavel2Cpf && (
+                            <span className="block whitespace-nowrap">
+                              {mascaraCpf(d.dadosSistema.responsavel2Cpf)}
+                            </span>
+                          )}
                         </td>
                       </tr>
                     )}
@@ -329,16 +351,30 @@ function ImportarPaxtuJovemConteudo() {
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">{d.numero_registro || "—"}</td>
                       <td className="px-3 py-2">{d.data_nascimento ?? "—"}</td>
-                      <td className="px-3 py-2">{d.responsavelNome ?? "—"}</td>
-                      <td className="px-3 py-2 whitespace-nowrap">
-                        {d.responsavelCpf ? mascaraCpf(d.responsavelCpf) : "—"}
+                      <td className="px-3 py-2">{d.email ?? "—"}</td>
+                      <td className="px-3 py-2">{d.secaoCorrespondente?.nome ?? "—"}</td>
+                      <td className="px-3 py-2">
+                        {d.responsavelNome ?? "—"}
+                        {d.responsavelCpf && (
+                          <span className="block whitespace-nowrap">
+                            {mascaraCpf(d.responsavelCpf)}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2">
+                        {d.responsavel2Nome ?? "—"}
+                        {d.responsavel2Cpf && (
+                          <span className="block whitespace-nowrap">
+                            {mascaraCpf(d.responsavel2Cpf)}
+                          </span>
+                        )}
                       </td>
                     </tr>
                   </Fragment>
                 ))}
                 {!listaParaExibir.length && (
                   <tr>
-                    <td className="px-3 py-4 text-gray-500" colSpan={7}>
+                    <td className="px-3 py-4 text-gray-500" colSpan={9}>
                       {modo === "atualizar"
                         ? "Nenhuma diferença encontrada para atualizar."
                         : "Nenhum novo jovem encontrado no Paxtu."}

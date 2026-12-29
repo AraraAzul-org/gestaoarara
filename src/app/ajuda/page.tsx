@@ -126,7 +126,7 @@ export default async function Ajuda() {
               Usuários), <strong>Assinaturas</strong> (Documentos, Lote de
               documentos e Templates), <strong>Avaliação</strong> (Avaliações, Meu PPF, Meus Assessorados, Minhas
               Avaliações, Parecer, Questionários e Resultados), <strong>Cadastros</strong> (Fornecedores,
-              Jovens e Lenços), <strong>Calendário</strong> (Calendários e Eventos), <strong>Campanha</strong> (Cadastro de Campanha e Gestão de Campanha),{" "}
+                            Jovens e Lenços), <strong>Calendário</strong> (Calendários, Consulta e Eventos), <strong>Campanha</strong> (Cadastro de Campanha e Gestão de Campanha),{" "}
               <strong>Lista de Espera</strong> (Configuração, Ficha de Espera e Mensagens), <strong>Log</strong> (Log de
               Acesso e Log de Backup), <strong>Loja</strong> (Categorias, Compras, Consulta de pedidos, Estoque,
               Faltantes, Pedidos e Produtos) e <strong>Pessoas</strong> (Funções, Pessoas, Ramos, Seções, Situações e
@@ -381,8 +381,18 @@ export default async function Ajuda() {
               cadastrado, o evento não pode ser salvo até a direção criar um em Calendários.
             </li>
             <li>
-              <strong>Liberações:</strong> as chaves são <code>calendarios</code> (Calendários) e{" "}
-              <code>calendario_eventos</code> (Eventos), configuradas na tela de Acessos como qualquer módulo.
+            <li>
+              <strong>Consulta:</strong> a agenda mensal do Grupo, somente leitura. Diretores podem exibir todos os
+              calendários; os demais veem os calendários gerais e o da própria seção. Em ambos os casos, cada calendário
+              pode ser marcado/desmarcado a qualquer momento (clique em <strong>Atualizar</strong> para aplicar) e a
+              navegação entre meses (◀, ▶ e Hoje) preserva a sua seleção. Eventos com data final aparecem em todos os
+              dias que ocupam.
+            </li>
+            <li>
+              <strong>Liberações:</strong> as chaves são <code>calendarios</code> (Calendários),{" "}
+              <code>calendario_eventos</code> (Eventos) e <code>calendario_consulta</code> (Consulta), configuradas na
+              tela de Acessos como qualquer módulo.
+            </li>
             </li>
           </Itens>
         </Secao>

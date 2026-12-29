@@ -191,7 +191,10 @@ export default async function DocumentacaoTecnica() {
               <code>private.tem_chave(...)</code> (<code>calendarios</code> e <code>calendario_eventos</code>).{" "}
               Diretores (função que avalia) escolhem qualquer calendário; os demais recebem automaticamente o calendário{" "}
               da própria seção (<code>eu.idsecao</code>) e, sem calendário para a seção, não conseguem cadastrar evento.{" "}
-              Calendário com eventos não é excluído (FK <code>on delete restrict</code>, erro 23503 tratado com aviso).
+              Calendário com eventos não é excluído (FK <code>on delete restrict</code>, erro 23503 tratado com aviso).{" "}
+              A consulta (<code>/calendarios/consulta</code>, chave <code>calendario_consulta</code>) é a agenda mensal{" "}
+              somente leitura: diretor vê todos os calendários; os demais veem os gerais + o da própria seção, com{" "}
+              marcação/desmarcação por calendário (filtro na URL, sem JavaScript) e navegação por mês.
             </li>
             <li>
               <strong>Templates e assinatura GOV.br:</strong> <code>assinatura_template</code> guarda texto e

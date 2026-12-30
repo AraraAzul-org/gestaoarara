@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ITENS_MENU, MENU_GRUPOS, itensMenuOrdenados } from "@/lib/menu";
-import { copiarAcessos, salvarAcessos } from "@/app/usuarios/[id]/acessos/actions";
+import { copiarAcessos, permissoesIniciais, salvarAcessos } from "@/app/usuarios/[id]/acessos/actions";
 
 type Usuario = { idusuario: number; nome: string; email: string };
 
@@ -61,7 +61,7 @@ export function FormAcessos({
         >
           {usuarios.map((usuario) => (
             <option key={usuario.idusuario} value={usuario.idusuario}>
-              {usuario.nome} â€” {usuario.email}
+              {usuario.nome} — {usuario.email}
             </option>
           ))}
         </select>
@@ -89,7 +89,7 @@ export function FormAcessos({
               .filter((usuario) => String(usuario.idusuario) !== selecionado)
               .map((usuario) => (
                 <option key={usuario.idusuario} value={usuario.idusuario}>
-                  {usuario.nome} â€” {usuario.email}
+                  {usuario.nome} — {usuario.email}
                 </option>
               ))}
           </select>
@@ -99,6 +99,25 @@ export function FormAcessos({
         </p>
         <div className="mt-3">
           <Botao>Copiar permissões</Botao>
+        </div>
+      </form>
+
+      <form action={permissoesIniciais} className="mt-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+        <input type="hidden" name="idusuario" value={selecionado} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0 flex-1 text-sm">
+            <strong>Permissões iniciais:</strong> apaga as liberações atuais deste associado e aplica o padrão da tela
+            Acessos padrão, conforme o perfil e a função da pessoa vinculada.
+          </div>
+          <details className="relative">
+            <summary className={`${botao} cursor-pointer list-none`}>Permissões Iniciais</summary>
+            <div className="absolute right-0 z-10 mt-1 w-64 rounded-lg border border-gray-200 bg-white p-3 text-xs text-gray-700 shadow-lg">
+              <p>Aplicar as permissões iniciais? As liberações atuais serão apagadas.</p>
+              <div className="mt-2">
+                <Botao>Confirmar</Botao>
+              </div>
+            </div>
+          </details>
         </div>
       </form>
 

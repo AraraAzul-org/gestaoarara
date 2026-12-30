@@ -42,7 +42,7 @@ export async function salvarEvento(formData: FormData) {
   const id = Number(formData.get("id") ?? 0);
   const titulo = String(formData.get("titulo") ?? "").trim();
   const datainicial = String(formData.get("datainicial") ?? "").trim();
-  const horainicial = String(formData.get("horainicial") ?? "").trim();
+  const horainicial = String(formData.get("horainicial") ?? "").trim() || null;
   const datafinal = String(formData.get("datafinal") ?? "").trim() || null;
   const horafinal = String(formData.get("horafinal") ?? "").trim() || null;
   const localNome = String(formData.get("local_nome") ?? "").trim() || null;
@@ -61,12 +61,11 @@ export async function salvarEvento(formData: FormData) {
 
   if (!titulo) voltar("erro", "Informe o título do evento.");
   if (!datainicial) voltar("erro", "Informe a data inicial do evento.");
-  if (!horainicial) voltar("erro", "Informe a hora inicial do evento.");
   if (!Number.isInteger(idcalendario) || idcalendario <= 0) voltar("erro", "Selecione o calendário do evento.");
   if (datafinal && datafinal < datainicial) {
     voltar("erro", "A data final deve ser igual ou posterior à data inicial.");
   }
-  if (datafinal && datafinal === datainicial && horafinal && horafinal < horainicial) {
+  if (datafinal && datafinal === datainicial && horainicial && horafinal && horafinal < horainicial) {
     voltar("erro", "A hora final deve ser depois da hora inicial quando o evento termina no mesmo dia.");
   }
 

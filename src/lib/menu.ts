@@ -66,7 +66,15 @@ export const ITENS_MENU: ItemMenu[] = [
   { chave: "loja_consulta", rotulo: "Consulta de pedidos", href: "/loja/consulta", grupo: "Loja" },
   { chave: "loja_compras", rotulo: "Compras", href: "/loja/compras", grupo: "Loja" },
   { chave: "loja_faltantes", rotulo: "Faltantes", href: "/loja/faltantes", grupo: "Loja" },
-  { chave: "estoque", rotulo: "Estoque", href: "/estoque", grupo: "Loja" },
+  {
+    chave: "estoque",
+    rotulo: "Estoque",
+    href: "/estoque",
+    grupo: "Loja",
+    // Fora do menu e do Acesso padrão: a página fica acessível a quem já
+    // tiver a chave liberada manualmente, mas o menu da Loja fica com 6 itens.
+    ocultoNoMenu: true,
+  },
   {
     chave: "entregablocos",
     rotulo: "Entrega de blocos",

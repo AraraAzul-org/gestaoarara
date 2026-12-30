@@ -5,6 +5,7 @@ import { Voltar } from "@/components/Voltar";
 import { carregarEu } from "@/lib/eu";
 import { createClient } from "@/lib/supabase/server";
 import { excluirMensagem, salvarMensagem } from "../../actions";
+import { EditorCorpo } from "../EditorCorpo";
 import { botaoCompacto } from "@/components/Botoes";
 
 export const instant = false;
@@ -54,7 +55,7 @@ export default async function EditarMensagemPage({ params }: { params: Promise<{
           </label>
           <label className="flex flex-col gap-1">
             <span className={rotulo}>Corpo da mensagem</span>
-            <textarea name="corpo" required rows={10} defaultValue={String(mensagem.corpo)} className={`${campo} font-mono`} />
+            <EditorCorpo valorInicial={String(mensagem.corpo)} />
           </label>
           <label className="flex items-center gap-2 text-sm text-gray-700">
             <input type="checkbox" name="ativo" defaultChecked={!!mensagem.ativo} className="size-4 rounded border-gray-300 accent-azul" />

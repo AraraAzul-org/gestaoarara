@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
-import { CHAVES_MENU } from "@/lib/menu";
+import { CHAVES_MENU, acessosIniciais } from "@/lib/menu";
+import { chavesPadraoJovem, chavesPadraoPessoa, gravarAcessos } from "@/lib/acesso-padrao";
 
 export async function salvarAcessos(formData: FormData) {
   const supabase = await createClient();
@@ -42,6 +43,53 @@ export async function salvarAcessos(formData: FormData) {
   revalidatePath("/");
   revalidatePath("/usuarios");
   redirect(`/usuarios/${id}/acessos?ok=${encodeURIComponent("Liberações salvas.")}`);
+}
+
+// Apaga as liberações atuais do associado e aplica o padrão da tela
+// "Acessos padrão" conforme a pessoa/jovem vinculada a ele.
+export async function permissoesIniciais(formData: FormData) {
+  const supabase = await createClient();
+  const eu = await carregarEu(supabase);
+  if (!eu) redirect("/login");
+  if (!eu.acessos.has("usuarios")) redirect("/");
+
+  const id = Number(formData.get("idusuario"));
+  if (!Number.isInteger(id) || id <= 0) {
+    redirect("/usuarios?erro=Associado+invalido.");
+  }
+
+  const [pessoaVinc, jovemVinc] = await Promise.all([
+    supabase.from("assinatura_pessoa").select("id").eq("idusuario", id).maybeSingle(),
+    supabase.from("jovem").select("idjovem").eq("idusuario", id).maybeSingle(),
+  ]);
+
+  const iniciais = new Set<string>();
+  if (pessoaVinc.data?.id) {
+    for (const chave of await chavesPadraoPessoa(supabase, Number(pessoaVinc.data.id))) iniciais.add(chave);
+  }
+  if (jovemVinc.data?.idjovem) {
+    for (const chave of await chavesPadraoJovem(supabase)) iniciais.add(chave);
+  }
+  // Sem vínculos: semeadura básica (consultas de Lenços e de Fornecedores).
+  if (!iniciais.size) for (const chave of acessosIniciais()) iniciais.add(chave);
+
+  // A própria direção não pode se trancar fora da gestão de associados e dos logs.
+  if (id === eu.idusuario) {
+    for (const chave of ["usuarios", "acessolog", "logbackup"]) {
+      if (eu.acessos.has(chave)) iniciais.add(chave);
+    }
+  }
+
+  const { error } = await gravarAcessos(supabase, id, [...iniciais]);
+  if (error) {
+    redirect(`/usuarios/${id}/acessos?erro=${encodeURIComponent("Não foi possível aplicar as permissões iniciais.")}`);
+  }
+
+  revalidatePath("/");
+  revalidatePath("/usuarios");
+  redirect(
+    `/usuarios/${id}/acessos?ok=${encodeURIComponent("Permissões iniciais aplicadas: as liberações anteriores foram substituídas pelo padrão.")}`,
+  );
 }
 
 export async function copiarAcessos(formData: FormData) {

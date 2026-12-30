@@ -4,6 +4,7 @@ import { Shell } from "@/components/Shell";
 import { carregarEu } from "@/lib/eu";
 import { createClient } from "@/lib/supabase/server";
 import { salvarMensagem } from "../actions";
+import { EditorCorpo } from "./EditorCorpo";
 import { botaoCompacto, IconeEditar } from "@/components/Botoes";
 
 export const instant = false;
@@ -68,7 +69,7 @@ export default async function MensagensPage({
           </label>
           <label className="flex flex-col gap-1">
             <span className={rotulo}>Corpo da mensagem</span>
-            <textarea name="corpo" required rows={6} className={`${campo} font-mono`} />
+            <EditorCorpo />
           </label>
           <label className="flex items-center gap-2 text-sm text-gray-700">
             <input type="checkbox" name="ativo" defaultChecked className="size-4 rounded border-gray-300 accent-azul" />

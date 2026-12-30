@@ -371,9 +371,9 @@ export default async function Ajuda() {
               pode ser excluído.
             </li>
             <li>
-              <strong>Eventos:</strong> informe o Calendário, o Título, a Data inicial e a Hora inicial (campos
-              separados), a Data final e a Hora final (opcionais), o Nome do local, o Endereço e a Localização (link do
-              mapa). O sistema valida que o fim do evento não vem antes do início.
+              <strong>Eventos:</strong> informe o Calendário, o Título, a Data inicial (a Hora inicial é opcional —
+              campos separados), a Data final e a Hora final (também opcionais), o Nome do local, o Endereço e a
+              Localização (link do mapa). O sistema valida que o fim do evento não vem antes do início.
             </li>
             <li>
               <strong>Quem escolhe o calendário:</strong> diretores (função que avalia) escolhem qualquer calendário.

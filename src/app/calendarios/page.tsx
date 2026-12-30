@@ -55,7 +55,13 @@ export default async function CalendariosPage({
         {params.erro && <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{params.erro}</p>}
         {params.ok && <p className="mt-3 rounded bg-green-50 p-2 text-sm text-green-800">{params.ok}</p>}
 
-        <form action={salvarCalendario} className="mt-4 grid max-w-3xl gap-3 rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white p-4 shadow-sm sm:grid-cols-2">
+        {/* A key remonta o formulário ao entrar/sair de uma edição, reaplicando
+            os defaultValue na navegação dentro da mesma rota. */}
+        <form
+          key={editar ? `editar-${editar.idcalendario}` : "novo"}
+          action={salvarCalendario}
+          className="mt-4 grid max-w-3xl gap-3 rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white p-4 shadow-sm sm:grid-cols-2"
+        >
           {editar ? <input type="hidden" name="id" value={editar.idcalendario} /> : null}
           <label className="flex flex-col gap-1">
             <span className="text-[11px] font-medium uppercase tracking-wide text-gray-600">Descrição *</span>

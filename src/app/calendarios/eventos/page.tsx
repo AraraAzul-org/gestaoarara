@@ -27,12 +27,13 @@ type EventoLista = {
   idcalendario: number;
   titulo: string;
   datainicial: string;
-  horainicial: string;
+  horainicial: string | null;
   datafinal: string | null;
   horafinal: string | null;
   local_nome: string | null;
   local_endereco: string | null;
   localizacao: string | null;
+  origem: string | null;
   calendario: { descricao: string; cor: string } | { descricao: string; cor: string }[] | null;
 };
 
@@ -57,7 +58,7 @@ export default async function EventosPage({
     supabase
       .from("evento")
       .select(
-        "idevento, idcalendario, titulo, datainicial, horainicial, datafinal, horafinal, local_nome, localizacao, calendario:idcalendario(descricao, cor)",
+        "idevento, idcalendario, titulo, datainicial, horainicial, datafinal, horafinal, local_nome, localizacao, origem, calendario:idcalendario(descricao, cor)",
       )
       .order("datainicial", { ascending: false })
       .order("horainicial", { ascending: false }),
@@ -84,16 +85,18 @@ export default async function EventosPage({
       <main className="w-full p-4">
         <Voltar href="/calendarios" />
         <h1 className="mt-2 text-xl font-semibold text-azul">Eventos</h1>
-        <p className="mt-1 text-sm text-gray-600">
-          {eu.diretor
-            ? "Como diretor, você escolhe o calendário do evento."
-            : "O calendário do evento é definido automaticamente pela sua seção."}
-        </p>
         {params.erro && <p className="mt-3 rounded bg-red-50 p-2 text-sm text-red-700">{params.erro}</p>}
         {params.ok && <p className="mt-3 rounded bg-green-50 p-2 text-sm text-green-800">{params.ok}</p>}
 
+        {/* A key remonta o formulário ao entrar/sair de uma edição: é o que
+            garante que os defaultValue (calendário, datas, título...) sejam
+            reaplicados também na navegação dentro da mesma rota. */}
         {podeCadastrar ? (
-          <form action={salvarEvento} className="mt-4 grid max-w-4xl gap-3 rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white p-4 shadow-sm sm:grid-cols-2">
+          <form
+            key={editar ? `editar-${editar.idevento}` : "novo"}
+            action={salvarEvento}
+            className="mt-4 grid max-w-4xl gap-3 rounded-lg border border-gray-200 border-l-4 border-l-amarelo bg-white p-4 shadow-sm sm:grid-cols-2"
+          >
             {editar ? <input type="hidden" name="id" value={editar.idevento} /> : null}
             <label className="flex flex-col gap-1">
               <span className={rotulo}>Calendário {eu.diretor ? "*" : ""}</span>
@@ -137,8 +140,8 @@ export default async function EventosPage({
                 <input name="datainicial" type="date" required defaultValue={editar?.datainicial?.slice(0, 10) ?? ""} className={campo} />
               </label>
               <label className="flex flex-col gap-1">
-                <span className={rotulo}>Hora inicial *</span>
-                <input name="horainicial" type="time" required defaultValue={editar?.horainicial?.slice(0, 5) ?? ""} className={campo} />
+                <span className={rotulo}>Hora inicial</span>
+                <input name="horainicial" type="time" defaultValue={editar?.horainicial?.slice(0, 5) ?? ""} className={campo} />
               </label>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -163,6 +166,19 @@ export default async function EventosPage({
               <span className={rotulo}>Localização (link do mapa)</span>
               <input name="localizacao" type="url" defaultValue={editar?.localizacao ?? ""} className={campo} placeholder="https://maps.app.goo.gl/..." />
             </label>
+            <label className="inline-flex items-center gap-2 text-sm text-gray-700 sm:col-span-2">
+              <input
+                type="checkbox"
+                name="feriado"
+                defaultChecked={editar?.origem === "feriado"}
+                className="h-4 w-4 accent-azul"
+              />
+              Feriado <span className="text-azul" aria-hidden>★</span>
+              <span className="text-xs text-gray-500">
+                Marca o evento como feriado — na Consulta ele aparece com o marcador ★ e borda tracejada
+                (use também para cadastrar um feriado manualmente, sem precisar importar).
+              </span>
+            </label>
             <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
               <button className={botao}>
                 <IconeSalvar />
@@ -174,7 +190,7 @@ export default async function EventosPage({
                 </Link>
               )}
               <span className="text-xs text-gray-500">
-                Data e hora finais são opcionais; quando preenchidas, o fim não pode vir antes do início.
+                Horas são opcionais; quando a data e a hora finais estiverem preenchidas, o fim não pode vir antes do início.
               </span>
             </div>
           </form>
@@ -202,7 +218,8 @@ export default async function EventosPage({
               {eventos.map((e) => (
                 <tr key={e.idevento} className="align-top">
                   <td className="whitespace-nowrap px-3 py-2">
-                    {dataBR(e.datainicial)} <span className="text-gray-600">{e.horainicial.slice(0, 5)}</span>
+                    {dataBR(e.datainicial)}
+                    {e.horainicial && <span className="text-gray-600"> {e.horainicial.slice(0, 5)}</span>}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 text-gray-600">
                     {e.datafinal ? (
@@ -213,7 +230,10 @@ export default async function EventosPage({
                       "—"
                     )}
                   </td>
-                  <td className="px-3 py-2 font-medium text-gray-900">{e.titulo}</td>
+                  <td className="px-3 py-2 font-medium text-gray-900">
+                    {e.origem === "feriado" && <span className="mr-1 text-azul" aria-hidden>★</span>}
+                    {e.titulo}
+                  </td>
                   <td className="px-3 py-2">
                     <span
                       aria-hidden

@@ -113,7 +113,10 @@ export function FormAcessosPadrao({
         {perfil === "funcao" && <input type="hidden" name="idcargo" value={idcargo} />}
 
         {MENU_GRUPOS.map((grupo) => {
-          const itens = itensMenuOrdenados(ITENS_MENU.filter((item) => item.grupo === grupo));
+          // Acesso padrão espelha o menu: itens ocultos no menu não aparecem aqui.
+          const itens = itensMenuOrdenados(
+            ITENS_MENU.filter((item) => item.grupo === grupo && !item.ocultoNoMenu),
+          );
           if (!itens.length) return null;
           return (
             <fieldset

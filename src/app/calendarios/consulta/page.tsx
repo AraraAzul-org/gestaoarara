@@ -3,9 +3,9 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { carregarEu } from "@/lib/eu";
 import { Shell } from "@/components/Shell";
-import { Voltar } from "@/components/Voltar";
 import { dataBR } from "@/lib/data";
 import { botao, botaoCompacto } from "@/components/Botoes";
+import { NOMES_DIAS, NOME_MESES, iso, mesDoParametro, pad2, semanasDoMes } from "@/lib/calendario-grid";
 
 export const instant = false;
 
@@ -15,46 +15,13 @@ type EventoCalendario = {
   idcalendario: number;
   titulo: string;
   datainicial: string;
-  horainicial: string;
+  horainicial: string | null;
   datafinal: string | null;
   horafinal: string | null;
   local_nome: string | null;
   localizacao: string | null;
   origem: string | null;
 };
-
-const NOMES_DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-const NOME_MESES = [
-  "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
-  "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
-];
-
-const pad2 = (n: number) => String(n).padStart(2, "0");
-const iso = (ano: number, mes: number, dia: number) => `${ano}-${pad2(mes)}-${pad2(dia)}`;
-
-// "YYYY-MM" do parâmetro; inválido/vazio cai no mês atual (fuso local).
-function mesDoParametro(bruto: string | undefined) {
-  const hoje = new Date();
-  const m = /^(\d{4})-(\d{2})$/.exec(bruto ?? "");
-  if (!m) return { ano: hoje.getFullYear(), mes: hoje.getMonth() + 1 };
-  const ano = Number(m[1]);
-  const mes = Number(m[2]);
-  if (mes < 1 || mes > 12 || ano < 2000 || ano > 2100) return { ano: hoje.getFullYear(), mes: hoje.getMonth() + 1 };
-  return { ano, mes };
-}
-
-// Semana começa no domingo: desloca até o domingo anterior ao dia 1.
-function semanasDoMes(ano: number, mes: number) {
-  const totalDias = new Date(ano, mes, 0).getDate();
-  const primeiroDiaSemana = new Date(ano, mes - 1, 1).getDay();
-  const celulas: { dia: number | null; iso: string }[] = [];
-  for (let i = 0; i < primeiroDiaSemana; i++) celulas.push({ dia: null, iso: "" });
-  for (let dia = 1; dia <= totalDias; dia++) celulas.push({ dia, iso: iso(ano, mes, dia) });
-  while (celulas.length % 7 !== 0) celulas.push({ dia: null, iso: "" });
-  const semanas: { dia: number | null; iso: string }[][] = [];
-  for (let i = 0; i < celulas.length; i += 7) semanas.push(celulas.slice(i, i + 7));
-  return semanas;
-}
 
 // O evento ocupa o dia quando a data está entre o início e o fim (fim vazio = só o início).
 const cobre = (e: { datainicial: string; datafinal: string | null }, diaIso: string) =>
@@ -131,14 +98,7 @@ export default async function ConsultaCalendarioPage({
   return (
     <Shell>
       <main className="w-full p-4">
-        <Voltar href="/calendarios" />
-        <h1 className="mt-2 text-xl font-semibold text-azul">Consulta de calendário</h1>
-        <p className="mt-1 text-sm text-gray-600">
-          {eu.diretor
-            ? "Como diretor, você pode ver todos os calendários do Grupo."
-            : "Você vê os calendários gerais e o da sua seção."}{" "}
-          Marque ou desmarque os calendários e clique em Atualizar.
-        </p>
+        <h1 className="text-xl font-semibold text-azul">Consulta de calendário</h1>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Link href={hrefMes(anterior)} className={botaoCompacto} aria-label="Mês anterior">◀</Link>
@@ -217,9 +177,11 @@ export default async function ConsultaCalendarioPage({
                                 const ultimoDia = (e.datafinal ?? e.datainicial) === celula.iso;
                                 const feriado = e.origem === "feriado";
                                 // Hora do chip: inicial no primeiro dia, final no último (quando houver);
-                                // dias intermediários mostram só o nome.
+                                // dias intermediários mostram só o nome. Sem hora, só o nome.
                                 const hora = inicio
-                                  ? e.horainicial.slice(0, 5)
+                                  ? e.horainicial
+                                    ? e.horainicial.slice(0, 5)
+                                    : null
                                   : ultimoDia && e.horafinal
                                     ? e.horafinal.slice(0, 5)
                                     : null;
@@ -227,7 +189,7 @@ export default async function ConsultaCalendarioPage({
                                 return (
                                   <span
                                     key={e.idevento}
-                                    title={`${e.titulo} — ${dataBR(e.datainicial)} ${e.horainicial.slice(0, 5)}${e.datafinal ? ` a ${dataBR(e.datafinal)}${e.horafinal ? ` ${e.horafinal.slice(0, 5)}` : ""}` : ""}`}
+                                    title={`${e.titulo} — ${dataBR(e.datainicial)}${e.horainicial ? ` ${e.horainicial.slice(0, 5)}` : ""}${e.datafinal ? ` a ${dataBR(e.datafinal)}${e.horafinal ? ` ${e.horafinal.slice(0, 5)}` : ""}` : ""}`}
                                     className={`mt-1 block overflow-hidden rounded border-l-4 px-1.5 py-0.5 text-[10.5px] leading-tight ${feriado ? "italic" : ""}`}
                                     style={{ backgroundColor: `${cor}1a`, borderColor: cor, borderStyle: feriado ? "dashed" : "solid" }}
                                   >
@@ -266,7 +228,8 @@ export default async function ConsultaCalendarioPage({
                   return (
                     <tr key={e.idevento} className="align-top">
                       <td className="whitespace-nowrap px-3 py-2">
-                        {dataBR(e.datainicial)} <span className="text-gray-600">{e.horainicial.slice(0, 5)}</span>
+                        {dataBR(e.datainicial)}
+                        {e.horainicial && <span className="text-gray-600"> {e.horainicial.slice(0, 5)}</span>}
                       </td>
                       <td className="whitespace-nowrap px-3 py-2 text-gray-600">
                         {e.datafinal ? (

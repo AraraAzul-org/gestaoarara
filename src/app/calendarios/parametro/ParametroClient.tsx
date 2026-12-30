@@ -27,6 +27,14 @@ export function ParametroClient({
 
   const preview = estadoImportar ?? estadoBusca;
   const novos = preview && !("erro" in preview) ? preview.feriados.filter((f) => !f.existe).length : 0;
+  const contagemTipos =
+    preview && !("erro" in preview)
+      ? preview.feriados.reduce<Record<string, number>>((acc, f) => {
+          const tipo = f.tipo.toLowerCase();
+          acc[tipo] = (acc[tipo] ?? 0) + 1;
+          return acc;
+        }, {})
+      : {};
 
   return (
     <>
@@ -72,7 +80,13 @@ export function ParametroClient({
         </label>
         <label className="flex flex-col gap-1">
           <span className={rotulo}>Ano dos feriados *</span>
-          <input name="ano" inputMode="numeric" maxLength={4} defaultValue={valoresIniciais.ano} className={`${campo} max-w-32`} />
+          <input
+            name="ano"
+            inputMode="numeric"
+            maxLength={4}
+            defaultValue={valoresIniciais.ano}
+            className={`${campo} max-w-32`}
+          />
           <span className="text-xs text-gray-500">Atualizado todo ano antes de importar.</span>
         </label>
         <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
@@ -102,6 +116,16 @@ export function ParametroClient({
           <h2 className="text-sm font-semibold text-gray-900">
             Prévia de {preview.ano} · destino: {preview.municipio}
           </h2>
+          {Object.keys(contagemTipos).length > 0 && (
+            <p className="mt-1 text-xs text-gray-600">
+              A busca trouxe:{" "}
+              {Object.entries(contagemTipos)
+                .map(([tipo, qtd]) => `${qtd} ${tipo}${qtd === 1 ? "" : "s"}`)
+                .join(" · ")}
+              . Se faltar algum tipo (ex.: estadual), a FeriadosAPI ainda não o publicou para este ano — tente mais
+              tarde ou verifique o ano.
+            </p>
+          )}
           {preview.ok && <p className="mt-2 rounded bg-green-50 p-2 text-sm text-green-800">{preview.ok}</p>}
           <div className="mt-3 overflow-x-auto rounded border border-gray-200">
             <table className="min-w-full text-sm">

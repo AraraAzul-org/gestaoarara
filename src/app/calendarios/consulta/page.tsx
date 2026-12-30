@@ -100,8 +100,15 @@ export default async function ConsultaCalendarioPage({
 
   const inicioMes = iso(ano, mes, 1);
   const fimMes = iso(ano, mes, new Date(ano, mes, 0).getDate());
+  // Evento entra no mês quando o período dele intersecta o mês
+  // (início ainda dentro do mês e fim não anterior ao dia 1).
   const eventos = (eventosData ?? [] as EventoCalendario[])
-    .filter((e) => selecionados.has(Number(e.idcalendario)) && cobre(e, inicioMes) && e.datainicial <= fimMes);
+    .filter(
+      (e) =>
+        selecionados.has(Number(e.idcalendario)) &&
+        e.datainicial <= fimMes &&
+        (e.datafinal ?? e.datainicial) >= inicioMes,
+    );
 
   const contagemPorCalendario = new Map<number, number>();
   for (const e of eventos) {

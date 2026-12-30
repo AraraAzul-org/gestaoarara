@@ -20,6 +20,7 @@ type EventoCalendario = {
   horafinal: string | null;
   local_nome: string | null;
   localizacao: string | null;
+  origem: string | null;
 };
 
 const NOMES_DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -80,7 +81,7 @@ export default async function ConsultaCalendarioPage({
     supabase
       .from("evento")
       .select(
-        "idevento, idcalendario, titulo, datainicial, horainicial, datafinal, horafinal, local_nome, localizacao",
+        "idevento, idcalendario, titulo, datainicial, horainicial, datafinal, horafinal, local_nome, localizacao, origem",
       )
       .order("datainicial")
       .order("horainicial"),
@@ -206,15 +207,16 @@ export default async function ConsultaCalendarioPage({
                               .map((e) => {
                                 const cor = aplicaveis.find((c) => c.idcalendario === Number(e.idcalendario))?.cor ?? "#d1d5db";
                                 const inicio = e.datainicial === celula.iso;
+                                const feriado = e.origem === "feriado";
                                 return (
                                   <span
                                     key={e.idevento}
                                     title={`${e.titulo} — ${dataBR(e.datainicial)} ${e.horainicial.slice(0, 5)}`}
-                                    className="mt-1 block overflow-hidden rounded border-l-4 px-1.5 py-0.5 text-[10.5px] leading-tight"
-                                    style={{ backgroundColor: `${cor}1a`, borderColor: cor }}
+                                    className={`mt-1 block overflow-hidden rounded border-l-4 px-1.5 py-0.5 text-[10.5px] leading-tight ${feriado ? "italic" : ""}`}
+                                    style={{ backgroundColor: `${cor}1a`, borderColor: cor, borderStyle: feriado ? "dashed" : "solid" }}
                                   >
                                     {inicio ? (
-                                      <><b>{e.horainicial.slice(0, 5)}</b> {e.titulo}</>
+                                      <><b>{feriado ? "★ " : ""}{feriado ? "" : e.horainicial.slice(0, 5)}</b> {e.titulo}</>
                                     ) : (
                                       <>… {e.titulo}</>
                                     )}

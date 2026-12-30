@@ -194,7 +194,15 @@ export default async function DocumentacaoTecnica() {
               Calendário com eventos não é excluído (FK <code>on delete restrict</code>, erro 23503 tratado com aviso).{" "}
               A consulta (<code>/calendarios/consulta</code>, chave <code>calendario_consulta</code>) é a agenda mensal{" "}
               somente leitura: diretor vê todos os calendários; os demais veem os gerais + o da própria seção, com{" "}
-              marcação/desmarcação por calendário (filtro na URL, sem JavaScript) e navegação por mês.
+              marcação/desmarcação por calendário (filtro na URL, sem JavaScript) e navegação por mês. O{" "}
+              <strong>Parâmetro</strong> (<code>/calendarios/parametro</code>, chave <code>parametro</code>) guarda um{" "}
+              registro único (IBGE, chave da FeriadosAPI, calendário e ano) que alimenta a importação de feriados:{" "}
+              <code>lib/feriadosapi.ts</code> consulta <code>/api/v1/feriados/cidade/{"{ibge}"}?ano=...</code> (nacionais +{" "}
+              estaduais + municipais numa chamada; capitais são grátis no plano Free) e a confirmação grava eventos com{" "}
+              <code>horainicial</code> 00:00 e <code>origem</code> feriado — a coluna <code>evento.origem</code>{" "}
+              diferencia feriados (marcador ★ com borda tracejada na Consulta). Duplicados (calendário + data + nome) são{" "}
+              pulados na prévia e revalidados na gravação. A chave da API fica na tabela <code>parametro</code>, com RLS{" "}
+              restrita à chave do menu (só quem tem <code>parametro</code> liberado lê/escreve).
             </li>
             <li>
               <strong>Templates e assinatura GOV.br:</strong> <code>assinatura_template</code> guarda texto e

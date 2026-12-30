@@ -126,7 +126,7 @@ export default async function Ajuda() {
               Usuários), <strong>Assinaturas</strong> (Documentos, Lote de
               documentos e Templates), <strong>Avaliação</strong> (Avaliações, Meu PPF, Meus Assessorados, Minhas
               Avaliações, Parecer, Questionários e Resultados), <strong>Cadastros</strong> (Fornecedores,
-                            Jovens e Lenços), <strong>Calendário</strong> (Calendários, Consulta e Eventos), <strong>Campanha</strong> (Cadastro de Campanha e Gestão de Campanha),{" "}
+                            Jovens e Lenços), <strong>Calendário</strong> (Calendários, Consulta, Eventos e Parâmetro), <strong>Campanha</strong> (Cadastro de Campanha e Gestão de Campanha),{" "}
               <strong>Lista de Espera</strong> (Configuração, Ficha de Espera e Mensagens), <strong>Log</strong> (Log de
               Acesso e Log de Backup), <strong>Loja</strong> (Categorias, Compras, Consulta de pedidos, Estoque,
               Faltantes, Pedidos e Produtos) e <strong>Pessoas</strong> (Funções, Pessoas, Ramos, Seções, Situações e
@@ -389,9 +389,20 @@ export default async function Ajuda() {
               dias que ocupam.
             </li>
             <li>
+              <strong>Parâmetro:</strong> registro único usado pelos processos do sistema. Hoje guarda o{" "}
+              <strong>código IBGE do município</strong>, a <strong>chave da FeriadosAPI</strong>, o{" "}
+              <strong>calendário da importação</strong> e o <strong>ano</strong>. O formulário fica sempre preenchido —
+              salvar atualiza o registro, não cria outro. O botão <strong>Buscar feriados</strong> consulta a{" "}
+              FeriadosAPI (feriadosapi.com — nacionais, estaduais da UF do IBGE e municipais; Goiânia é capital, então
+              é grátis no plano Free) e mostra a prévia com “novo” ou “já existe”; ao confirmar, cada feriado é gravado
+              como evento com <strong>horário 00:00 (dia inteiro)</strong> e aparece na Consulta com o marcador{" "}
+              <strong>★</strong> (borda tracejada). Feriados já existentes no calendário (mesma data e nome) nunca são
+              duplicados.
+            </li>
+            <li>
               <strong>Liberações:</strong> as chaves são <code>calendarios</code> (Calendários),{" "}
-              <code>calendario_eventos</code> (Eventos) e <code>calendario_consulta</code> (Consulta), configuradas na
-              tela de Acessos como qualquer módulo.
+              <code>calendario_eventos</code> (Eventos), <code>calendario_consulta</code> (Consulta) e{" "}
+              <code>parametro</code> (Parâmetro), configuradas na tela de Acessos como qualquer módulo.
             </li>
             </li>
           </Itens>

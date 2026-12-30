@@ -85,6 +85,7 @@ export const ITENS_MENU: ItemMenu[] = [
   { chave: "calendarios", rotulo: "Calendários", href: "/calendarios", grupo: "Calendário" },
   { chave: "calendario_eventos", rotulo: "Eventos", href: "/calendarios/eventos", grupo: "Calendário" },
   { chave: "calendario_consulta", rotulo: "Consulta", href: "/calendarios/consulta", grupo: "Calendário" },
+  { chave: "parametro", rotulo: "Parâmetro", href: "/calendarios/parametro", grupo: "Calendário" },
   { chave: "ramos", rotulo: "Ramos", href: "/ramos", grupo: "Pessoas" },
   { chave: "secoes", rotulo: "Seções", href: "/secoes", grupo: "Pessoas" },
   { chave: "funcoes", rotulo: "Funções", href: "/funcoes", grupo: "Pessoas" },

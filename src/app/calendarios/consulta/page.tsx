@@ -214,19 +214,25 @@ export default async function ConsultaCalendarioPage({
                               .map((e) => {
                                 const cor = aplicaveis.find((c) => c.idcalendario === Number(e.idcalendario))?.cor ?? "#d1d5db";
                                 const inicio = e.datainicial === celula.iso;
+                                const ultimoDia = (e.datafinal ?? e.datainicial) === celula.iso;
                                 const feriado = e.origem === "feriado";
+                                // Hora do chip: inicial no primeiro dia, final no último (quando houver);
+                                // dias intermediários mostram só o nome.
+                                const hora = inicio
+                                  ? e.horainicial.slice(0, 5)
+                                  : ultimoDia && e.horafinal
+                                    ? e.horafinal.slice(0, 5)
+                                    : null;
+                                const prefixo = feriado ? "★ " : hora ? `${hora} ` : "";
                                 return (
                                   <span
                                     key={e.idevento}
-                                    title={`${e.titulo} — ${dataBR(e.datainicial)} ${e.horainicial.slice(0, 5)}`}
+                                    title={`${e.titulo} — ${dataBR(e.datainicial)} ${e.horainicial.slice(0, 5)}${e.datafinal ? ` a ${dataBR(e.datafinal)}${e.horafinal ? ` ${e.horafinal.slice(0, 5)}` : ""}` : ""}`}
                                     className={`mt-1 block overflow-hidden rounded border-l-4 px-1.5 py-0.5 text-[10.5px] leading-tight ${feriado ? "italic" : ""}`}
                                     style={{ backgroundColor: `${cor}1a`, borderColor: cor, borderStyle: feriado ? "dashed" : "solid" }}
                                   >
-                                    {inicio ? (
-                                      <><b>{feriado ? "★ " : ""}{feriado ? "" : e.horainicial.slice(0, 5)}</b> {e.titulo}</>
-                                    ) : (
-                                      <>… {e.titulo}</>
-                                    )}
+                                    {prefixo ? <b>{prefixo}</b> : null}
+                                    {e.titulo}
                                   </span>
                                 );
                               })}
